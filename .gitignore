@@ -3,3 +3,11 @@ build/
 # Lizenz: Kit-Assets nicht in öffentliche Repos hochladen
 assets/Sci-Fi_Starter_Kit/
 assets/Vefects/
+# Rohpakete (CC0, Quaternius) – das Spiel nutzt nur Kopien unter assets/models/
+assets/Easy Animated Enemy Pack*/
+assets/Modular SciFi MegaKit*/
+assets/SciFi Essentials/
+assets/Universal Animation Library*/
+assets/Universal Base Characters*/
+# Alte Original-Sounds (Kopien liegen in assets/audio/)
+sounds/
