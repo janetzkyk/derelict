@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QualityPreset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quality_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = &"QUALITY_LOW"
+render_scale = 0.75
+use_fsr = true
+msaa = 0
+shadow_size = 2048
+ssao_enabled = false
+volumetric_fog_enabled = true
+fog_density_factor = 0.5
+glow_enabled = true
+reflection_probes = false

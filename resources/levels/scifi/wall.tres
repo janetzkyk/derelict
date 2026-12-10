@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/wall_cutaway.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://resources/levels/scifi/grime_noise.tres" id="2_grime"]
+
+[resource]
+resource_name = "Wall"
+shader = ExtResource("1_shader")
+shader_parameter/albedo = Color(0.34, 0.36, 0.38, 1)
+shader_parameter/roughness = 0.6
+shader_parameter/metallic = 0.45
+shader_parameter/use_panels = true
+shader_parameter/use_biotech = true
+shader_parameter/grime_texture = ExtResource("2_grime")

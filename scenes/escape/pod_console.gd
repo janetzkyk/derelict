@@ -1,0 +1,36 @@
+class_name PodConsole
+extends EscapeTarget
+## Startkonsole im Kapseldeck: zeigt den Fortschritt des Fluchtwegs (nur mit Strom) und
+## startet die Kapsel. Während des Countdowns zeigt sie die Restzeit groß an.
+
+const REFRESH_INTERVAL: float = 0.25
+
+@onready var _screen: Label3D = $Screen
+@onready var _countdown: Label3D = $Countdown
+@onready var _alarm: AudioStreamPlayer3D = $Alarm
+
+var _refresh: float = 0.0
+
+
+func _ready() -> void:
+	_alarm.stream = Sfx.alarm()
+	_countdown.visible = false
+
+
+func _process(delta: float) -> void:
+	_refresh -= delta
+	if _refresh > 0.0:
+		return
+	_refresh = REFRESH_INTERVAL
+	if not PowerGrid.is_powered(power_section) or manager == null:
+		_screen.text = tr(&"ESCAPE_NO_POWER")
+		return
+	_screen.text = manager.get_progress_text()
+	var counting: bool = manager.countdown_left >= 0.0 and not manager.completed
+	_countdown.visible = counting
+	if counting:
+		_countdown.text = str(ceili(manager.countdown_left))
+		if not _alarm.playing:
+			_alarm.play()
+	elif _alarm.playing:
+		_alarm.stop()

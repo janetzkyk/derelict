@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/slice/slice_level.gd" id="1_level"]
+[ext_resource type="Script" path="res://scenes/levels/slice/slice_layout.gd" id="2_layout"]
+[ext_resource type="Resource" path="res://resources/levels/scifi/scifi_theme.tres" id="3_theme"]
+[ext_resource type="Resource" path="res://resources/items/bottle.tres" id="4_bottle"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="5_itemdata"]
+[ext_resource type="Script" path="res://scripts/resources/lore_document.gd" id="6_docdata"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/document_pickup.tscn" id="7_docscene"]
+[ext_resource type="Script" path="res://scenes/escape/escape_manager.gd" id="8_escape"]
+[ext_resource type="Resource" path="res://resources/escapes/escape_pod.tres" id="9_route"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/medbay.tscn" id="m0"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/corridor_a.tscn" id="m1"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/engineering.tscn" id="m2"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/corridor_b.tscn" id="m3"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/pod_deck.tscn" id="m4"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/shaft.tscn" id="m5"]
+[ext_resource type="Resource" path="res://resources/items/battery.tres" id="i_battery"]
+[ext_resource type="Resource" path="res://resources/items/bottle.tres" id="i_bottle"]
+[ext_resource type="Resource" path="res://resources/items/fuse.tres" id="i_fuse"]
+[ext_resource type="Resource" path="res://resources/items/keycard.tres" id="i_keycard"]
+[ext_resource type="Resource" path="res://resources/items/medkit.tres" id="i_medkit"]
+[ext_resource type="Resource" path="res://resources/items/radio.tres" id="i_radio"]
+[ext_resource type="Resource" path="res://resources/items/tool.tres" id="i_tool"]
+[ext_resource type="Resource" path="res://resources/lore/story_departure.tres" id="d_story_departure"]
+[ext_resource type="Resource" path="res://resources/lore/story_breach.tres" id="d_story_breach"]
+[ext_resource type="Resource" path="res://resources/lore/story_cryo.tres" id="d_story_cryo"]
+[ext_resource type="Resource" path="res://resources/lore/alien_listener_1.tres" id="d_alien_listener_1"]
+[ext_resource type="Resource" path="res://resources/lore/alien_listener_2.tres" id="d_alien_listener_2"]
+[ext_resource type="Resource" path="res://resources/lore/escape_startcode.tres" id="d_escape_startcode"]
+[ext_resource type="Resource" path="res://resources/lore/escape_repair.tres" id="d_escape_repair"]
+[ext_resource type="Resource" path="res://resources/lore/crew_mila.tres" id="d_crew_mila"]
+[ext_resource type="Texture2D" path="res://assets/decals/placeholder_grime.png" id="t_grime"]
+[ext_resource type="Texture2D" path="res://assets/decals/placeholder_stain.png" id="t_stain"]
+[ext_resource type="Texture2D" path="res://assets/decals/placeholder_oil.png" id="t_oil"]
+
+[node name="SliceLevel" type="Node3D" node_paths=PackedStringArray("slice")]
+script = ExtResource("1_level")
+slice = NodePath("NavigationRegion3D/SliceLayout")
+spawn_items = Array[ExtResource("5_itemdata")]([ExtResource("i_fuse"), ExtResource("i_tool"), ExtResource("i_keycard"), ExtResource("i_radio"), ExtResource("i_bottle"), ExtResource("i_bottle"), ExtResource("i_battery"), ExtResource("i_battery"), ExtResource("i_medkit")])
+spawn_documents = Array[ExtResource("6_docdata")]([ExtResource("d_story_departure"), ExtResource("d_story_breach"), ExtResource("d_story_cryo"), ExtResource("d_alien_listener_1"), ExtResource("d_alien_listener_2"), ExtResource("d_escape_startcode"), ExtResource("d_escape_repair"), ExtResource("d_crew_mila")])
+document_scene = ExtResource("7_docscene")
+theme = ExtResource("3_theme")
+always_lit_rooms = PackedStringArray("ROOM_CRYO", "ROOM_POD_DECK")
+decal_textures = Array[Texture2D]([ExtResource("t_grime"), ExtResource("t_grime"), ExtResource("t_stain"), ExtResource("t_oil")])
+bottle_data = ExtResource("4_bottle")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+
+[node name="SliceLayout" type="Node3D" parent="NavigationRegion3D"]
+script = ExtResource("2_layout")
+docks = PackedStringArray("corridor_a:door_west > medbay:door_east", "engineering:door_west > corridor_a:door_east", "corridor_b:door_north > engineering:door_south", "pod_deck:door_east > corridor_b:door_west", "shaft:vent_north > corridor_a:vent_south")
+closures = PackedStringArray("shaft:vent_south = corridor_b:vent_north")
+unpowered_at_start = Array[StringName]([&"pod_deck"])
+
+[node name="Medbay" parent="NavigationRegion3D/SliceLayout" instance=ExtResource("m0")]
+
+[node name="CorridorA" parent="NavigationRegion3D/SliceLayout" instance=ExtResource("m1")]
+
+[node name="Engineering" parent="NavigationRegion3D/SliceLayout" instance=ExtResource("m2")]
+
+[node name="CorridorB" parent="NavigationRegion3D/SliceLayout" instance=ExtResource("m3")]
+
+[node name="PodDeck" parent="NavigationRegion3D/SliceLayout" instance=ExtResource("m4")]
+
+[node name="Shaft" parent="NavigationRegion3D/SliceLayout" instance=ExtResource("m5")]
+
+[node name="EscapeManager" type="Node" parent="."]
+script = ExtResource("8_escape")
+route = ExtResource("9_route")

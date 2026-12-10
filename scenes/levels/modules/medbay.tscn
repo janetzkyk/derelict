@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_mod"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/props/cryo_pod.tscn" id="s0"]
+
+[node name="Medbay" type="Node3D"]
+script = ExtResource("1_mod")
+module_id = &"medbay"
+section = &"medbay"
+rows = PackedStringArray("#######################", "#.........L#..........#", "#.E........#.c.......L#", "#..........#..........#", "#..........D..........D", "#....P.....D..........D", "#..........#..........#", "#..........#..........#", "#L.........#........E.#", "#..........#..........#", "####DD##########KK#####", "#..........#..........#", "#..........#........E.#", "#..cc......#..........#", "#.........L#..........#", "#.E........#.........L#", "#######################")
+rooms = {"ROOM_CRYO": Rect2i(1, 1, 10, 9), "ROOM_TREATMENT": Rect2i(12, 1, 10, 9), "ROOM_MED_STORAGE": Rect2i(1, 11, 10, 5), "ROOM_OFFICE": Rect2i(12, 11, 10, 5)}
+
+[node name="door_east" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 5.0)
+
+[node name="ItemSpawn0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 7.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 4.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 6.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 15.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 12.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 14.5)
+script = ExtResource("2_spawn")
+kind = 0
+tag = &"locked"
+
+[node name="DocSpawn6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 2.5)
+script = ExtResource("2_spawn")
+kind = 1
+
+[node name="DocSpawn7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 8.5)
+script = ExtResource("2_spawn")
+kind = 1
+
+[node name="DocSpawn8" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 15.5)
+script = ExtResource("2_spawn")
+kind = 1
+
+[node name="DocSpawn9" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 12.5)
+script = ExtResource("2_spawn")
+kind = 1
+tag = &"startcode"
+
+[node name="DocSpawn10" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 14.5)
+script = ExtResource("2_spawn")
+kind = 1
+
+[node name="CryoPodStart" parent="." instance=ExtResource("s0")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 5.5, 0, 3.4)
+
+[node name="CryoPod2" parent="." instance=ExtResource("s0")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 8.5, 0, 3.4)
+
+[node name="CryoPod3" parent="." instance=ExtResource("s0")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2.5, 0, 3.4)

@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/alien/alien.gd" id="1_alien"]
+[ext_resource type="Resource" path="res://resources/aliens/listener.tres" id="2_data"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/alien_state_machine.gd" id="3_sm"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/states/patrol.gd" id="4_patrol"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/states/investigate.gd" id="5_inv"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/states/hunt.gd" id="6_hunt"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/states/search.gd" id="7_search"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/states/retreat.gd" id="8_retreat"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/procedural_rig.gd" id="9_rig"]
+[ext_resource type="PackedScene" path="res://assets/models/lauscher/spider.fbx" id="10_spider"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_a"]
+radius = 0.5
+height = 2.2
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.42
+height = 1.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.32
+height = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ear"]
+size = Vector3(0.05, 0.55, 0.3)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_limb"]
+radius = 0.07
+height = 1.5
+
+[node name="Alien" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 41
+script = ExtResource("1_alien")
+data = ExtResource("2_data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CapsuleShape3D_a")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.9397, 0.342, 0, -0.342, 0.9397, 0, 1.15, 0.05)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Head" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 1.75, -0.45)
+mesh = SubResource("SphereMesh_head")
+
+[node name="EarL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.94, -0.342, 0, 0.342, 0.94, 0, 0, 0, 1, -0.3, 2.0, -0.3)
+mesh = SubResource("BoxMesh_ear")
+
+[node name="EarR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.94, 0.342, 0, -0.342, 0.94, 0, 0, 0, 1, 0.3, 2.0, -0.3)
+mesh = SubResource("BoxMesh_ear")
+
+[node name="ArmL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.766, 0.643, 0, -0.643, 0.766, -0.5, 0.95, -0.35)
+mesh = SubResource("CapsuleMesh_limb")
+
+[node name="ArmR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.766, 0.643, 0, -0.643, 0.766, 0.5, 0.95, -0.35)
+mesh = SubResource("CapsuleMesh_limb")
+
+[node name="Rig" type="Node3D" parent="Model"]
+script = ExtResource("9_rig")
+model_scene = ExtResource("10_spider")
+leg_root_bones = PackedStringArray("FrontLeg.L", "FrontLeg.R", "MidFrontLeg.L", "MidFrontLeg.R", "MidBackLeg.L", "MidBackLeg.R", "BackLeg.L", "BackLeg.R")
+leg_end_bones = PackedStringArray("FrontLeg3.L_end", "FrontLeg3.R_end", "MidFrontLeg3.L_end", "MidFrontLeg3.R_end", "MidBackLeg3.L_end", "MidBackLeg3.R_end", "BackLeg3.L_end", "BackLeg3.R_end")
+
+[node name="jumpscare_cam" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.996, 0.087, 0, 0.087, -0.996, 0, 0.62, -1.2)
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.7
+height = 2.0
+radius = 0.5
+path_max_distance = 3.0
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("3_sm")
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("4_patrol")
+
+[node name="Investigate" type="Node" parent="StateMachine"]
+script = ExtResource("5_inv")
+
+[node name="Hunt" type="Node" parent="StateMachine"]
+script = ExtResource("6_hunt")
+
+[node name="Search" type="Node" parent="StateMachine"]
+script = ExtResource("7_search")
+
+[node name="Retreat" type="Node" parent="StateMachine"]
+script = ExtResource("8_retreat")
+
+[node name="DebugLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.85, 0.3, 1)
+font_size = 72
+outline_size = 12
+text = "PATROL"
+
+[node name="PresenceAudio" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+volume_db = 2.0
+unit_size = 6.0
+max_distance = 35.0
+
+[node name="StepAudio" type="AudioStreamPlayer3D" parent="."]
+unit_size = 5.0
+max_distance = 30.0

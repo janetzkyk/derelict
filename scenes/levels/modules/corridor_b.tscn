@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_mod"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_spawn"]
+
+[node name="CorridorB" type="Node3D"]
+script = ExtResource("1_mod")
+module_id = &"corridor_b"
+section = &"deck_b"
+rows = PackedStringArray("                           ##DD#", "                           #...#", "                           #.E.#", "############################...#", "D..............................#", "D.....f...............E........#", "#..............................#", "##############DD################", "          #L........#           ", "          #.........#           ", "          #....E....#           ", "          #.c....A..#           ", "          #........L#           ", "          ###########           ")
+rooms = {"ROOM_CORRIDOR_B_NORTH": Rect2i(28, 1, 3, 3), "ROOM_CORRIDOR_B": Rect2i(1, 4, 30, 3), "ROOM_STORAGE_B": Rect2i(11, 8, 9, 5)}
+
+[node name="door_north" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, 0.5)
+
+[node name="door_west" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 5.0)
+
+[node name="vent_north" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 3.5)
+
+[node name="ItemSpawn0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 9.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 12.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, 6.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="DocSpawn3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 8.5)
+script = ExtResource("2_spawn")
+kind = 1
+
+[node name="DocSpawn4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 4.5)
+script = ExtResource("2_spawn")
+kind = 1

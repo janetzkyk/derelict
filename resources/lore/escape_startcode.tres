@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LoreDocument" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/lore_document.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"escape_startcode"
+title = "DOC_ESCAPE_STARTCODE_TITLE"
+text = "DOC_ESCAPE_STARTCODE_TEXT"
+type = 2
+spawn_tag = &"startcode"

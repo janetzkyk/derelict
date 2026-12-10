@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_mod"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/power_console.tscn" id="s0"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/fuse_box.tscn" id="s1"]
+[ext_resource type="PackedScene" path="res://scenes/props/machine_hum.tscn" id="s2"]
+
+[node name="Engineering" type="Node3D"]
+script = ExtResource("1_mod")
+module_id = &"engineering"
+section = &"engineering"
+rows = PackedStringArray("#####################", "#...................#", "#.E..............MM.#", "#................MM.#", "D...................#", "D...................#", "#...................#", "#.....MMMMMMMMM.....#", "#.....MMMMMMMMM.....#", "#.....MMMMMMMMM.....#", "#.....MMMMMMMMM.....#", "#.....MMMMMMMMM.....#", "#...................#", "#.........E.........#", "#...................#", "#...................#", "#.................E.#", "#L.................L#", "####DD###############")
+rooms = {"ROOM_ENGINEERING": Rect2i(1, 1, 19, 17)}
+noise_factors = {"ROOM_ENGINEERING": 0.5}
+
+[node name="door_west" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 5.0)
+
+[node name="door_south" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 18.5)
+
+[node name="ItemSpawn0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 15.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 5.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 13.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 5.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="ItemSpawn4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 10.5)
+script = ExtResource("2_spawn")
+kind = 0
+
+[node name="DocSpawn5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 9.5)
+script = ExtResource("2_spawn")
+kind = 1
+
+[node name="DocSpawn6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 8.5)
+script = ExtResource("2_spawn")
+kind = 1
+
+[node name="PowerConsole" parent="." instance=ExtResource("s0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 19.4, 0, 14.5)
+
+[node name="FuseBox" parent="." instance=ExtResource("s1")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 4.5, 0, 1.15)
+
+[node name="MachineHum" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.5, 9.5)

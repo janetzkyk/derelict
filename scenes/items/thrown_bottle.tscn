@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/items/thrown_bottle.gd" id="1_bottle"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bottle"]
+radius = 0.08
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bottle"]
+top_radius = 0.03
+bottom_radius = 0.06
+height = 0.28
+
+[node name="ThrownBottle" type="RigidBody3D"]
+collision_layer = 0
+collision_mask = 9
+mass = 0.4
+script = ExtResource("1_bottle")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_bottle")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.0, -1, 0, 1, 0.0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_bottle")
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+bus = &"SFX"
+unit_size = 6.0
+max_distance = 40.0

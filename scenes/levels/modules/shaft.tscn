@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_mod"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_spawn"]
+
+[node name="Shaft" type="Node3D"]
+script = ExtResource("1_mod")
+module_id = &"shaft"
+section = &""
+rows = PackedStringArray("#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#", "#v#")
+rooms = {}
+shaft_rect = Rect2i(1, 0, 1, 15)
+
+[node name="vent_north" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0.5)
+
+[node name="vent_south" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 14.5)

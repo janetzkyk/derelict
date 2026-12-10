@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/interactables/fuse_box.gd" id="1_box"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+size = Vector3(1.0, 1.2, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_box"]
+albedo_color = Color(0.35, 0.33, 0.2, 1)
+roughness = 0.7
+metallic = 0.3
+
+[node name="FuseBox" type="Node3D"]
+script = ExtResource("1_box")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("BoxMesh_box")
+surface_material_override/0 = SubResource("Mat_box")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.2)
+pixel_size = 0.003
+billboard = 1
+font_size = 40
+outline_size = 8
+text = "SICHERUNGEN"

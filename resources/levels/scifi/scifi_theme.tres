@@ -1,0 +1,414 @@
+[gd_resource type="Resource" script_class="LevelTheme" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Crate_01.tscn" id="s0"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Light_SideLight_01.tscn" id="s1"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Num_1.tscn" id="s2"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Num_2.tscn" id="s3"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Num_5.tscn" id="s4"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Sign_Caution_02.tscn" id="s5"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Sign_Danger_01.tscn" id="s6"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Symb_Arrow.tscn" id="s7"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Wall_Bed_01.tscn" id="s8"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Wall_Console_01_LargeHD_Stuff_02_Norm.tscn" id="s9"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Wall_Gear_01_Half.tscn" id="s10"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Wall_Pipes_01_Large.tscn" id="s11"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Wall_Table_01.tscn" id="s12"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Word_Lab.tscn" id="s13"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Word_Tech.tscn" id="s14"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Word_Warning.tscn" id="s15"]
+[ext_resource type="PackedScene" path="res://assets/Sci-Fi_Starter_Kit/Prefabs/Word_Zone.tscn" id="s16"]
+[ext_resource type="Material" path="res://resources/levels/scifi/floor_room.tres" id="m_floor"]
+[ext_resource type="Material" path="res://resources/levels/scifi/floor_corridor.tres" id="m_corr"]
+[ext_resource type="Material" path="res://resources/levels/scifi/floor_shaft.tres" id="m_shaft"]
+[ext_resource type="Material" path="res://resources/levels/scifi/wall.tres" id="m_wall"]
+[ext_resource type="Material" path="res://resources/levels/scifi/door.tres" id="m_door"]
+[ext_resource type="Material" path="res://resources/levels/scifi/locker.tres" id="m_locker"]
+[ext_resource type="Material" path="res://resources/levels/scifi/blood_01.tres" id="m_blood"]
+[ext_resource type="Material" path="res://resources/levels/scifi/blood_directional_01.tres" id="m_blood_dir"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Computer.gltf" id="n_computer"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Locker.gltf" id="n_locker"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Shelves_WideTall.gltf" id="n_shelves"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Shelves_ThinTall.gltf" id="n_shelvesthin"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Desk_Medium.gltf" id="n_desk"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Barrel_Large.gltf" id="n_barrel"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Crate3.gltf" id="n_crate3"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Chest.gltf" id="n_chest"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_AccessPoint.gltf" id="n_access"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Light_Wide.gltf" id="n_light"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Vent_Wide.gltf" id="n_vent"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Column_Pipes.gltf" id="n_column"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Column_Round.gltf" id="n_columnr"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Alien_Oculichrysalis.gltf" id="n_cocoon"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Alien_Cyclop.gltf" id="n_cyclop"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_HealthPack_Tube.gltf" id="n_health"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_SatelliteDish.gltf" id="n_dish"]
+[ext_resource type="Script" path="res://scripts/resources/level_theme.gd" id="t_script"]
+[ext_resource type="Script" path="res://scripts/resources/prop_definition.gd" id="p_script"]
+
+[sub_resource type="Resource" id="console"]
+script = ExtResource("p_script")
+scene = ExtResource("s9")
+rotation_degrees = Vector3(0, -90, 0)
+size = Vector3(1.6, 2.0, 0.5)
+keep_aspect = true
+collision_size = Vector3(1.2, 2.0, 0.35)
+
+[sub_resource type="Resource" id="bed"]
+script = ExtResource("p_script")
+scene = ExtResource("s8")
+rotation_degrees = Vector3(0, 0, 0)
+size = Vector3(1.3, 2.2, 0.45)
+keep_aspect = true
+collision_size = Vector3(1.0, 2.0, 0.35)
+
+[sub_resource type="Resource" id="pipes"]
+script = ExtResource("p_script")
+scene = ExtResource("s11")
+rotation_degrees = Vector3(0, -90, 0)
+size = Vector3(1.2, 2.3, 0.5)
+keep_aspect = true
+collision_size = Vector3(0.8, 2.0, 0.35)
+
+[sub_resource type="Resource" id="gear"]
+script = ExtResource("p_script")
+scene = ExtResource("s10")
+rotation_degrees = Vector3(0, -90, 0)
+size = Vector3(1.4, 1.4, 0.5)
+keep_aspect = true
+collision_size = Vector3(1.2, 1.2, 0.35)
+
+[sub_resource type="Resource" id="table"]
+script = ExtResource("p_script")
+scene = ExtResource("s12")
+rotation_degrees = Vector3(0, 0, 0)
+size = Vector3(1.6, 1.5, 0.6)
+keep_aspect = true
+collision_size = Vector3(1.4, 1.0, 0.35)
+
+[sub_resource type="Resource" id="cabinet"]
+script = ExtResource("p_script")
+scene = ExtResource("s0")
+rotation_degrees = Vector3(0, 0, 0)
+size = Vector3(0.9, 1.8, 0.45)
+keep_aspect = true
+collision_size = Vector3(0.8, 1.8, 0.35)
+
+[sub_resource type="Resource" id="crate"]
+script = ExtResource("p_script")
+scene = ExtResource("s10")
+rotation_degrees = Vector3(0, -90, 0)
+size = Vector3(0.9, 1.0, 0.9)
+keep_aspect = false
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="lamp"]
+script = ExtResource("p_script")
+scene = ExtResource("s1")
+rotation_degrees = Vector3(0, 0, 0)
+size = Vector3(0.6, 0.06, 0.14)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="word_lab"]
+script = ExtResource("p_script")
+scene = ExtResource("s13")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(3.2, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="word_tech"]
+script = ExtResource("p_script")
+scene = ExtResource("s14")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(3.2, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="word_zone"]
+script = ExtResource("p_script")
+scene = ExtResource("s16")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(3.2, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="word_warning"]
+script = ExtResource("p_script")
+scene = ExtResource("s15")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(4.0, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="danger"]
+script = ExtResource("p_script")
+scene = ExtResource("s6")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(1.4, 0, 1.4)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="caution"]
+script = ExtResource("p_script")
+scene = ExtResource("s5")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(1.4, 0, 1.4)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="num1"]
+script = ExtResource("p_script")
+scene = ExtResource("s2")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(1.0, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="num2"]
+script = ExtResource("p_script")
+scene = ExtResource("s3")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(1.0, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="num5"]
+script = ExtResource("p_script")
+scene = ExtResource("s4")
+rotation_degrees = Vector3(180, 0, 90)
+size = Vector3(1.0, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="arrow"]
+script = ExtResource("p_script")
+scene = ExtResource("s7")
+rotation_degrees = Vector3(-90, 0, 0)
+size = Vector3(1.0, 0, 1.0)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="n_computer"]
+script = ExtResource("p_script")
+scene = ExtResource("n_computer")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.8,1.4,0.5)
+keep_aspect = true
+collision_size = Vector3(0.7,1.4,0.45)
+height = 0
+
+[sub_resource type="Resource" id="n_locker"]
+script = ExtResource("p_script")
+scene = ExtResource("n_locker")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.75,2.0,0.45)
+keep_aspect = true
+collision_size = Vector3(0.7,2.0,0.4)
+height = 0
+
+[sub_resource type="Resource" id="n_shelves"]
+script = ExtResource("p_script")
+scene = ExtResource("n_shelves")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(1.6,2.2,0.45)
+keep_aspect = true
+collision_size = Vector3(1.5,2.2,0.4)
+height = 0
+
+[sub_resource type="Resource" id="n_shelvesthin"]
+script = ExtResource("p_script")
+scene = ExtResource("n_shelvesthin")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.9,2.2,0.45)
+keep_aspect = true
+collision_size = Vector3(0.8,2.2,0.4)
+height = 0
+
+[sub_resource type="Resource" id="n_desk"]
+script = ExtResource("p_script")
+scene = ExtResource("n_desk")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(2.0,0.9,0.8)
+keep_aspect = true
+collision_size = Vector3(1.9,0.9,0.7)
+height = 0
+
+[sub_resource type="Resource" id="n_barrel"]
+script = ExtResource("p_script")
+scene = ExtResource("n_barrel")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.9,1.1,0.9)
+keep_aspect = true
+collision_size = Vector3(0.8,1.1,0.8)
+height = 0
+
+[sub_resource type="Resource" id="n_crate"]
+script = ExtResource("p_script")
+scene = ExtResource("n_crate3")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.9,0.9,0.9)
+keep_aspect = true
+collision_size = Vector3(0.8,0.9,0.8)
+height = 0
+
+[sub_resource type="Resource" id="n_chest"]
+script = ExtResource("p_script")
+scene = ExtResource("n_chest")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.9,0.7,0.6)
+keep_aspect = true
+collision_size = Vector3(0.8,0.7,0.5)
+height = 0
+
+[sub_resource type="Resource" id="n_access"]
+script = ExtResource("p_script")
+scene = ExtResource("n_access")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.6,1.5,0.4)
+keep_aspect = true
+collision_size = Vector3(0.5,1.5,0.35)
+height = 0
+
+[sub_resource type="Resource" id="n_health"]
+script = ExtResource("p_script")
+scene = ExtResource("n_health")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.3,0.6,0.3)
+keep_aspect = true
+collision_size = Vector3(0,0,0)
+height = 1.2
+
+[sub_resource type="Resource" id="n_light"]
+script = ExtResource("p_script")
+scene = ExtResource("n_light")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(1.3,0.2,0.3)
+keep_aspect = true
+collision_size = Vector3(0,0,0)
+height = 2.15
+
+[sub_resource type="Resource" id="n_vent"]
+script = ExtResource("p_script")
+scene = ExtResource("n_vent")
+rotation_degrees = Vector3(90,0,0)
+size = Vector3(1.4,0.5,0.15)
+keep_aspect = true
+collision_size = Vector3(0,0,0)
+height = 1.5
+
+[sub_resource type="Resource" id="n_column"]
+script = ExtResource("p_script")
+scene = ExtResource("n_column")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.7,2.6,0.7)
+keep_aspect = true
+collision_size = Vector3(0.5,2.6,0.5)
+height = 0
+
+[sub_resource type="Resource" id="n_columnr"]
+script = ExtResource("p_script")
+scene = ExtResource("n_columnr")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.7,2.6,0.7)
+keep_aspect = true
+collision_size = Vector3(0.5,2.6,0.5)
+height = 0
+
+[sub_resource type="Resource" id="n_cocoon"]
+script = ExtResource("p_script")
+scene = ExtResource("n_cocoon")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.9,1.6,0.9)
+keep_aspect = true
+collision_size = Vector3(0.8,1.6,0.8)
+height = 0
+
+[sub_resource type="Resource" id="n_cyclop"]
+script = ExtResource("p_script")
+scene = ExtResource("n_cyclop")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(1.0,1.9,1.1)
+keep_aspect = true
+collision_size = Vector3(0.9,1.9,1.0)
+height = 0
+
+[resource]
+script = ExtResource("t_script")
+floor_material = ExtResource("m_floor")
+corridor_floor_material = ExtResource("m_corr")
+shaft_floor_material = ExtResource("m_shaft")
+wall_material = ExtResource("m_wall")
+door_material = ExtResource("m_door")
+locker_material = ExtResource("m_locker")
+crate = SubResource("crate")
+lamp = SubResource("lamp")
+wall_props = {
+"ROOM_CRYO": Array[ExtResource("p_script")]([SubResource("bed"), SubResource("n_health"), SubResource("table"), SubResource("n_computer"), SubResource("bed")]),
+"ROOM_LAB": Array[ExtResource("p_script")]([SubResource("n_computer"), SubResource("console"), SubResource("n_desk"), SubResource("n_computer")]),
+"ROOM_STORAGE": Array[ExtResource("p_script")]([SubResource("n_shelves"), SubResource("n_locker"), SubResource("n_shelvesthin"), SubResource("n_barrel")]),
+"ROOM_ENGINEERING": Array[ExtResource("p_script")]([SubResource("pipes"), SubResource("n_access"), SubResource("gear"), SubResource("n_computer"), SubResource("pipes")]),
+"ROOM_QUARTERS": Array[ExtResource("p_script")]([SubResource("bed"), SubResource("n_locker"), SubResource("n_desk"), SubResource("bed"), SubResource("n_chest")]),
+"ROOM_CARGO": Array[ExtResource("p_script")]([SubResource("n_shelves"), SubResource("n_crate"), SubResource("cabinet"), SubResource("n_barrel"), SubResource("n_crate")]),
+"ROOM_CORRIDOR_N": Array[ExtResource("p_script")]([SubResource("pipes"), SubResource("n_access")]),
+"ROOM_CORRIDOR_S": Array[ExtResource("p_script")]([SubResource("n_computer")]),
+"ROOM_CORRIDOR_A": Array[ExtResource("p_script")]([SubResource("n_access"), SubResource("pipes")]),
+"ROOM_CORRIDOR_B": Array[ExtResource("p_script")]([SubResource("n_computer"), SubResource("pipes")]),
+"ROOM_CORRIDOR_B_NORTH": Array[ExtResource("p_script")]([SubResource("n_access")]),
+"ROOM_CREW": Array[ExtResource("p_script")]([SubResource("bed"), SubResource("n_locker"), SubResource("n_desk"), SubResource("bed")]),
+"ROOM_STORAGE_B": Array[ExtResource("p_script")]([SubResource("n_shelves"), SubResource("n_shelvesthin"), SubResource("n_barrel"), SubResource("n_crate")]),
+"ROOM_MED_STORAGE": Array[ExtResource("p_script")]([SubResource("n_shelves"), SubResource("n_health"), SubResource("n_locker"), SubResource("n_crate")]),
+"ROOM_OFFICE": Array[ExtResource("p_script")]([SubResource("n_desk"), SubResource("n_computer"), SubResource("n_locker"), SubResource("n_computer")]),
+"ROOM_TREATMENT": Array[ExtResource("p_script")]([SubResource("n_computer"), SubResource("n_health"), SubResource("console"), SubResource("n_computer")]),
+"ROOM_POD_DECK": Array[ExtResource("p_script")]([SubResource("n_access"), SubResource("gear"), SubResource("n_computer")])
+}
+floor_signs = {
+"ROOM_LAB": SubResource("word_lab"),
+"ROOM_ENGINEERING": SubResource("word_tech"),
+"ROOM_CARGO": SubResource("word_zone"),
+"ROOM_STORAGE": SubResource("caution"),
+"ROOM_QUARTERS": SubResource("num2"),
+"ROOM_CRYO": SubResource("num1"),
+"ROOM_CORRIDOR_N": SubResource("word_warning"),
+"ROOM_CORRIDOR_S": SubResource("danger")
+}
+wall_accents = {
+"ROOM_CRYO": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_LAB": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_STORAGE": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_ENGINEERING": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_QUARTERS": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_CARGO": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_CORRIDOR_N": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_CORRIDOR_S": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_CORRIDOR_A": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_CORRIDOR_B": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_CORRIDOR_B_NORTH": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_CREW": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_STORAGE_B": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_MED_STORAGE": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_OFFICE": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_TREATMENT": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")]),
+"ROOM_POD_DECK": Array[ExtResource("p_script")]([SubResource("n_light"), SubResource("n_light"), SubResource("n_vent")])
+}
+corner_props = {
+"ROOM_CORRIDOR_N": Array[ExtResource("p_script")]([SubResource("n_column")]),
+"ROOM_CORRIDOR_S": Array[ExtResource("p_script")]([SubResource("n_column")]),
+"ROOM_CORRIDOR_A": Array[ExtResource("p_script")]([SubResource("n_column")]),
+"ROOM_CORRIDOR_B": Array[ExtResource("p_script")]([SubResource("n_column")]),
+"ROOM_CORRIDOR_B_NORTH": Array[ExtResource("p_script")]([SubResource("n_column")]),
+"ROOM_CRYO": Array[ExtResource("p_script")]([SubResource("n_columnr"), SubResource("n_columnr")]),
+"ROOM_LAB": Array[ExtResource("p_script")]([SubResource("n_column"), SubResource("n_cocoon")]),
+"ROOM_STORAGE": Array[ExtResource("p_script")]([SubResource("n_cocoon")]),
+"ROOM_ENGINEERING": Array[ExtResource("p_script")]([SubResource("n_column"), SubResource("n_column")]),
+"ROOM_QUARTERS": Array[ExtResource("p_script")]([SubResource("n_cocoon"), SubResource("n_column")]),
+"ROOM_CARGO": Array[ExtResource("p_script")]([SubResource("n_cyclop"), SubResource("n_column")]),
+"ROOM_CREW": Array[ExtResource("p_script")]([SubResource("n_cocoon"), SubResource("n_cocoon"), SubResource("n_column")]),
+"ROOM_STORAGE_B": Array[ExtResource("p_script")]([SubResource("n_column"), SubResource("n_cocoon")]),
+"ROOM_MED_STORAGE": Array[ExtResource("p_script")]([SubResource("n_columnr")]),
+"ROOM_OFFICE": Array[ExtResource("p_script")]([SubResource("n_column"), SubResource("n_column")]),
+"ROOM_TREATMENT": Array[ExtResource("p_script")]([SubResource("n_cocoon"), SubResource("n_columnr")]),
+"ROOM_POD_DECK": Array[ExtResource("p_script")]([SubResource("n_column"), SubResource("n_column"), SubResource("n_cocoon")])
+}
+blood_material = ExtResource("m_blood")
+blood_directional_material = ExtResource("m_blood_dir")

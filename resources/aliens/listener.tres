@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AlienData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/alien_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"listener"
+display_name = "ALIEN_LISTENER"
+patrol_speed = 2.0
+hunt_speed = 5.8
+sight_range = 0.0
+sight_angle_deg = 0.0
+needs_light_to_see = false
+hearing_radius = 20.0
+hearing_sensitivity = 1.3
+can_use_vents = false
+breaks_doors = false
+attracted_by = Array[int]([0, 3])
+repelled_by = Array[int]([])
+search_duration = 20.0
+hearing_threshold = 0.021
+investigate_duration = 13.0
+investigate_speed = 3.2
+catch_distance = 1.1
+touch_catch_distance = 0.9
+acceleration = 2.5
+door_open_pause = 0.5
+presence_interval_min = 2.0
+presence_interval_max = 4.0
+distraction_threshold = 0.12
+model_color = Color(0.45, 0.38, 0.35, 1)

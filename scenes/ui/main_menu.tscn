@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Shader" path="res://assets/shaders/menu_glow.gdshader" id="2_glow"]
+[ext_resource type="AudioStream" path="res://assets/audio/mainmenu.mp3" id="3_music"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="4_settings"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+shader = ExtResource("2_glow")
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.012, 0.014, 1)
+
+[node name="Glow" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_glow")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.76, 0.72, 1)
+theme_override_colors/font_shadow_color = Color(0.6, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 96
+text = "DERELICT"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+text = "MENU_SUBTITLE"
+horizontal_alignment = 1
+
+[node name="Lore" type="Label" parent="Center/Column"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.6, 0.56, 1)
+text = "MENU_LORE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Center/Column"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+
+[node name="MainBox" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NewRunButton" type="Button" parent="Center/Column/MainBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_NEW_RUN"
+
+[node name="SeedRow" type="HBoxContainer" parent="Center/Column/MainBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SeedEdit" type="LineEdit" parent="Center/Column/MainBox/SeedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+placeholder_text = "MENU_SEED_PLACEHOLDER"
+
+[node name="SeedButton" type="Button" parent="Center/Column/MainBox/SeedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "MENU_SEED_RUN"
+
+[node name="SettingsButton" type="Button" parent="Center/Column/MainBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_SETTINGS"
+
+[node name="ControlsButton" type="Button" parent="Center/Column/MainBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_CONTROLS"
+
+[node name="ArchiveButton" type="Button" parent="Center/Column/MainBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_ARCHIVE"
+
+[node name="QuitButton" type="Button" parent="Center/Column/MainBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_QUIT"
+
+[node name="StatsLabel" type="Label" parent="Center/Column/MainBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.48, 1)
+horizontal_alignment = 1
+
+[node name="SettingsBox" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SettingsPanel" parent="Center/Column/SettingsBox" instance=ExtResource("4_settings")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ArchiveBox" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ArchiveRow" type="HBoxContainer" parent="Center/Column/ArchiveBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ArchiveList" type="ItemList" parent="Center/Column/ArchiveBox/ArchiveRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 380)
+layout_mode = 2
+
+[node name="ArchiveText" type="Label" parent="Center/Column/ArchiveBox/ArchiveRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 380)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.82, 1)
+autowrap_mode = 3
+
+[node name="ArchiveBack" type="Button" parent="Center/Column/ArchiveBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_BACK"
+
+[node name="FlashWarningBox" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FlashWarningText" type="Label" parent="Center/Column/FlashWarningBox"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+text = "MENU_FLASH_WARNING"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FlashOkButton" type="Button" parent="Center/Column/FlashWarningBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+text = "MENU_FLASH_OK"
+
+[node name="FlashOffButton" type="Button" parent="Center/Column/FlashWarningBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+text = "MENU_FLASH_OFF"
+
+[node name="ControlsBox" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ControlsText" type="Label" parent="Center/Column/ControlsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.72, 1)
+
+[node name="ControlsBack" type="Button" parent="Center/Column/ControlsBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_BACK"
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_music")
+volume_db = -3.0
+autoplay = true
+bus = &"Music"

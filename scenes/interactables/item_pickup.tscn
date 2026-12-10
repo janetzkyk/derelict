@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/interactables/item_pickup.gd" id="1_pickup"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_item"]
+top_radius = 0.06
+bottom_radius = 0.09
+height = 0.32
+
+[node name="ItemPickup" type="Node3D"]
+script = ExtResource("1_pickup")
+interaction_range = 1.5
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("CylinderMesh_item")

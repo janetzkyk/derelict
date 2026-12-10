@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EscapeRoute" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/escape_route.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/resources/escape_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="Step_power"]
+script = ExtResource("2_step")
+description = "ESCAPE_STEP_POWER"
+condition = 1
+target_id = &"pod_deck"
+
+[sub_resource type="Resource" id="Step_code"]
+script = ExtResource("2_step")
+description = "ESCAPE_STEP_CODE"
+condition = 4
+target_id = &"escape_startcode"
+
+[sub_resource type="Resource" id="Step_repair"]
+script = ExtResource("2_step")
+description = "ESCAPE_STEP_REPAIR"
+condition = 2
+target_id = &"escape_pod"
+noise_on_complete = 0.3
+required_items = Array[StringName]([&"fuse", &"tool"])
+consumed_items = Array[StringName]([&"fuse"])
+hold_seconds = 4.0
+
+[sub_resource type="Resource" id="Step_launch"]
+script = ExtResource("2_step")
+description = "ESCAPE_STEP_LAUNCH"
+condition = 2
+target_id = &"pod_console"
+noise_on_complete = 1.0
+confirm_loud = true
+duration = 60.0
+
+[resource]
+script = ExtResource("1_route")
+id = &"escape_pod"
+display_name = "ESCAPE_POD_NAME"
+steps = Array[ExtResource("2_step")]([SubResource("Step_power"), SubResource("Step_code"), SubResource("Step_repair"), SubResource("Step_launch")])

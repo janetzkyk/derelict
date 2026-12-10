@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/items/battery_logic.gd" id="2_logic"]
+
+[ext_resource type="PackedScene" path="res://assets/models/items/item_Gun_SMG_Ammo.gltf" id="w_scene"]
+[ext_resource type="Script" path="res://scripts/resources/prop_definition.gd" id="w_def"]
+
+[sub_resource type="Resource" id="world_model"]
+script = ExtResource("w_def")
+scene = ExtResource("w_scene")
+rotation_degrees = Vector3(0,0,0)
+size = Vector3(0.18,0.34,0.18)
+keep_aspect = true
+collision_size = Vector3(0, 0, 0)
+
+[resource]
+script = ExtResource("1_data")
+id = &"battery"
+display_name = "ITEM_BATTERY"
+use_noise = 0.0
+max_charges = -1
+world_model = SubResource("world_model")
+use_script = ExtResource("2_logic")
+max_stack = 3
+color = Color(0.9, 0.75, 0.2, 1)
+quest = false
+use_time = 0.0
+description = "ITEM_BATTERY_DESC"

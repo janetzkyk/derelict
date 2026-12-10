@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LoreLibrary" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/lore_library.gd" id="1_lib"]
+[ext_resource type="Script" path="res://scripts/resources/lore_document.gd" id="2_doc"]
+[ext_resource type="Resource" path="res://resources/lore/story_departure.tres" id="d0"]
+[ext_resource type="Resource" path="res://resources/lore/story_breach.tres" id="d1"]
+[ext_resource type="Resource" path="res://resources/lore/story_cryo.tres" id="d2"]
+[ext_resource type="Resource" path="res://resources/lore/alien_listener_1.tres" id="d3"]
+[ext_resource type="Resource" path="res://resources/lore/alien_listener_2.tres" id="d4"]
+[ext_resource type="Resource" path="res://resources/lore/escape_startcode.tres" id="d5"]
+[ext_resource type="Resource" path="res://resources/lore/escape_repair.tres" id="d6"]
+[ext_resource type="Resource" path="res://resources/lore/crew_mila.tres" id="d7"]
+
+[resource]
+script = ExtResource("1_lib")
+documents = Array[ExtResource("2_doc")]([ExtResource("d0"), ExtResource("d1"), ExtResource("d2"), ExtResource("d3"), ExtResource("d4"), ExtResource("d5"), ExtResource("d6"), ExtResource("d7")])

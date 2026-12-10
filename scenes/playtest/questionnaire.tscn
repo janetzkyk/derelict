@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/playtest/questionnaire.gd" id="1_q"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+bg_color = Color(0.04, 0.05, 0.06, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.55, 0.6, 0.8)
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+
+[node name="Questionnaire" type="CanvasLayer"]
+process_mode = 3
+layer = 21
+script = ExtResource("1_q")
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 24
+text = "QUESTION_TITLE"
+horizontal_alignment = 1
+
+[node name="FearCaption" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "QUESTION_FEAR"
+
+[node name="FearRow" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+
+[node name="FearSlider" type="HSlider" parent="Center/Panel/Box/FearRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 5.0
+value = 3.0
+tick_count = 5
+ticks_on_borders = true
+
+[node name="FearValue" type="Label" parent="Center/Panel/Box/FearRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "3"
+horizontal_alignment = 2
+
+[node name="OrientationCaption" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "QUESTION_ORIENTATION"
+
+[node name="OrientationRow" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+
+[node name="OrientationSlider" type="HSlider" parent="Center/Panel/Box/OrientationRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 5.0
+value = 3.0
+tick_count = 5
+ticks_on_borders = true
+
+[node name="OrientationValue" type="Label" parent="Center/Panel/Box/OrientationRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "3"
+horizontal_alignment = 2
+
+[node name="CommentCaption" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "QUESTION_COMMENT"
+
+[node name="CommentEdit" type="LineEdit" parent="Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "QUESTION_COMMENT_HINT"
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SubmitButton" type="Button" parent="Center/Panel/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+text = "QUESTION_SUBMIT"
+
+[node name="SkipButton" type="Button" parent="Center/Panel/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+text = "QUESTION_SKIP"

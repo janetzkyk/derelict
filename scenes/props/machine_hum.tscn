@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/machine_hum.gd" id="1_hum"]
+
+[node name="MachineHum" type="AudioStreamPlayer3D"]
+script = ExtResource("1_hum")
+volume_db = -8.0
+unit_size = 6.0
+max_distance = 26.0
+bus = &"SFX"

@@ -1,0 +1,162 @@
+keys,de,en
+HUD_STAMINA,Ausdauer,Stamina
+HUD_BATTERY,Lampe,Flashlight
+HUD_SNEAK,SCHLEICHEN,SNEAKING
+HUD_EMPTY,leer,empty
+PROMPT_DOOR_OPEN,Tür öffnen,Open door
+PROMPT_DOOR_CLOSE,Tür schließen,Close door
+PROMPT_HIDE,Im Spind verstecken,Hide in locker
+PROMPT_LEAVE_HIDE,Spind verlassen,Leave locker
+PROMPT_PICKUP,Aufheben: %s,Pick up: %s
+PROMPT_KEY,[E / A],[E / A]
+ITEM_RADIO,Radio,Radio
+ITEM_RADIO_PLACED,platziert – Linksklick: auslösen,placed – left click: trigger
+ITEM_BOTTLE,Glasflasche,Glass bottle
+ALIEN_LISTENER,Lauscher,Listener
+DEATH_TITLE,DU BIST TOT,YOU ARE DEAD
+DEATH_KILLED_BY,Getötet von: %s,Killed by: %s
+DEATH_TIME,Überlebt: %s,Survived: %s
+DEATH_SEED,Seed: %d,Seed: %d
+DEATH_RESTART,[E / A]  Neuer Run      [Esc]  Hauptmenü,[E / A]  New run      [Esc]  Main menu
+HIDING_HINT,Maus: umsehen   [E] Spind verlassen,Mouse: look around   [E] leave locker
+HINT_CONTROLS,"WASD bewegen · Maus zielen · Strg schleichen · Shift sprinten · E benutzen · F Lampe · 1–4 Slots · Linksklick benutzen · Rechtsklick werfen · F3 Debug","WASD move · mouse aim · Ctrl sneak · Shift sprint · E interact · F flashlight · 1–4 slots · left click use · right click throw · F3 debug"
+HINT_RADIO_INTRO,"Funk: …hörst du mich? Es reagiert auf Geräusche. Beweg dich leise.","Radio: …can you hear me? It reacts to sound. Move quietly."
+ROOM_CRYO,Kryo-Bucht,Cryo bay
+ROOM_LAB,Labor,Lab
+ROOM_STORAGE,Lager,Storage
+ROOM_ENGINEERING,Technik,Engineering
+ROOM_QUARTERS,Quartiere,Quarters
+ROOM_CARGO,Frachtraum,Cargo hold
+ROOM_CORRIDOR_N,Korridor Nord,North corridor
+ROOM_CORRIDOR_S,Korridor Süd,South corridor
+ROOM_SHAFT,Wartungsschacht,Maintenance shaft
+MENU_SUBTITLE,Phase 2 · Spielbare Vorabversion,Phase 2 · Playable preview
+MENU_NEW_RUN,Neuer Run,New run
+MENU_SEED_RUN,Run mit Seed,Run with seed
+MENU_SEED_PLACEHOLDER,Seed (Zahl),Seed (number)
+MENU_CONTROLS,Steuerung,Controls
+MENU_QUIT,Beenden,Quit
+MENU_BACK,Zurück,Back
+MENU_LORE,"Du erwachst in der Kryo-Bucht der DERELICT. Die Crew ist fort. Irgendetwas ist noch an Bord.","You wake up in the cryo bay of the DERELICT. The crew is gone. Something is still on board."
+MENU_CONTROLS_TEXT,"WASD / linker Stick – bewegen\nMaus / rechter Stick – zielen, Lampe ausrichten\nStrg (halten) / L3 – schleichen\nShift / LB – sprinten\nE / A – Tür, Spind, aufheben\nLinksklick / RT – Item benutzen (Radio ablegen, dann auslösen)\nRechtsklick / LT – werfen (Flasche)\nF / Y – Taschenlampe\n1–4, Mausrad / Steuerkreuz – Slots\nF3 – Debug-Ansicht\nF11 – Vollbild\nEsc – Hauptmenü","WASD / left stick – move\nMouse / right stick – aim, point flashlight\nCtrl (hold) / L3 – sneak\nShift / LB – sprint\nE / A – door, locker, pick up\nLeft click / RT – use item (place radio, then trigger)\nRight click / LT – throw (bottle)\nF / Y – flashlight\n1–4, mouse wheel / d-pad – slots\nF3 – debug view\nF11 – fullscreen\nEsc – main menu"
+MENU_SETTINGS,Einstellungen,Settings
+SETTINGS_MASTER,Gesamtlautstärke,Master volume
+SETTINGS_SFX,Effekte,Effects
+SETTINGS_MUSIC,Musik & Atmosphäre,Music & ambience
+SETTINGS_FULLSCREEN,Vollbild (F11),Fullscreen (F11)
+MENU_STATS,"Runs: %d   ·   Längstes Überleben: %s","Runs: %d   ·   Longest survival: %s"
+MENU_STATS_NONE,Noch keine Runs,No runs yet
+DOC_STORY_DEPARTURE_TITLE,"Logbuch: Abflug von Kepler-Außenposten 9","Log: Departure from Kepler outpost 9"
+DOC_STORY_DEPARTURE_TEXT,"Fracht an Bord: 14 Behälter, Klasse Rot. Kapitän Ilves wollte die Proben nicht ohne Quarantäne laden. Biotechnica hat geantwortet: Der Zeitplan ist nicht verhandelbar. Wir fliegen heute.","Cargo aboard: 14 containers, class red. Captain Ilves refused to load the samples without quarantine. Biotechnica replied: the schedule is not negotiable. We leave today."
+DOC_STORY_BREACH_TITLE,"Interne Mail: Behälter 7","Internal mail: Container 7"
+DOC_STORY_BREACH_TEXT,"Behälter 7 meldet Druckverlust im Labor. Anweisung der Konzernleitung: Labor versiegeln, Crew aus dem Bereich abziehen, Fracht unter keinen Umständen ausstoßen. Die Proben sind mehr wert als dieses Schiff.","Container 7 reports pressure loss in the lab. Order from corporate: seal the lab, pull the crew out, do not jettison the cargo under any circumstances. The samples are worth more than this ship."
+DOC_STORY_CRYO_TITLE,"Kryo-Protokoll, Kapsel 3","Cryo protocol, pod 3"
+DOC_STORY_CRYO_TEXT,"Kapsel 3 bleibt im Schlaf, auch im Notfall. Begründung der Reederei: Ein Wartungstechniker weniger an Bord ist ein Risiko weniger für die Fracht. Wecken erst bei Ankunft im Orbit.","Pod 3 stays asleep, even in an emergency. Company reasoning: one less maintenance tech awake is one less risk to the cargo. Wake only on arrival in orbit."
+DOC_ALIEN_LISTENER_1_TITLE,"Notiz von Dr. Haas","Dr. Haas's note"
+DOC_ALIEN_LISTENER_1_TEXT,"Es hat keine Augen. Ich stand zwei Meter daneben und es hat mich nicht bemerkt, bis ich gehustet habe. Leise sein. Um Himmels willen, leise sein.","It has no eyes. I stood two meters away and it did not notice me until I coughed. Be quiet. For God's sake, be quiet."
+DOC_ALIEN_LISTENER_2_TITLE,"Audio-Log, Funker Okafor","Audio log, radio operator Okafor"
+DOC_ALIEN_LISTENER_2_TEXT,"Ich habe das Funkgerät im Lager laufen lassen und bin in die andere Richtung. Es ist sofort hin. Es jagt jedem Lärm hinterher, egal woher er kommt. Das ist unsere Chance.","I left the radio running in storage and went the other way. It went straight for it. It chases every noise, no matter where it comes from. That is our chance."
+DOC_ESCAPE_STARTCODE_TITLE,"Haftnotiz am Monitor","Sticky note on the monitor"
+DOC_ESCAPE_STARTCODE_TEXT,"Startcode Rettungskapsel: {code}. Nicht verlieren! Der Kapselstart ist laut, 60 Sekunden bis zur Trennung. Wer startet, muss so lange im Kapseldeck durchhalten.","Escape pod launch code: {code}. Do not lose it! Launch is loud, 60 seconds until separation. Whoever launches has to hold out on the pod deck that long."
+DOC_ESCAPE_REPAIR_TITLE,"Wartungsbericht Kapseldeck","Pod deck maintenance report"
+DOC_ESCAPE_REPAIR_TEXT,"Kapsel 1: Sicherung durchgebrannt, Verkleidung offen. Braucht eine neue Sicherung und Werkzeug aus Engineering. Das Deck selbst hängt am abgeschalteten Strang, Strom am Verteilerpult in Engineering umleiten.","Pod 1: fuse blown, panel open. Needs a new fuse and a tool from engineering. The deck itself is on the dead circuit; reroute power at the distribution console in engineering."
+DOC_CREW_MILA_TITLE,"Tagebuch, Mila Varga","Diary, Mila Varga"
+DOC_CREW_MILA_TEXT,"Sie haben uns gesagt, das Labor ist sicher. Jonas ist nicht zurückgekommen. Ich habe mich im Spind versteckt und den Atem angehalten, bis es weg war. Wenn das jemand liest: Biotechnica wusste es.","They told us the lab was safe. Jonas never came back. I hid in a locker and held my breath until it was gone. If anyone reads this: Biotechnica knew."
+PROMPT_READ,Lesen: %s,Read: %s
+PROMPT_DOOR_UNLOCK,Mit Keycard entriegeln,Unlock with keycard
+PROMPT_DOOR_LOCKED,Verschlossen – Keycard nötig,Locked – keycard required
+PROMPT_DOOR_MANUAL,Tür von Hand bewegen (kein Strom),Move door by hand (no power)
+PROMPT_POWER_REROUTE,Strom ins Kapseldeck umleiten (halten),Reroute power to pod deck (hold)
+PROMPT_POWER_DONE,Strom ins Kapseldeck umgeleitet,Power rerouted to pod deck
+PROMPT_LAUNCH,Rettungskapsel starten,Launch escape pod
+PROMPT_REPAIR_POD,Rettungskapsel reparieren (halten),Repair escape pod (hold)
+ESCAPE_NO_POWER,KEIN STROM,NO POWER
+ESCAPE_NOTHING_TO_DO,nichts zu tun,nothing to do
+ESCAPE_ALREADY_DONE,erledigt,done
+ESCAPE_NOT_YET,noch nicht bereit,not ready yet
+ESCAPE_MISSING_ITEMS,Sicherung und Werkzeug fehlen,fuse and tool missing
+ESCAPE_COUNTDOWN,START IN %d s,LAUNCH IN %d s
+ESCAPE_POD_NAME,RETTUNGSKAPSEL,ESCAPE POD
+ESCAPE_STEP_POWER,Strom ins Kapseldeck leiten (Engineering),Route power to the pod deck (engineering)
+ESCAPE_STEP_CODE,Startcode finden,Find the launch code
+ESCAPE_STEP_REPAIR,Kapsel reparieren (Sicherung + Werkzeug),Repair pod (fuse + tool)
+ESCAPE_STEP_LAUNCH,Start: 60 s im Kapseldeck überleben,Launch: survive 60 s on the pod deck
+ESCAPE_STEP_DONE,Erledigt: %s,Done: %s
+ESCAPE_CONFIRM_LOUD,Das wird laut. Fortfahren?,This will be loud. Continue?
+ESCAPE_CONFIRM_KEYS,%s Ja     %s Nein,%s Yes     %s No
+ACTION_MEDKIT,Medkit anwenden …,Applying medkit …
+ACTION_REROUTE,Strom umleiten …,Rerouting power …
+ACTION_WORKING,Arbeite …,Working …
+FUSEBOX_TITLE,SICHERUNGEN,FUSES
+SECTION_MEDBAY,Medbay,Medbay
+SECTION_DECK_A,Deck A,Deck A
+SECTION_ENGINEERING,Engineering,Engineering
+SECTION_DECK_B,Deck B,Deck B
+SECTION_POD_DECK,Kapseldeck,Pod deck
+POWER_ON,AN,ON
+POWER_OFF,AUS,OFF
+ITEM_FLASHLIGHT,Taschenlampe,Flashlight
+ITEM_FLASHLIGHT_DESC,Ein/aus. Braucht Batterie.,On/off. Needs battery.
+ITEM_BATTERY,Batterie,Battery
+ITEM_BATTERY_DESC,Lädt die Taschenlampe.,Recharges the flashlight.
+ITEM_MEDKIT,Medkit,Medkit
+ITEM_MEDKIT_DESC,Stillt die Erschöpfung (dauert 3 s).,Cures exhaustion (takes 3 s).
+ITEM_FUSE,Sicherung,Fuse
+ITEM_FUSE_DESC,Ersatzteil für die Rettungskapsel.,Spare part for the escape pod.
+ITEM_TOOL,Werkzeug,Tool
+ITEM_TOOL_DESC,Für Reparaturen.,For repairs.
+ITEM_KEYCARD,Keycard,Keycard
+ITEM_KEYCARD_DESC,Öffnet verschlossene Türen.,Opens locked doors.
+ITEM_RADIO_DESC,"Ablegen, dann aus der Ferne auslösen.","Place it, then trigger it remotely."
+ITEM_BOTTLE_DESC,Werfen lenkt ab.,Throw to distract.
+ROOM_TREATMENT,Behandlungsraum,Treatment room
+ROOM_MED_STORAGE,Medbay-Lager,Medbay storage
+ROOM_OFFICE,Büro,Office
+ROOM_CORRIDOR_A,Korridor A,Corridor A
+ROOM_CREW,Crew-Quartier,Crew quarters
+ROOM_CORRIDOR_B_NORTH,Korridor B (Nord),Corridor B (north)
+ROOM_CORRIDOR_B,Korridor B,Corridor B
+ROOM_STORAGE_B,Lager B,Storage B
+ROOM_POD_DECK,Kapseldeck,Pod deck
+HUD_QUEST_BAG,Tasche,Bag
+HUD_ITEM_ADDED,Aufgenommen: %s,Picked up: %s
+DOC_CLOSE_HINT,%s schließen,%s close
+PAUSE_TITLE,PAUSE,PAUSED
+PAUSE_RESUME,Fortsetzen,Resume
+PAUSE_MAIN_MENU,Hauptmenü,Main menu
+RUN_ESCAPED_TITLE,ENTKOMMEN,ESCAPED
+RUN_ALIEN,Jäger: %s,Hunter: %s
+RUN_STEPS,Fluchtschritte: %d / %d,Escape steps: %d / %d
+RUN_DOCUMENTS,Gelesene Dokumente: %d,Documents read: %d
+RUN_ENCOUNTERS,Begegnungen: %d,Encounters: %d
+MENU_ARCHIVE,Archiv,Archive
+MENU_ARCHIVE_HINT,Gelesene Dokumente aus allen Runs. Ungelesene bleiben verborgen.,Documents read across all runs. Unread ones stay hidden.
+MENU_ARCHIVE_UNKNOWN,???,???
+MENU_FLASH_WARNING,"Hinweis: Dieses Spiel enthält Blitzeffekte, plötzliche laute Geräusche und Schockmomente. Blitze lassen sich jederzeit in den Einstellungen abschalten.","Warning: this game contains flashing effects, sudden loud sounds and jump scares. Flashes can be turned off in the settings at any time."
+MENU_FLASH_OK,Verstanden,Understood
+MENU_FLASH_OFF,Blitze abschalten,Turn off flashes
+SETTINGS_VIDEO,Grafik,Video
+SETTINGS_AUDIO,Audio,Audio
+SETTINGS_ACCESS,Barrierefreiheit,Accessibility
+SETTINGS_QUALITY,Grafikstufe,Quality
+SETTINGS_RENDER_SCALE,Auflösungsskalierung,Resolution scale
+SETTINGS_BRIGHTNESS,Helligkeit,Brightness
+SETTINGS_BRIGHTNESS_HINT,Das linke Feld soll gerade noch sichtbar sein.,The leftmost box should be barely visible.
+SETTINGS_AMBIENCE,Atmosphäre,Ambience
+SETTINGS_VOICE,Stimmen / Funk,Voice / radio
+SETTINGS_UI,Oberfläche,Interface
+SETTINGS_SUBTITLES,Untertitel,Subtitles
+SETTINGS_TEXT_SCALE,Textgröße,Text size
+SETTINGS_JUMPSCARE_REDUCED,Jumpscare reduziert,Reduced jump scares
+SETTINGS_FLASHES_OFF,Blitze aus,Flashes off
+QUALITY_LOW,Niedrig (Steam Deck),Low (Steam Deck)
+QUALITY_MEDIUM,Mittel,Medium
+QUALITY_HIGH,Hoch,High
+QUESTION_TITLE,Kurze Frage zum Run,Quick question about this run
+QUESTION_FEAR,"Wie viel Angst hattest du? (1 = keine, 5 = sehr viel)","How scared were you? (1 = not at all, 5 = very)"
+QUESTION_ORIENTATION,"Wie gut hast du dich zurechtgefunden? (1 = verloren, 5 = sehr gut)","How well could you find your way? (1 = lost, 5 = very well)"
+QUESTION_COMMENT,Was ist dir aufgefallen? (optional),Anything you noticed? (optional)
+QUESTION_COMMENT_HINT,Freitext,Free text
+QUESTION_SUBMIT,Absenden,Submit
+QUESTION_SKIP,Überspringen,Skip
+HUD_OBJECTIVE,Aktuelles Ziel,Current objective

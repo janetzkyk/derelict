@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/graybox_level.gd" id="1_level"]
+[ext_resource type="Resource" path="res://resources/levels/graybox_layout.tres" id="2_layout"]
+[ext_resource type="Resource" path="res://resources/items/bottle.tres" id="3_bottle"]
+[ext_resource type="Resource" path="res://resources/levels/scifi/scifi_theme.tres" id="4_theme"]
+
+[node name="GrayboxLevel" type="Node3D"]
+script = ExtResource("1_level")
+layout = ExtResource("2_layout")
+theme = ExtResource("4_theme")
+bottle_data = ExtResource("3_bottle")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]

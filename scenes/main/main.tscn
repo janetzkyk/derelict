@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/levels/graybox_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/levels/slice/slice_level.tscn" id="21_slice"]
+[ext_resource type="Resource" path="res://resources/items/flashlight.tres" id="22_flashlight"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://scenes/player/vision_cone.tscn" id="5_vision"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/alien/alien.tscn" id="6_alien"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/death_screen.tscn" id="8_death"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="25_pause"]
+[ext_resource type="PackedScene" path="res://scenes/fx/jumpscare.tscn" id="26_jumpscare"]
+[ext_resource type="Script" path="res://scenes/playtest/playtest_log.gd" id="27_ptlog"]
+[ext_resource type="PackedScene" path="res://scenes/playtest/questionnaire.tscn" id="28_quest"]
+[ext_resource type="PackedScene" path="res://scenes/debug/debug_overlay.tscn" id="9_debug"]
+[ext_resource type="PackedScene" path="res://scenes/debug/stimulus_debug_drawer.tscn" id="10_drawer"]
+[ext_resource type="Resource" path="res://resources/items/radio.tres" id="11_radio"]
+[ext_resource type="Resource" path="res://resources/items/bottle.tres" id="12_bottle"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="13_itemdata"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambient_loop.ogg" id="20_ambient"]
+[ext_resource type="Script" path="res://scenes/audio/section_ambience.gd" id="23_section_amb"]
+[ext_resource type="Script" path="res://scenes/main/environment_controller.gd" id="24_envctl"]
+
+[sub_resource type="Environment" id="Environment_dark"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.22, 0.26, 0.36, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 4
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.55, 0.6, 0.65, 1)
+volumetric_fog_length = 40.0
+
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+start_items = Array[ExtResource("13_itemdata")]([ExtResource("11_radio"), ExtResource("12_bottle")])
+start_counts = Array[int]([1, 2])
+graybox_level_scene = ExtResource("2_level")
+slice_level_scene = ExtResource("21_slice")
+slice_start_items = Array[ExtResource("13_itemdata")]([ExtResource("22_flashlight")])
+slice_start_counts = Array[int]([1])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+script = ExtResource("24_envctl")
+environment = SubResource("Environment_dark")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Alien" parent="." instance=ExtResource("6_alien")]
+
+[node name="CameraRig" parent="." instance=ExtResource("4_rig")]
+
+[node name="VisionCone" parent="." instance=ExtResource("5_vision")]
+
+[node name="StimulusDebugDrawer" parent="." instance=ExtResource("10_drawer")]
+
+[node name="Hud" parent="." instance=ExtResource("7_hud")]
+
+[node name="Jumpscare" parent="." instance=ExtResource("26_jumpscare")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("25_pause")]
+
+[node name="DeathScreen" parent="." instance=ExtResource("8_death")]
+
+[node name="PlaytestLog" type="Node" parent="."]
+script = ExtResource("27_ptlog")
+
+[node name="Questionnaire" parent="." instance=ExtResource("28_quest")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("9_debug")]
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("20_ambient")
+volume_db = -21.0
+autoplay = true
+bus = &"Ambience"
+
+[node name="SectionAmbience" type="Node" parent="."]
+script = ExtResource("23_section_amb")
+default_stream = ExtResource("20_ambient")
+section_volume_db = {
+&"engineering": -18.0,
+&"pod_deck": -24.0
+}

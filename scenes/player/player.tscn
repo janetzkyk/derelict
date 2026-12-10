@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scenes/player/player_avatar.gd" id="9_avatar"]
+[ext_resource type="Script" path="res://scenes/player/inventory.gd" id="2_inv"]
+[ext_resource type="Script" path="res://scenes/player/proximity_audio.gd" id="3_prox"]
+[ext_resource type="AudioStream" path="res://assets/audio/heartbeat.mp3" id="4_heart"]
+[ext_resource type="AudioStream" path="res://assets/audio/breathing.mp3" id="5_breath"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p"]
+radius = 0.3
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_p"]
+radius = 0.3
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_suit"]
+albedo_color = Color(0.85, 0.55, 0.25, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+size = Vector3(0.36, 0.14, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_visor"]
+albedo_color = Color(0.3, 0.8, 0.9, 1)
+emission_enabled = true
+emission = Color(0.3, 0.8, 0.9, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp"]
+size = Vector3(0.07, 0.07, 0.22)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 41
+floor_snap_length = 0.3
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_p")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Avatar" type="Node3D" parent="Model"]
+script = ExtResource("9_avatar")
+
+[node name="Hand" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.25, -0.3)
+
+[node name="Flashlight" type="SpotLight3D" parent="Model/Hand"]
+transform = Transform3D(1, 0, 0, 0, 0.9659, 0.2588, 0, -0.2588, 0.9659, 0, 0, -0.12)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 12.0
+light_volumetric_fog_energy = 0.0
+shadow_enabled = true
+spot_range = 20.0
+spot_attenuation = 0.6
+spot_angle = 36.0
+spot_angle_attenuation = 1.1
+
+[node name="Afterglow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.6, 0.7, 0.85, 1)
+light_energy = 0.7
+omni_range = 4.0
+
+[node name="StepAudio" type="AudioStreamPlayer3D" parent="."]
+bus = &"SFX"
+unit_size = 3.0
+max_distance = 20.0
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("2_inv")
+
+[node name="ProximityAudio" type="Node" parent="."]
+script = ExtResource("3_prox")
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="ProximityAudio"]
+stream = ExtResource("4_heart")
+volume_db = -60.0
+bus = &"SFX"
+
+[node name="Breathing" type="AudioStreamPlayer" parent="ProximityAudio"]
+stream = ExtResource("5_breath")
+volume_db = -60.0
+bus = &"SFX"
