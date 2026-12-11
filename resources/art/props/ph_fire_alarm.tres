@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/prop_definition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/models/polyhaven/fire_alarm/fire_alarm_1k.gltf" id="2_scene"]
+
+[resource]
+resource_name = "ph_fire_alarm"
+script = ExtResource("1_def")
+scene = ExtResource("2_scene")
+size = Vector3(0.15, 0.2, 0.05)
+keep_aspect = true
+height = 1.4
+palette_remap = true
+

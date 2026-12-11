@@ -5,7 +5,7 @@ extends Interactable
 
 const GLOW_UNREAD: float = 1.4
 const GLOW_READ: float = 0.25
-const DOCUMENT_COLOR: Color = Color(0.55, 0.85, 1.0)
+const DOCUMENT_COLOR: Color = Color(1.0, 0.69, 0.0)
 
 @export var document: LoreDocument
 

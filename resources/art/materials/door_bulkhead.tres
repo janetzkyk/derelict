@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ship_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://resources/levels/scifi/grime_noise.tres" id="2_grime"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_palette_albedo.jpg" id="tf_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_NormalGL.jpg" id="tf_nor"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_Roughness.jpg" id="tf_rough"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_palette_albedo.jpg" id="tp_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_NormalGL.jpg" id="tp_nor"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_Roughness.jpg" id="tp_rough"]
+
+[resource]
+resource_name = "door_bulkhead"
+shader = ExtResource("1_shader")
+shader_parameter/grime_texture = ExtResource("2_grime")
+shader_parameter/style = 1
+shader_parameter/panel_color = Color(0.2039, 0.2157, 0.2314, 1)
+shader_parameter/frame_color = Color(0.2902, 0.3333, 0.3765, 1)
+shader_parameter/metallic = 0.2
+shader_parameter/grime_strength = 0.3
+shader_parameter/use_panel_tex = true
+shader_parameter/panel_albedo_tex = ExtResource("tp_alb")
+shader_parameter/panel_normal_tex = ExtResource("tp_nor")
+shader_parameter/panel_rough_tex = ExtResource("tp_rough")
+shader_parameter/use_frame_tex = true
+shader_parameter/frame_albedo_tex = ExtResource("tf_alb")
+shader_parameter/frame_normal_tex = ExtResource("tf_nor")
+shader_parameter/frame_rough_tex = ExtResource("tf_rough")

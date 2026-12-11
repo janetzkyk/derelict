@@ -37,6 +37,10 @@ const WORLD_BUSES: Array[StringName] = [&"SFX", &"Ambience", &"Music", &"Voice"]
 @export var flash_alpha: float = 0.85
 @export var flash_time: float = 0.12
 @export var distortion_time: float = 0.6
+## Farbversatz der Verzerrung (UV-Anteil vom Bildmittelpunkt; 0,004 ≈ 2,5 px am Rand bei 1280 px).
+@export var aberration: float = 0.004
+## Wellen-Verzerrung (UV-Anteil), skaliert mit der Kamera-Wackeln-Option.
+@export var wobble: float = 0.012
 @export var scream_db: float = 0.0
 @export var scream_db_reduced: float = -10.0
 @export var heartbeat_db: float = -6.0
@@ -93,9 +97,11 @@ func play(alien: Alien) -> void:
 	_overlay.visible = true
 	_distortion.visible = not reduced
 	# 3. Angriff.
-	_shake = shake_strength_reduced if reduced else shake_strength
+	# Kamera-Wackeln-Option (Voll/Reduziert/Aus) wirkt zusätzlich zur Jumpscare-Intensität.
+	_shake = (shake_strength_reduced if reduced else shake_strength) * GameSettings.get_camera_shake_factor()
 	_shake_start = _shake
 	_play_scream(alien, reduced)
+	alien.set_jumpscare_pose(true)
 	_attack(alien)
 	if flashes:
 		_flash.color.a = flash_alpha
@@ -103,6 +109,8 @@ func play(alien: Alien) -> void:
 	if not reduced:
 		var mat: ShaderMaterial = _distortion.material as ShaderMaterial
 		mat.set_shader_parameter(&"strength", 1.0)
+		mat.set_shader_parameter(&"aberration", aberration * GameSettings.effect_aberration)
+		mat.set_shader_parameter(&"wobble", wobble * GameSettings.get_camera_shake_factor())
 		create_tween().tween_method(func(v: float) -> void: mat.set_shader_parameter(&"strength", v), 1.0, 0.0, distortion_time)
 	await _wait(attack_time)
 	# 4. Schwarz mit Herzschlag und Nachhall.
@@ -158,6 +166,7 @@ func _attack(alien: Alien) -> void:
 
 
 func _restore_model(alien: Alien) -> void:
+	alien.set_jumpscare_pose(false)
 	# Angriffs-Clip zurücknehmen (Pose zurück auf Ruhe, IK übernimmt wieder die Beine).
 	var model_anim: AnimationPlayer = alien.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if model_anim != null and model_anim.is_playing():

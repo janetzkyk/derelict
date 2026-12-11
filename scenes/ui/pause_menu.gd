@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pausenmenü (P2-14) auf Esc / Menü-Taste: Fortsetzen, Einstellungen, Steuerung, Hauptmenü.
+## Pausenmenü (P2-14) auf Esc / Menü-Taste: Fortsetzen, Einstellungen, Steuerung, Lizenzen & Credits, Hauptmenü.
 ## Pausiert den SceneTree (Einzelspieler). # ANNAHME: Im späteren Koop pausiert das Menü
 ## nicht, sondern legt sich nur über das Bild (siehe RPC-Bericht).
 
@@ -19,6 +19,8 @@ var is_open: bool = false
 @onready var _settings_panel: SettingsPanel = %PauseSettingsPanel
 @onready var _controls_text: Label = %PauseControlsText
 @onready var _controls_back: Button = %PauseControlsBack
+@onready var _credits_button: Button = %PauseCreditsButton
+@onready var _credits_screen: CreditsScreen = %PauseCreditsScreen
 
 
 func _ready() -> void:
@@ -30,6 +32,8 @@ func _ready() -> void:
 	_menu_button.pressed.connect(_to_main_menu)
 	_settings_panel.back_requested.connect(_show_page.bind(_main_box))
 	_controls_back.pressed.connect(_show_page.bind(_main_box))
+	_credits_button.pressed.connect(_show_page.bind(_credits_screen))
+	_credits_screen.back_requested.connect(_show_page.bind(_main_box))
 
 
 func open() -> void:
@@ -57,11 +61,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _show_page(page: VBoxContainer) -> void:
-	for box: VBoxContainer in [_main_box, _settings_box, _controls_box]:
+	for box: VBoxContainer in [_main_box, _settings_box, _controls_box, _credits_screen]:
 		box.visible = box == page
 	match page:
 		_settings_box:
 			_settings_panel.focus_first()
+		_credits_screen:
+			_credits_screen.focus_first()
 		_controls_box:
 			_controls_back.grab_focus()
 		_:

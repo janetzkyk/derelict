@@ -32,3 +32,16 @@ extends Resource
 @export var blood_spots: int = 10
 @export var blood_size_min: float = 0.8
 @export var blood_size_max: float = 1.8
+@export_group("Sections (Art Direction 2.3)")
+## Baukasten-Varianten: Wand- und Bodenmaterial je Sektion (PowerGrid-Sektion des Raums).
+@export var section_wall_materials: Dictionary = {}
+@export var section_floor_materials: Dictionary = {}
+## Ausnahmen je Raumschlüssel (haben Vorrang vor der Sektion).
+@export var room_wall_materials: Dictionary = {}
+@export var room_floor_materials: Dictionary = {}
+## Raumschlüssel -> Sektionscode, groß auf den Boden schabloniert (z. B. "MED-01").
+@export var section_codes: Dictionary = {}
+## Material der Schotten-Rahmen, Gefahrenstreifen und Lampenkörper.
+@export var frame_material: Material
+@export var hazard_material: Material
+@export var machine_material: Material

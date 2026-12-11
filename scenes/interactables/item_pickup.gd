@@ -2,7 +2,8 @@ class_name ItemPickup
 extends Interactable
 ## Ein Item, das in der Welt liegt und aufgehoben werden kann.
 ## Mit `ItemData.world_model` wird das Asset gezeigt; ein pulsierender Randschein, ein kleines
-## Licht in der Item-Farbe und leichtes Schweben halten es als interagierbar erkennbar.
+## Licht in Bernstein (Signalfarbe „benutzbar", Art Direction 3.2) und leichtes Schweben
+## halten es als interagierbar erkennbar. Die Item-Farbe bleibt für HUD und Graubox.
 
 const GLOW_ENERGY: float = 0.25
 const HIGHLIGHT_SHADER: Shader = preload("res://assets/shaders/pickup_highlight.gdshader")
@@ -13,7 +14,6 @@ const BOB_SPEED: float = 2.2
 ## Drehung um die Hochachse (Radiant pro Sekunde).
 const SPIN_SPEED: float = 0.8
 const LIGHT_RANGE: float = 1.1
-const LIGHT_ENERGY: float = 1.0
 
 @export var item: ItemData
 @export var count: int = 1
@@ -35,9 +35,9 @@ func _ready() -> void:
 		_model.add_child(PropFitter.build(item.world_model))
 		_apply_highlight(_model, _make_highlight())
 		var light := OmniLight3D.new()
-		light.light_color = item.color
+		light.light_color = ArtPalette.current().amber
 		light.omni_range = LIGHT_RANGE
-		light.light_energy = LIGHT_ENERGY
+		light.light_energy = ArtPalette.current().amber_light_energy
 		light.shadow_enabled = false
 		light.position = Vector3(0.0, HOVER_HEIGHT + item.world_model.size.y, 0.0)
 		add_child(light)
@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 func _make_highlight() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = HIGHLIGHT_SHADER
-	m.set_shader_parameter(&"glow_color", item.color)
+	m.set_shader_parameter(&"glow_color", ArtPalette.current().amber)
 	return m
 
 

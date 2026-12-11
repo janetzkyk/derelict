@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ship_floor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://resources/levels/scifi/grime_noise.tres" id="2_grime"]
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_palette_albedo.png" id="3_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_1K-JPG_NormalGL.jpg" id="4_nor"]
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_1K-JPG_Roughness.jpg" id="5_rough"]
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_1K-JPG_Metalness.jpg" id="6_metal"]
+
+[resource]
+resource_name = "floor_shaft"
+shader = ExtResource("1_shader")
+shader_parameter/grime_texture = ExtResource("2_grime")
+shader_parameter/pattern = 3
+shader_parameter/albedo = Color(0.3686, 0.3843, 0.4000, 1)
+shader_parameter/seam_color = Color(0.1176, 0.1216, 0.1294, 1)
+shader_parameter/plate_size = Vector2(1, 1)
+shader_parameter/metallic = 1.0
+shader_parameter/roughness = 0.5
+shader_parameter/use_maps = true
+shader_parameter/map_albedo = ExtResource("3_alb")
+shader_parameter/map_normal = ExtResource("4_nor")
+shader_parameter/map_roughness = ExtResource("5_rough")
+shader_parameter/map_metallic = ExtResource("6_metal")
+shader_parameter/map_tile = 1.0

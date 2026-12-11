@@ -160,3 +160,20 @@ QUESTION_COMMENT_HINT,Freitext,Free text
 QUESTION_SUBMIT,Absenden,Submit
 QUESTION_SKIP,Überspringen,Skip
 HUD_OBJECTIVE,Aktuelles Ziel,Current objective
+SETTINGS_ZONES_HINT,"Sichtzonen: A Lichtstrahl, B Sichtkegel, C außerhalb (alle drei unterscheidbar).","View zones: A beam, B view cone, C outside (all three should differ)."
+SETTINGS_CAMERA_SHAKE,Kamera-Wackeln,Camera shake
+SETTINGS_SHAKE_FULL,Voll,Full
+SETTINGS_SHAKE_REDUCED,Reduziert,Reduced
+SETTINGS_SHAKE_OFF,Aus,Off
+SETTINGS_GRAIN,Filmkorn,Film grain
+SETTINGS_ABERRATION,Farbsaum (Puls),Chromatic aberration (pulse)
+SETTINGS_VIGNETTE,Vignette,Vignette
+SETTINGS_INTERACTION_HIGHLIGHT,Interaktions-Hervorhebung,Highlight usable objects
+MENU_CREDITS,Lizenzen & Credits,Licenses & Credits
+CREDITS_TITLE,LIZENZEN & CREDITS,LICENSES & CREDITS
+CREDITS_INTRO,"Alle Grafiken, Sounds und Pakete, die DERELICT nutzt, mit Urheber, Quelle und Lizenz.","All art, sounds and packs used in DERELICT, with author, source and license."
+CREDITS_AUTHOR,Urheber,Author
+CREDITS_SOURCE,Quelle,Source
+CREDITS_LICENSE,Lizenz,License
+CREDITS_ATTRIBUTION,Namensnennung erforderlich,Attribution required
+CREDITS_EMPTY,Keine Credits-Daten gefunden.,No credits data found.

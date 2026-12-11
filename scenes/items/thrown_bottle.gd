@@ -4,7 +4,7 @@ extends RigidBody3D
 
 signal shattered(at: Vector3)
 
-const GLOW_COLOR: Color = Color(0.45, 0.7, 0.75)
+const GLOW_COLOR: Color = Color(0.8, 0.78, 0.74)
 const GLOW_ENERGY: float = 0.3
 const MAX_CONTACTS: int = 2
 

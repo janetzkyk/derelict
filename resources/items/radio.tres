@@ -26,4 +26,4 @@ world_model = SubResource("world_model")
 use_script = ExtResource("2_logic")
 max_stack = 1
 effect_duration = 8.0
-color = Color(0.3, 0.75, 0.4, 1)
+color = Color(0.55, 0.48, 0.33, 1)

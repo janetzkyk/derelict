@@ -8,9 +8,13 @@ extends WorldEnvironment
 @export var base_exposure: float = 1.0
 ## Volumetrische Nebeldichte bei Stufe „Hoch".
 @export var base_fog_density: float = 0.012
+## Glow-Stärke bei Stufe „Hoch" (Glow nur für Emissives, hohe Schwelle in der Szene).
+@export var base_glow_intensity: float = 0.6
 
 
 func _ready() -> void:
+	# Signalfarben der Palette als globale Shader-Parameter (Art Direction 1.1).
+	ArtPalette.current().apply_shader_globals()
 	GameSettings.settings_changed.connect(apply_settings)
 	apply_settings()
 
@@ -23,6 +27,7 @@ func apply_settings() -> void:
 	environment.volumetric_fog_enabled = preset.volumetric_fog_enabled
 	environment.volumetric_fog_density = base_fog_density * preset.fog_density_factor
 	environment.glow_enabled = preset.glow_enabled
+	environment.glow_intensity = base_glow_intensity * preset.glow_factor
 	# Helligkeit wirkt erst, wenn das Spiel wieder läuft (sonst flackert der Hintergrund
 	# hinter dem Pausenmenü beim Regler-Ziehen); siehe _process.
 	if not get_tree().paused:

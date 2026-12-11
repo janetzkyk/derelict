@@ -2,16 +2,14 @@
 
 [ext_resource type="Script" path="res://scenes/escape/pod_console.gd" id="1_console"]
 
+[ext_resource type="Script" path="res://scripts/art/status_lamp.gd" id="9_lamp"]
+[ext_resource type="Material" path="res://resources/art/materials/machine_panels.tres" id="20_machine"]
 [sub_resource type="BoxMesh" id="BoxMesh_body"]
 size = Vector3(1.6, 1.1, 0.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape_body"]
 size = Vector3(1.6, 1.1, 0.6)
 
-[sub_resource type="StandardMaterial3D" id="Mat_body"]
-albedo_color = Color(0.2, 0.22, 0.25, 1)
-roughness = 0.6
-metallic = 0.4
 
 [node name="PodConsole" type="Node3D"]
 script = ExtResource("1_console")
@@ -30,13 +28,13 @@ shape = SubResource("BoxShape_body")
 [node name="Mesh" type="MeshInstance3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("BoxMesh_body")
-surface_material_override/0 = SubResource("Mat_body")
+surface_material_override/0 = ExtResource("20_machine")
 
 [node name="Screen" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.1)
 pixel_size = 0.0028
 billboard = 1
-modulate = Color(0.55, 0.95, 0.7, 1)
+modulate = Color(1, 0.69, 0, 1)
 font_size = 36
 outline_size = 8
 horizontal_alignment = 0
@@ -56,3 +54,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 unit_size = 10.0
 max_distance = 60.0
 bus = &"SFX"
+
+[node name="StatusLamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.12, 0.22)
+script = ExtResource("9_lamp")
+power_section = &"pod_deck"

@@ -1,7 +1,8 @@
 class_name VisionCone
 extends Node
-## 100°-Sichtkegel mit Sichtlinie. Alles außerhalb der sichtbaren Fläche wird von einem
-## Bildschirm-Overlay abgedunkelt. Knoten in der Gruppe `hidden_outside_vision` werden
+## 100°-Sichtkegel mit Sichtlinie. Alles außerhalb der sichtbaren Fläche (Zone C, Art
+## Direction 5.2) dunkelt ein Bildschirm-Overlay auf ca. 12 % ab und entsättigt es; der
+## Kegelrand ist über `soft_edge_deg` weich. Knoten in der Gruppe `hidden_outside_vision` werden
 ## ausgeblendet, wenn sie außerhalb des Kegels oder hinter einem Hindernis liegen.
 ##
 ## Die Raycasts laufen in _physics_process(); _process() projiziert nur noch die Trefferpunkte
@@ -23,7 +24,11 @@ const OBJECT_CHECK_HEIGHT: float = 1.0
 @export var cone_angle_deg: float = 100.0
 @export var view_distance: float = 26.0
 @export var near_radius: float = 1.4
-@export var darkness: float = 0.94
+## Zone C: Resthelligkeit und Restsättigung außerhalb des Sichtkegels.
+@export_range(0.0, 1.0, 0.01) var outside_brightness: float = 0.12
+@export_range(0.0, 1.0, 0.01) var outside_saturation: float = 0.15
+## Weicher Übergang am Kegelrand in Grad (Art Direction: 6-8°).
+@export var soft_edge_deg: float = 7.0
 @export var cone_step_deg: float = 1.5
 @export var outside_step_deg: float = 12.0
 @export var ray_height: float = 1.0
@@ -54,7 +59,11 @@ func _ready() -> void:
 	_holder.scale = Vector2.ONE * mask_scale
 	var mat: ShaderMaterial = _overlay.material as ShaderMaterial
 	mat.set_shader_parameter(&"mask", _viewport.get_texture())
-	mat.set_shader_parameter(&"darkness", darkness)
+	mat.set_shader_parameter(&"outside_brightness", outside_brightness)
+	mat.set_shader_parameter(&"outside_saturation", outside_saturation)
+	mat.set_shader_parameter(&"half_angle", deg_to_rad(cone_angle_deg * 0.5))
+	mat.set_shader_parameter(&"soft_angle", deg_to_rad(soft_edge_deg))
+	mat.set_shader_parameter(&"near_radius", near_radius)
 
 
 func _physics_process(_delta: float) -> void:
@@ -103,9 +112,10 @@ func update_hits() -> void:
 	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
 	var origin: Vector3 = _eye()
 	var look_angle: float = atan2(player.look_direction.z, player.look_direction.x)
-	var half: float = deg_to_rad(cone_angle_deg * 0.5)
+	# Umriss um die halbe weiche Kante breiter; der Shader blendet über die Kante aus.
+	var half: float = deg_to_rad(cone_angle_deg * 0.5 + soft_edge_deg * 0.5)
 	var hits := PackedVector3Array()
-	var steps: int = maxi(2, ceili(cone_angle_deg / cone_step_deg))
+	var steps: int = maxi(2, ceili(rad_to_deg(2.0 * half) / cone_step_deg))
 	for i: int in steps + 1:
 		hits.append(_cast(space, origin, look_angle + lerpf(-half, half, float(i) / float(steps)), view_distance))
 	var outside: float = TAU - 2.0 * half
@@ -121,6 +131,23 @@ func update_polygon(cam: Camera3D) -> void:
 		return
 	_set_polygon(_floor_polygon, _project(cam, _hits, 0.0))
 	_set_polygon(_polygon, _project(cam, _hits, top_height))
+	_update_shader_view(cam)
+
+
+## Kamera-Ebene und Blickrichtung an den Overlay-Shader (weiche Winkelkante).
+func _update_shader_view(cam: Camera3D) -> void:
+	var mat: ShaderMaterial = _overlay.material as ShaderMaterial
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	var p00: Vector3 = cam.project_position(Vector2.ZERO, 1.0)
+	mat.set_shader_parameter(&"angular_enabled", true)
+	mat.set_shader_parameter(&"cam_origin", cam.global_position)
+	mat.set_shader_parameter(&"plane_origin", p00)
+	mat.set_shader_parameter(&"plane_dx", cam.project_position(Vector2(size.x, 0.0), 1.0) - p00)
+	mat.set_shader_parameter(&"plane_dy", cam.project_position(Vector2(0.0, size.y), 1.0) - p00)
+	mat.set_shader_parameter(&"floor_height", player.global_position.y)
+	mat.set_shader_parameter(&"player_xz", Vector2(player.global_position.x, player.global_position.z))
+	var look := Vector2(player.look_direction.x, player.look_direction.z)
+	mat.set_shader_parameter(&"look_dir", look.normalized() if look.length_squared() > 0.0 else Vector2(0.0, -1.0))
 
 
 func _eye() -> Vector3:

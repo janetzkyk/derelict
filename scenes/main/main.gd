@@ -6,6 +6,7 @@ extends Node3D
 
 const TEST_RUNNER: Script = preload("res://scripts/debug/test_runner.gd")
 const TEST_RUNNER_P2: Script = preload("res://scripts/debug/test_runner_p2.gd")
+const TEST_RUNNER_ART: Script = preload("res://scripts/debug/test_runner_art.gd")
 
 ## Karten: Die Slice-Karte ist das Spiel, die Graubox-Karte aus Phase 1 bleibt für
 ## Tests und Debug (Kommandozeile --map=graybox; die Phase-1-Tests laufen dort).
@@ -37,6 +38,8 @@ var escape_manager: EscapeManager = null
 ## Jumpscare beim Tod; in automatischen Tests aus (die P2-Tests prüfen ihn direkt).
 var jumpscare_on_death: bool = true
 var _catching: bool = false
+@onready var post_fx: PostFx = $PostFx
+@onready var interaction_highlight: InteractionHighlight = $InteractionHighlight
 @onready var debug_overlay: DebugOverlay = $DebugOverlay
 @onready var ambience: AudioStreamPlayer = $Ambience
 @onready var section_ambience: SectionAmbience = $SectionAmbience
@@ -73,6 +76,8 @@ func _ready() -> void:
 	camera_rig.target = player
 	camera_rig.snap_to_target()
 	vision.player = player
+	post_fx.pulse_source = player.proximity_audio
+	interaction_highlight.player = player
 	hud.player = player
 	hud.minimal = use_slice
 	hud.escape = escape_manager
@@ -121,7 +126,8 @@ func _handle_command_line() -> void:
 		if arg.begins_with("--test") or arg.begins_with("--shot=") or arg == "--bench":
 			jumpscare_on_death = false
 			var phase2: bool = arg == "--test=p2" or arg == "--test=menu" or arg == "--bench" or (arg.begins_with("--shot=") and is_slice_map())
-			var runner: Node = (TEST_RUNNER_P2 if phase2 else TEST_RUNNER).new() as Node
+			var script: Script = TEST_RUNNER_ART if arg == "--test=art" else (TEST_RUNNER_P2 if phase2 else TEST_RUNNER)
+			var runner: Node = script.new() as Node
 			runner.name = "TestRunner"
 			runner.set(&"main", self)
 			add_child(runner)
@@ -150,7 +156,16 @@ func play_jumpscare() -> void:
 	get_tree().paused = true
 	hud.visible = false
 	vision.suspend(true)
+	# Höchstwert der pulsabhängigen Aberration nur im Jumpscare (Art Direction 5.4).
+	post_fx.force_pulse(1.0)
+	# Spielerfigur verdeckt sonst das Gesichtsmerkmal (Mandibeln) vor der Jumpscare-Kamera.
+	var player_model: Node3D = player.get_node_or_null(^"Model") as Node3D
+	if player_model != null:
+		player_model.visible = false
 	await jumpscare.play(alien)
+	if player_model != null:
+		player_model.visible = true
+	post_fx.force_pulse(-1.0)
 	vision.suspend(false)
 	get_tree().paused = false
 	hud.visible = true

@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_palette_albedo.png" id="1_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_1K-JPG_NormalGL.jpg" id="2_nor"]
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_1K-JPG_Roughness.jpg" id="3_rough"]
+[ext_resource type="Texture2D" path="res://assets/materials/MetalWalkway004/MetalWalkway004_1K-JPG_Metalness.jpg" id="4_metal"]
+
+[resource]
+resource_name = "cc0_metal_walkway"
+albedo_texture = ExtResource("1_alb")
+roughness_texture = ExtResource("3_rough")
+normal_enabled = true
+normal_texture = ExtResource("2_nor")
+metallic = 1.0
+metallic_texture = ExtResource("4_metal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+transparency = 2
+alpha_scissor_threshold = 0.5
+cull_mode = 2

@@ -22,25 +22,32 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ambient_loop.ogg" id="20_ambient"]
 [ext_resource type="Script" path="res://scenes/audio/section_ambience.gd" id="23_section_amb"]
 [ext_resource type="Script" path="res://scenes/main/environment_controller.gd" id="24_envctl"]
+[ext_resource type="PackedScene" path="res://scenes/fx/post_fx.tscn" id="29_postfx"]
+[ext_resource type="Script" path="res://scenes/fx/interaction_highlight.gd" id="30_highlight"]
+[ext_resource type="Shader" path="res://assets/shaders/interaction_outline.gdshader" id="31_outline"]
 
 [sub_resource type="Environment" id="Environment_dark"]
 background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.22, 0.26, 0.36, 1)
-ambient_light_energy = 0.35
+ambient_light_color = Color(0.24, 0.245, 0.25, 1)
+ambient_light_energy = 0.2
 tonemap_mode = 4
 ssao_enabled = true
 ssao_radius = 1.2
 ssao_intensity = 1.6
 glow_enabled = true
 glow_intensity = 0.6
-glow_bloom = 0.05
+glow_bloom = 0.0
+glow_hdr_threshold = 1.6
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.012
-volumetric_fog_albedo = Color(0.55, 0.6, 0.65, 1)
+volumetric_fog_albedo = Color(0.6, 0.6, 0.6, 1)
 volumetric_fog_length = 40.0
 
+
+[sub_resource type="ShaderMaterial" id="Mat_outline"]
+shader = ExtResource("31_outline")
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -62,6 +69,12 @@ environment = SubResource("Environment_dark")
 [node name="CameraRig" parent="." instance=ExtResource("4_rig")]
 
 [node name="VisionCone" parent="." instance=ExtResource("5_vision")]
+
+[node name="PostFx" parent="." instance=ExtResource("29_postfx")]
+
+[node name="InteractionHighlight" type="Node" parent="."]
+script = ExtResource("30_highlight")
+outline_material = SubResource("Mat_outline")
 
 [node name="StimulusDebugDrawer" parent="." instance=ExtResource("10_drawer")]
 

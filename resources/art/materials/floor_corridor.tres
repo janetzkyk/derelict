@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ship_floor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://resources/levels/scifi/grime_noise.tres" id="2_grime"]
+
+[resource]
+resource_name = "floor_corridor"
+shader = ExtResource("1_shader")
+shader_parameter/grime_texture = ExtResource("2_grime")
+shader_parameter/pattern = 0
+shader_parameter/albedo = Color(0.3137, 0.3294, 0.3451, 1)
+shader_parameter/seam_color = Color(0.1176, 0.1216, 0.1294, 1)
+shader_parameter/plate_size = Vector2(2, 2)
+shader_parameter/roughness = 0.6

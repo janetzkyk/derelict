@@ -6,6 +6,8 @@ extends Node3D
 
 const SHADER_PLAYER_POSITION: StringName = &"player_position"
 const SHADER_CUTAWAY: StringName = &"cutaway_strength"
+## Geglättete Spielerposition für den Schnitt der Ship-Shader (Art Direction 5.2).
+const SHADER_CUTAWAY_ORIGIN: StringName = &"cutaway_origin"
 const CUTAWAY_ON: float = 1.0
 const CUTAWAY_OFF: float = 0.0
 ## Ab dieser Stick-Auslenkung schaut man im Spind mit dem Controller umher.
@@ -18,6 +20,8 @@ const LOCKER_BASE_PITCH: float = -6.0
 @export var distance: float = 20.0
 @export var look_ahead: float = 1.5
 @export var follow_speed: float = 5.0
+## Glättungszeit des Cutaway-Ursprungs in Sekunden (gegen Flackern der Schnittkante).
+@export var cutaway_smoothing: float = 0.15
 @export_group("Locker view (first person)")
 @export var locker_fov: float = 68.0
 @export var locker_eye_height: float = 1.62
@@ -32,6 +36,8 @@ var _focus: Vector3 = Vector3.ZERO
 var _was_hidden: bool = false
 var _locker_yaw: float = 0.0
 var _locker_pitch: float = 0.0
+var _cut_origin: Vector3 = Vector3.ZERO
+var _cut_origin_valid: bool = false
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -61,7 +67,9 @@ func _process(delta: float) -> void:
 	var w: float = 1.0 - exp(-follow_speed * delta)
 	_focus = _focus.lerp(_desired_focus(), w)
 	_apply()
-	RenderingServer.global_shader_parameter_set(SHADER_PLAYER_POSITION, target.get_global_transform_interpolated().origin)
+	var player_pos: Vector3 = target.get_global_transform_interpolated().origin
+	RenderingServer.global_shader_parameter_set(SHADER_PLAYER_POSITION, player_pos)
+	_update_cut_origin(player_pos, delta)
 
 
 func snap_to_target() -> void:
@@ -69,6 +77,7 @@ func snap_to_target() -> void:
 		return
 	_focus = _desired_focus()
 	_apply()
+	_cut_origin_valid = false
 
 
 func is_first_person() -> bool:
@@ -84,6 +93,16 @@ func _apply() -> void:
 	global_position = _focus + Vector3(0.0, sin(pitch), cos(pitch)) * distance
 	camera.global_position = global_position
 	camera.look_at(_focus, Vector3.UP)
+
+
+## Exponentielle Glättung (Zeitkonstante cutaway_smoothing); nach einem Sprung sofort setzen.
+func _update_cut_origin(player_pos: Vector3, delta: float) -> void:
+	if not _cut_origin_valid or cutaway_smoothing <= 0.0:
+		_cut_origin = player_pos
+		_cut_origin_valid = true
+	else:
+		_cut_origin = _cut_origin.lerp(player_pos, 1.0 - exp(-delta / cutaway_smoothing))
+	RenderingServer.global_shader_parameter_set(SHADER_CUTAWAY_ORIGIN, _cut_origin)
 
 
 ## Ego-Ansicht aus dem Spind. Mausposition (oder rechter Stick) dreht den Kopf ein wenig.

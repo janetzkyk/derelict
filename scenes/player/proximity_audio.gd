@@ -21,6 +21,14 @@ var player: Player = null
 ## Wie schnell die Lautstärke folgt (dB pro Sekunde).
 @export var fade_speed: float = 40.0
 @export var heartbeat_pitch_max: float = 1.35
+## Puls-Wert folgt der Nähe mit dieser Rate (pro Sekunde).
+@export var pulse_rise: float = 1.5
+@export var pulse_fall: float = 0.4
+
+## Herzschlag-Wert 0..1 (Nähe des Aliens, auch im Spind). Läuft immer, auch wenn die
+## Audio-Ausgabe (`enabled`) aus ist; PostFx koppelt die chromatische Aberration daran
+## (Art Direction 5.4, AP-06).
+var pulse: float = 0.0
 
 @onready var _heartbeat: AudioStreamPlayer = $Heartbeat
 @onready var _breathing: AudioStreamPlayer = $Breathing
@@ -36,6 +44,7 @@ func _process(delta: float) -> void:
 	if enabled and is_instance_valid(threat) and is_instance_valid(player) and not player.is_dead and not player.is_hidden():
 		var d: float = Vector2(threat.global_position.x - player.global_position.x, threat.global_position.z - player.global_position.z).length()
 		closeness = clampf(inverse_lerp(start_distance, full_distance, d), 0.0, 1.0)
+	_update_pulse(delta)
 	_fade(_heartbeat, closeness, heartbeat_min_db, heartbeat_max_db, delta)
 	_fade(_breathing, closeness, breathing_min_db, breathing_max_db, delta)
 	_heartbeat.pitch_scale = lerpf(1.0, heartbeat_pitch_max, closeness)
@@ -44,6 +53,14 @@ func _process(delta: float) -> void:
 ## Nähe 0..1 (für Tests und Debug).
 func get_heartbeat_db() -> float:
 	return _heartbeat.volume_db if _heartbeat.playing else silent_db
+
+
+func _update_pulse(delta: float) -> void:
+	var target: float = 0.0
+	if is_instance_valid(threat) and is_instance_valid(player) and not player.is_dead:
+		var d: float = Vector2(threat.global_position.x - player.global_position.x, threat.global_position.z - player.global_position.z).length()
+		target = clampf(inverse_lerp(start_distance, full_distance, d), 0.0, 1.0)
+	pulse = move_toward(pulse, target, (pulse_rise if target > pulse else pulse_fall) * delta)
 
 
 func _fade(audio: AudioStreamPlayer, closeness: float, min_db: float, max_db: float, delta: float) -> void:

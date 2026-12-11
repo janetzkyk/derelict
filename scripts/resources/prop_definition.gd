@@ -13,3 +13,7 @@ extends Resource
 @export var collision_size: Vector3 = Vector3.ZERO
 ## Höhe der Unterkante über dem Boden (z. B. Lampen oder Lüftungen an der Wand).
 @export var height: float = 0.0
+## Art Direction (AP-08): Materialien beim Bauen auf die Palette umstellen (PaletteRemap).
+@export var palette_remap: bool = false
+## Erzwungene Grundfarbe für den Umbau (Alpha 0 = nach Materialname wählen).
+@export var palette_tint: Color = Color(0, 0, 0, 0)

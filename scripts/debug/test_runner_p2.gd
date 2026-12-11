@@ -2,7 +2,7 @@ extends Node
 ## Automatische Prüfungen Phase 2 (Vertical Slice). Aufruf:
 ##   godot --headless --fixed-fps 60 --path . -- --test=p2
 ## Screenshot der Slice-Karte:
-##   godot --path . -- --shot=bild.png [--room=ROOM_ENGINEERING] [--ui=doc|confirm|pause|end]
+##   godot --path . -- --shot=bild.png [--room=ROOM_ENGINEERING] [--ui=doc|confirm|pause|end] [--fx=0..2]
 ## FPS-Messung pro Raum (P2-15), Ergebnis auch in user://playtest/bench.csv:
 ##   godot --path . -- --bench [--quality=low|medium|high] [--resolution 1280x800]
 ## Main setzt `main` vor dem Einhängen (call down).
@@ -111,6 +111,7 @@ func _run() -> void:
 	await _test_escape_and_power()
 	await _test_director()
 	await _test_settings_and_menus()
+	await _test_credits()
 	await _test_jumpscare()
 	await _test_procedural_rig()
 	await _test_back_to_menu()
@@ -542,6 +543,17 @@ func _shot(path: String) -> void:
 			room = arg.get_slice("=", 1)
 		elif arg.begins_with("--ui="):
 			ui = arg.get_slice("=", 1)
+		elif arg.begins_with("--quality="):
+			GameSettings.set_quality(int(QUALITY_ARGS.get(arg.get_slice("=", 1), 0)) as GameSettings.Quality)
+		elif arg == "--power=off":
+			PowerGrid.set_powered(&"pod_deck", false)
+		elif arg.begins_with("--fx="):
+			# Alle Post-FX-Regler auf einen Wert (0 = aus, 1 = 100 %, 2 = 200 %), ohne zu speichern.
+			var fx_value: float = float(arg.get_slice("=", 1))
+			GameSettings.effect_grain = fx_value
+			GameSettings.effect_aberration = fx_value
+			GameSettings.effect_vignette = fx_value
+			GameSettings.settings_changed.emit()
 	await frames(0.5)
 	alien.ai_enabled = false
 	place_player(level.room_walk_point(room), Vector3(1.0, 0.0, -0.3))
@@ -639,12 +651,49 @@ func _shot(path: String) -> void:
 		"end":
 			RunState.steps_total = escape.route.steps.size()
 			RunState.report_escape()
+	if ui.begins_with("focus:"):
+		# Nahaufnahme eines Knotens im Level (z. B. --ui=focus:PowerConsole), Props prüfen.
+		var target: Node3D = level.find_child(ui.get_slice(":", 1), true, false) as Node3D
+		print("Fokus: ", ui, " -> ", target)
+		if target != null:
+			var fcam := Camera3D.new()
+			main.add_child(fcam)
+			var tp: Vector3 = target.global_position + Vector3(0.0, 1.2, 0.0)
+			fcam.global_position = tp + target.global_basis.z * 2.2 + Vector3(0.6, 0.6, 0.0)
+			fcam.look_at(tp)
+			fcam.current = true
+			var flamp := OmniLight3D.new()
+			flamp.omni_range = 8.0
+			flamp.light_energy = 2.5
+			fcam.add_child(flamp)
+			main.vision.suspend(true)
+			main.hud.layer = -10
 	await frames(1.5)
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
 	print("Screenshot: ", path)
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--pick="):
+			var xy: PackedStringArray = arg.get_slice("=", 1).split(",")
+			_pick(Vector2(float(xy[0]), float(xy[1])))
 	get_tree().quit()
+
+
+## Debug: listet sichtbare Meshes, deren AABB der Bildstrahl durch `screen` trifft.
+func _pick(screen: Vector2) -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var from: Vector3 = cam.project_ray_origin(screen)
+	var dir: Vector3 = cam.project_ray_normal(screen)
+	for node: Node in get_tree().root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if not mi.is_visible_in_tree() or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		var hit: Variant = box.intersects_ray(from, dir)
+		if hit != null:
+			var mat: Material = mi.material_override if mi.material_override != null else mi.get_active_material(0)
+			print("PICK %s  aabb=%s  mat=%s" % [mi.get_path(), box, mat.resource_path if mat != null else "-"])
 
 
 # --- P2-18 ---------------------------------------------------------------------
@@ -796,22 +845,31 @@ func _bench() -> void:
 		var t0: int = Time.get_ticks_usec()
 		var slowest_ms: float = 0.0
 		var last: int = t0
+		# AP-10: Draw Calls und Dreiecke pro Bild (Höchstwert während der Drehung).
+		var max_draws: int = 0
+		var max_prims: int = 0
 		while Time.get_ticks_usec() - t0 < int(BENCH_SECONDS * 1000000.0):
 			await get_tree().process_frame
 			var now: int = Time.get_ticks_usec()
 			slowest_ms = maxf(slowest_ms, (now - last) / 1000.0)
 			last = now
+			max_draws = maxi(max_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			max_prims = maxi(max_prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 			# Langsam umdrehen, damit jede Richtung gemessen wird.
 			var turn: float = float(now - t0) / (BENCH_SECONDS * 1000000.0) * TAU
 			player.look_direction = Vector3(sin(turn), 0.0, -cos(turn))
 		var fps: float = (Engine.get_frames_drawn() - frames_start) / ((Time.get_ticks_usec() - t0) / 1000000.0)
 		worst = minf(worst, fps)
-		print("  %-22s %6.1f FPS   langsamster Frame %5.1f ms   %s" % [tr(key), fps, slowest_ms, "OK" if fps >= BENCH_TARGET_FPS else "UNTER 40"])
-		rows.append(PackedStringArray([key, "%.1f" % fps, "%.1f" % slowest_ms]))
+		var preset: QualityPreset = GameSettings.get_quality_preset()
+		var budget_ok: bool = max_draws <= preset.max_draw_calls and max_prims <= preset.max_primitives
+		print("  %-22s %6.1f FPS   langsamster Frame %5.1f ms   Draw Calls %4d / %d   Dreiecke %7d / %d   %s%s" % [
+			tr(key), fps, slowest_ms, max_draws, preset.max_draw_calls, max_prims, preset.max_primitives,
+			"OK" if fps >= BENCH_TARGET_FPS else "UNTER 40", "" if budget_ok else "  ÜBER BUDGET"])
+		rows.append(PackedStringArray([key, "%.1f" % fps, "%.1f" % slowest_ms, str(max_draws), str(max_prims)]))
 	DirAccess.make_dir_recursive_absolute("user://playtest")
 	var file: FileAccess = FileAccess.open(BENCH_FILE, FileAccess.WRITE)
 	if file != null:
-		file.store_csv_line(PackedStringArray(["room", "avg_fps", "slowest_frame_ms", "quality", "resolution", "load_s"]))
+		file.store_csv_line(PackedStringArray(["room", "avg_fps", "slowest_frame_ms", "max_draw_calls", "max_primitives", "quality", "resolution", "load_s"]))
 		for r: PackedStringArray in rows:
 			file.store_csv_line(r + PackedStringArray([str(GameSettings.quality), "%dx%d" % [size.x, size.y], "%.1f" % (load_ms / 1000.0)]))
 		file.close()
@@ -821,3 +879,37 @@ func _bench() -> void:
 
 func _real_wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
+
+
+# --- Lizenzen & Credits (2026-12-11) ----------------------------------------------
+
+func _test_credits() -> void:
+	var entries: Array[Dictionary] = CreditsScreen.load_entries()
+	check("Credits: asset_credits.json lädt und ist nicht leer", not entries.is_empty(), "%d Einträge" % entries.size())
+	var missing: Array[String] = []
+	var no_folder: Array[String] = []
+	for entry: Dictionary in entries:
+		for field: String in CreditsScreen.REQUIRED_FIELDS:
+			if String(entry.get(field, "")).strip_edges() == "":
+				missing.append("%s.%s" % [entry.get("name", "?"), field])
+		var folder: String = String(entry.get("folder", ""))
+		if folder != "" and not DirAccess.dir_exists_absolute(folder):
+			no_folder.append(folder)
+	check("Credits: jeder Eintrag hat name, license, source", missing.is_empty(), ", ".join(missing))
+	check("Credits: jedes Asset-Verzeichnis (folder) existiert", no_folder.is_empty(), ", ".join(no_folder))
+	var screen: CreditsScreen = (load("res://scenes/ui/credits/credits_screen.tscn") as PackedScene).instantiate() as CreditsScreen
+	add_child(screen)
+	await get_tree().process_frame
+	var rows: int = screen.get_node("%CreditsList").get_child_count()
+	screen.queue_free()
+	check("Credits: Screen instanziert und listet alle Einträge", rows == entries.size(), "%d Zeilen" % rows)
+	# Pausenmenü: Reiter öffnen und mit Zurück verlassen.
+	revive()
+	main.pause_menu.open()
+	main.pause_menu.get_node("%PauseCreditsButton").pressed.emit()
+	var credits: Control = main.pause_menu.get_node("%PauseCreditsScreen") as Control
+	var shown: bool = credits.visible
+	credits.get_node("%CreditsBack").pressed.emit()
+	var back: bool = not credits.visible and (main.pause_menu.get_node("%PauseBox") as Control).visible
+	main.pause_menu.close()
+	check("Credits: Reiter im Pausenmenü öffnet und schließt", shown and back)

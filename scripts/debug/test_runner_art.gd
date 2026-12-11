@@ -1,0 +1,371 @@
+extends Node
+## Automatische Prüfungen des Art-Pass (AP-01 bis AP-10). Aufruf:
+##   godot --headless --fixed-fps 60 --path . -- --test=art [--report=res://docs/ART_CHECK.md]
+## Schreibt zusätzlich den Budget-Bericht des Art-Checks (AP-02).
+## Main setzt `main` vor dem Einhängen (call down).
+
+const REPORT_DEFAULT: String = "user://art_check.md"
+const TEST_COLOR: Color = Color(0.9, 0.1, 0.6)
+const FLICKER_SECONDS: float = 6.0
+## Verbotene Farbtöne (Grad): Grün, Cyan, Neonblau, Magenta (Art Direction 3.2).
+const FORBIDDEN_HUE_MIN: float = 70.0
+const FORBIDDEN_HUE_MAX: float = 330.0
+## Ab dieser Sättigung gilt eine Farbe als „Signal" (kaltweiß hat ca. 0,14).
+const SIGNAL_SATURATION: float = 0.3
+## Kegelwinkel der Taschenlampe (Art Direction 5.2).
+const BEAM_MIN_DEG: float = 30.0
+const BEAM_MAX_DEG: float = 35.0
+const POWER_SECTION: StringName = &"pod_deck"
+const POWER_ROOM: String = "ROOM_POD_DECK"
+
+var main: Main
+var player: Player
+var alien: Alien
+var level: SliceLevel
+var results: Array[String] = []
+var failures: int = 0
+
+
+func _ready() -> void:
+	player = main.player
+	alien = main.alien
+	level = main.level as SliceLevel
+	_run.call_deferred()
+
+
+func check(name: String, ok: bool, detail: String = "") -> void:
+	var line: String = "%s  %s  %s" % ["PASS" if ok else "FAIL", name, detail]
+	results.append(line)
+	print(line)
+	if not ok:
+		failures += 1
+
+
+func frames(seconds: float) -> void:
+	for i: int in int(seconds * 60.0):
+		await get_tree().physics_frame
+
+
+func _run() -> void:
+	await frames(0.5)
+	alien.ai_enabled = false
+	_test_art_check()
+	await _test_palette()
+	_test_flashlight()
+	await _test_quality()
+	await _test_flicker()
+	await _test_post_fx()
+	await _test_power_lights()
+	_test_shadow_proxies()
+	_test_colors()
+	_test_room_materials()
+	await _test_listener()
+	await _test_highlight()
+	print("\n==== ART: %d checks, %d failed ====" % [results.size(), failures])
+	get_tree().quit(1 if failures > 0 else 0)
+
+
+# --- AP-02 ---------------------------------------------------------------------
+
+func _test_art_check() -> void:
+	var report: String = REPORT_DEFAULT
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--report="):
+			report = arg.get_slice("=", 1)
+	var result: Dictionary = ArtCheck.run(ArtBudgets.current())
+	ArtCheck.write_report(result, report)
+	var violations: Array = result["violations"]
+	for v: Variant in violations:
+		print("  ART-CHECK  ", v)
+	check("AP-02 Art-Check listet Verstöße (Bericht geschrieben)", int(result["textures"]) > 0 and int(result["models"]) > 0 and FileAccess.file_exists(report),
+		"%d Texturen, %d Modelle, %.0f MB, %d Verstöße -> %s" % [int(result["textures"]), int(result["models"]), float(result["texture_mb"]), violations.size(), report])
+
+
+# --- AP-01 ---------------------------------------------------------------------
+
+func _test_palette() -> void:
+	var palette: ArtPalette = ArtPalette.current()
+	var old: Color = palette.emergency
+	var old_amber: Color = palette.amber
+	palette.emergency = TEST_COLOR
+	palette.amber = TEST_COLOR
+	palette.apply_shader_globals()
+	await get_tree().process_frame
+	var lights_ok: bool = true
+	for entry: Array in level.get_emergency_lights():
+		lights_ok = lights_ok and (entry[0] as OmniLight3D).light_color.is_equal_approx(TEST_COLOR)
+	var lamps: Array[Node] = get_tree().root.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n is StatusLamp)
+	var lamp_ok: bool = not lamps.is_empty()
+	for lamp: Node in lamps:
+		lamp_ok = lamp_ok and (lamp as StatusLamp).get_color().is_equal_approx(TEST_COLOR)
+	palette.emergency = old
+	palette.amber = old_amber
+	palette.apply_shader_globals()
+	# Shader lesen dieselben Werte als globale Uniforms (apply_shader_globals); zur Laufzeit
+	# lässt sich ein globaler Parameter nicht zurücklesen, darum zählen hier Lichter und Lampen.
+	check("AP-01 Signalfarbe an einer Stelle ändert Notlichter und Status-Lampen", lights_ok and lamp_ok,
+		"%d Notlichter, %d Status-Lampen" % [level.get_emergency_lights().size(), lamps.size()])
+
+
+# --- AP-04 ---------------------------------------------------------------------
+
+func _test_flashlight() -> void:
+	var light: SpotLight3D = player.flashlight
+	var full: float = light.spot_angle * 2.0
+	check("AP-04 Taschenlampe kaltweiß aus der Palette, Kegel 30-35°, Schatten an",
+		light.light_color.is_equal_approx(ArtPalette.current().flashlight) and full >= BEAM_MIN_DEG and full <= BEAM_MAX_DEG and light.shadow_enabled,
+		"Kegel %.0f°" % full)
+	var mat: ShaderMaterial = (main.vision.get_node(^"OverlayLayer/Overlay") as ColorRect).material as ShaderMaterial
+	var dim: float = float(mat.get_shader_parameter(&"outside_brightness"))
+	check("AP-04 Zone C auf ca. 10-15 % Helligkeit, weicher Rand 6-8°", dim >= 0.1 and dim <= 0.15 and main.vision.soft_edge_deg >= 6.0 and main.vision.soft_edge_deg <= 8.0,
+		"Helligkeit %.2f, Rand %.1f°" % [dim, main.vision.soft_edge_deg])
+
+
+# --- AP-07 ---------------------------------------------------------------------
+
+func _test_quality() -> void:
+	var old: GameSettings.Quality = GameSettings.quality
+	var vp: Viewport = get_viewport()
+	var style: FlashlightStyle = player.get_node(^"FlashlightStyle") as FlashlightStyle
+	GameSettings.set_quality(GameSettings.Quality.LOW)
+	await get_tree().process_frame
+	var env: Environment = (main.get_node(^"WorldEnvironment") as WorldEnvironment).environment
+	var low_ok: bool = style.is_beam_mesh_visible() and not env.volumetric_fog_enabled and vp.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA \
+		and is_equal_approx(vp.scaling_3d_scale, 0.75) and vp.positional_shadow_atlas_size == 2048
+	GameSettings.set_quality(GameSettings.Quality.HIGH)
+	await get_tree().process_frame
+	var high_ok: bool = not style.is_beam_mesh_visible() and env.volumetric_fog_enabled and vp.use_taa and player.flashlight.light_volumetric_fog_energy > 0.0
+	check("AP-07 Umschalten zur Laufzeit (Niedrig: 75 %, FXAA, Lichtkegel-Mesh; Hoch: TAA, Nebelstrahl)", low_ok and high_ok)
+	GameSettings.set_quality(old)
+	OS.set_environment(GameSettings.STEAM_DECK_ENV, "1")
+	var deck: GameSettings.Quality = GameSettings.platform_default_quality()
+	OS.unset_environment(GameSettings.STEAM_DECK_ENV)
+	check("AP-07 Niedrig ist Standard auf dem Steam Deck", deck == GameSettings.Quality.LOW and GameSettings.platform_default_quality() == GameSettings.DEFAULT_QUALITY)
+
+
+# --- AP-03 / AP-06 Flackern ----------------------------------------------------
+
+func _test_flicker() -> void:
+	var flickers: Array[Node] = get_tree().root.find_children("*", "OmniLight3D", true, false).filter(func(n: Node) -> bool: return n is FlickerLight)
+	var old: bool = GameSettings.flashes_off
+	for f: Node in flickers:
+		(f as FlickerLight).off_events = 0
+	await frames(FLICKER_SECONDS)
+	var max_rate: float = 0.0
+	for f: Node in flickers:
+		max_rate = maxf(max_rate, float((f as FlickerLight).off_events) / FLICKER_SECONDS)
+	check("AP-03 Lampen flackern höchstens 3-mal pro Sekunde", max_rate <= FlickerLight.MAX_FLASHES_PER_SECOND, "%d Lampen, max %.2f/s" % [flickers.size(), max_rate])
+	GameSettings.flashes_off = true
+	for f: Node in flickers:
+		(f as FlickerLight).off_events = 0
+	await frames(FLICKER_SECONDS)
+	var total: int = 0
+	for f: Node in flickers:
+		total += (f as FlickerLight).off_events
+	GameSettings.flashes_off = old
+	check("AP-06 Mit Blitze-aus kein Flackern über 1 Hz (keine Ausfälle, sanftes Atmen %.2f Hz)" % FlickerLight.CALM_FREQUENCY_HZ,
+		total == 0 and FlickerLight.CALM_FREQUENCY_HZ <= 1.0, "%d Ausfälle" % total)
+
+
+# --- AP-06 ---------------------------------------------------------------------
+
+func _test_post_fx() -> void:
+	var fx: PostFx = main.post_fx
+	fx.force_pulse(1.0)
+	await frames(0.1)
+	var full_px: float = fx.get_aberration_px()
+	var old: Array[float] = [GameSettings.effect_grain, GameSettings.effect_aberration, GameSettings.effect_vignette]
+	GameSettings.set_effect_grain(0.0)
+	GameSettings.set_effect_aberration(0.0)
+	GameSettings.set_effect_vignette(0.0)
+	await frames(0.1)
+	var off_ok: bool = not (fx.get_node(^"Effect") as ColorRect).visible and is_zero_approx(fx.get_aberration_px())
+	GameSettings.set_effect_grain(old[0])
+	GameSettings.set_effect_aberration(old[1])
+	GameSettings.set_effect_vignette(old[2])
+	fx.force_pulse(-1.0)
+	fx.pulse_source.pulse = 0.0
+	await frames(1.0)
+	var rest_px: float = fx.get_aberration_px()
+	check("AP-06 Aberration folgt dem Puls, Effekte einzeln bis 0 regelbar",
+		full_px > rest_px and rest_px > 0.0 and off_ok and fx.get_pulse() < 0.5,
+		"%.1f px bei Puls 1, %.1f px in Ruhe" % [full_px, rest_px])
+	var old_shake: GameSettings.CameraShake = GameSettings.camera_shake
+	GameSettings.set_camera_shake(GameSettings.CameraShake.OFF)
+	var shake_off: float = GameSettings.get_camera_shake_factor()
+	GameSettings.set_camera_shake(old_shake)
+	check("AP-06 Kamera-Wackeln abschaltbar", is_zero_approx(shake_off))
+
+
+# --- AP-03 Strom ---------------------------------------------------------------
+
+func _test_power_lights() -> void:
+	var was: bool = PowerGrid.is_powered(POWER_SECTION)
+	PowerGrid.set_powered(POWER_SECTION, false)
+	await get_tree().process_frame
+	var dark: Dictionary = _room_light_summary(POWER_ROOM)
+	PowerGrid.set_powered(POWER_SECTION, true)
+	await get_tree().process_frame
+	var lit: Dictionary = _room_light_summary(POWER_ROOM)
+	PowerGrid.set_powered(POWER_SECTION, was)
+	check("AP-03 Strom aus im Kapseldeck: nur rotes Notlicht; Strom an: neutral-warm, Notlicht aus",
+		int(dark["room"]) == 0 and int(dark["emergency"]) > 0 and int(lit["room"]) > 0 and int(lit["emergency"]) == 0,
+		"aus: %s / an: %s" % [dark, lit])
+	var probes: int = get_tree().get_nodes_in_group(&"reflection_probes").size()
+	var lightmaps: int = get_tree().root.find_children("*", "LightmapGI", true, false).size()
+	check("AP-03 Kein gebackenes Licht (keine LightmapGI, keine einmal gerenderten Reflection Probes)", probes == 0 and lightmaps == 0)
+
+
+func _room_light_summary(room: String) -> Dictionary:
+	var room_lights: int = 0
+	var emergency: int = 0
+	for entry: Array in level.get_emergency_lights():
+		if String(entry[1]) == room and (entry[0] as OmniLight3D).is_visible_in_tree():
+			emergency += 1
+	for light: OmniLight3D in level._room_power_lights.get(room, []):
+		if light.is_visible_in_tree():
+			room_lights += 1
+	return {"room": room_lights, "emergency": emergency}
+
+
+# --- AP-05 ---------------------------------------------------------------------
+
+func _test_shadow_proxies() -> void:
+	var cut: int = 0
+	var missing: int = 0
+	var walls: int = 0
+	var body_proxies: int = 0
+	for node: Node in level.find_children(SliceArt.SHADOW_PROXY_NAME, "MeshInstance3D", true, false):
+		if node.get_parent() is StaticBody3D:
+			body_proxies += 1
+	for node: Node in level.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi.name == SliceArt.SHADOW_PROXY_NAME or not SliceArt.is_cut_material(mi.material_override):
+			continue
+		cut += 1
+		if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			missing += 1
+			continue
+		# Wände: Schattenkopie hängt an der Kollision (gleiche Box), sonst am Mesh selbst.
+		if mi.name == "WallVisual":
+			walls += 1
+			continue
+		var proxy: MeshInstance3D = mi.get_node_or_null(NodePath(SliceArt.SHADOW_PROXY_NAME)) as MeshInstance3D
+		if proxy == null or proxy.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			missing += 1
+	check("AP-05 Geschnittene Wände werfen Schatten über ungeschnittene Kopie (kein Licht-Leck)", cut > 0 and missing == 0 and body_proxies > 0 and walls > 0,
+		"%d geschnittene Meshes, %d ohne Schattenkopie, %d Wand-Schattenkopien" % [cut, missing, body_proxies])
+
+
+# --- Farb-Test (Art Direction 1 / 3.2) -----------------------------------------
+
+func _test_colors() -> void:
+	var bad: Array[String] = []
+	for node: Node in get_tree().root.find_children("*", "Light3D", true, false):
+		var light: Light3D = node as Light3D
+		if light.is_visible_in_tree() and _forbidden(light.light_color):
+			bad.append("%s %s" % [light.name, light.light_color])
+	for node: Node in level.find_children("*", "GeometryInstance3D", true, false):
+		var mat: BaseMaterial3D = (node as GeometryInstance3D).material_override as BaseMaterial3D
+		if mat != null and mat.emission_enabled and mat.emission_energy_multiplier > 0.0 and _forbidden(mat.emission):
+			bad.append("%s Emission %s" % [node.name, mat.emission])
+	check("Farb-Test: keine grünen, cyanfarbenen, blauen oder magenta Lichter/Leuchtflächen im Slice", bad.is_empty(), ", ".join(bad.slice(0, 6)))
+
+
+func _forbidden(c: Color) -> bool:
+	return c.s >= SIGNAL_SATURATION and c.v > 0.05 and c.h * 360.0 > FORBIDDEN_HUE_MIN and c.h * 360.0 < FORBIDDEN_HUE_MAX
+
+
+func _test_room_materials() -> void:
+	var per_room: Dictionary = {}
+	for node: Node in level.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		var room: String = level.room_at(mi.global_transform * mi.get_aabb().get_center())
+		if room == "":
+			continue
+		var set: Dictionary = per_room.get(room, {})
+		if mi.material_override != null:
+			set[mi.material_override] = String(mi.get_parent().name) + "/" + String(mi.name)
+		else:
+			for s: int in mi.mesh.get_surface_count():
+				var m: Material = mi.get_active_material(s)
+				if m != null:
+					set[m] = String(mi.get_parent().name) + "/" + String(mi.name)
+		per_room[room] = set
+	var limit: int = ArtBudgets.current().max_materials_per_room
+	var worst: String = ""
+	var worst_count: int = 0
+	for room: Variant in per_room:
+		var n: int = (per_room[room] as Dictionary).size()
+		if n > worst_count:
+			worst_count = n
+			worst = String(room)
+	# Nur gemeldet, nicht hart geprüft: Kit-Props bringen eigene Materialien mit (ASSET-Arbeit).
+	var counts: PackedStringArray = []
+	for room: Variant in per_room:
+		counts.append("%s %d" % [room, (per_room[room] as Dictionary).size()])
+	counts.sort()
+	print("  INFO  Materialien je Raum: " + ", ".join(counts))
+	if worst != "":
+		var names: PackedStringArray = []
+		for m: Variant in per_room[worst]:
+			var mat: Material = m as Material
+			var label: String = mat.resource_name if mat.resource_name != "" else mat.resource_path.get_file()
+			if label == "" and mat is ShaderMaterial and (mat as ShaderMaterial).shader != null:
+				label = "(%s)" % (mat as ShaderMaterial).shader.resource_path.get_file()
+			names.append((label if label != "" else mat.get_class()) + "@" + String(per_room[worst][m]))
+		names.sort()
+		print("  INFO  Materialien in %s: %s" % [worst, ", ".join(names)])
+	print("  INFO  Materialien je Raum: höchstens %d in %s (Budget %d)" % [worst_count, worst, limit])
+	check("AP-02 Materialien je Raum gezählt", worst_count > 0, "max %d in %s (Budget %d)" % [worst_count, worst, limit])
+
+
+# --- AP-09 ---------------------------------------------------------------------
+
+func _test_listener() -> void:
+	var features: ListenerFeatures = alien.get_node_or_null(^"ListenerFeatures") as ListenerFeatures
+	if features == null:
+		check("AP-09 Lauscher-Merkmale vorhanden", false)
+		return
+	var chitin_ok: bool = true
+	var rig: ProceduralRig = alien.get_node(^"Model/Rig") as ProceduralRig
+	for node: Node in rig.model_instance.find_children("*", "MeshInstance3D", true, false):
+		chitin_ok = chitin_ok and (node as MeshInstance3D).material_override == features.chitin_material
+	var chitin: StandardMaterial3D = features.chitin_material as StandardMaterial3D
+	check("AP-09 Chitin: fast schwarz, Rauheit 0,15-0,25, Clearcoat",
+		chitin_ok and chitin.roughness >= 0.15 and chitin.roughness <= 0.25 and chitin.clearcoat_enabled and chitin.albedo_color.v < 0.12)
+	alien.state_machine.transition_to(&"investigate", {"position": alien.global_position + Vector3(3.0, 0.0, 0.0)})
+	await frames(1.0)
+	var listen: float = features.get_membrane_opening()
+	alien.state_machine.transition_to(&"patrol", {})
+	alien.set_jumpscare_pose(true)
+	await frames(0.5)
+	var jaws: float = features.get_mandible_opening()
+	alien.set_jumpscare_pose(false)
+	check("AP-09 Membranen stellen sich beim Lauschen auf, Mandibeln klappen im Jumpscare auf",
+		features.get_part_count() == 6 and listen > 0.9 and jaws > 0.9, "Membranen %.2f, Mandibeln %.2f" % [listen, jaws])
+
+
+# --- AP-06 Interaktions-Hervorhebung -------------------------------------------
+
+func _test_highlight() -> void:
+	var pickups: Array[Node] = get_tree().root.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is ItemPickup)
+	if pickups.is_empty():
+		check("AP-06 Interaktions-Hervorhebung", false, "kein Item")
+		return
+	var target: Node3D = pickups[0] as Node3D
+	var old: bool = GameSettings.interaction_highlight
+	GameSettings.set_interaction_highlight(true)
+	player.global_position = target.global_position + Vector3(0.6, 0.0, 0.0)
+	player.look_direction = Vector3.LEFT
+	player.aim_locked = true
+	await frames(0.5)
+	var on: int = main.interaction_highlight.get_highlighted_count()
+	GameSettings.set_interaction_highlight(false)
+	await frames(0.2)
+	var off: int = main.interaction_highlight.get_highlighted_count()
+	GameSettings.set_interaction_highlight(old)
+	check("AP-06 Interaktions-Hervorhebung (Option) legt Kontur um benutzbare Objekte", on > 0 and off == 0,
+		"an: %d Meshes, aus: %d, Ziel %s" % [on, off, player.current_interactable])

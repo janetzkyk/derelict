@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/hazard_stripes.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://resources/levels/scifi/grime_noise.tres" id="2_grime"]
+
+[resource]
+resource_name = "hazard_stripes"
+shader = ExtResource("1_shader")
+shader_parameter/grime_texture = ExtResource("2_grime")

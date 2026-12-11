@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ship_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://resources/levels/scifi/grime_noise.tres" id="2_grime"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_palette_albedo.jpg" id="tp_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_NormalGL.jpg" id="tp_nor"]
+[ext_resource type="Texture2D" path="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_Roughness.jpg" id="tp_rough"]
+
+[resource]
+resource_name = "frame_anthracite"
+shader = ExtResource("1_shader")
+shader_parameter/grime_texture = ExtResource("2_grime")
+shader_parameter/style = 2
+shader_parameter/panel_color = Color(0.1686, 0.1765, 0.1882, 1)
+shader_parameter/panel_roughness = 0.6
+shader_parameter/metallic = 0.1
+shader_parameter/use_panel_tex = true
+shader_parameter/panel_albedo_tex = ExtResource("tp_alb")
+shader_parameter/panel_normal_tex = ExtResource("tp_nor")
+shader_parameter/panel_rough_tex = ExtResource("tp_rough")

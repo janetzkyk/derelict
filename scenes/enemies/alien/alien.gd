@@ -159,6 +159,13 @@ func _attach_placeholder_to_rig() -> void:
 			rig.attach_to_bone(node, ProceduralRig.ROOT_BONE)
 
 
+## Jumpscare-Merkmal (Art Direction 4.1): Mandibeln auf, Membran-Kragen. Ohne Merkmal-Knoten nichts.
+func set_jumpscare_pose(on: bool) -> void:
+	var features: ListenerFeatures = get_node_or_null(^"ListenerFeatures") as ListenerFeatures
+	if features != null:
+		features.set_jumpscare_pose(on)
+
+
 func is_navigation_ready() -> bool:
 	return NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) > 0
 

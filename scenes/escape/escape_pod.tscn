@@ -1,6 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/escape/escape_target.gd" id="1_target"]
+[ext_resource type="Material" path="res://resources/art/materials/hazard_stripes.tres" id="2_hazard"]
+[ext_resource type="Material" path="res://resources/art/materials/brushed_steel.tres" id="3_steel"]
+[ext_resource type="Script" path="res://scripts/art/status_lamp.gd" id="4_lamp"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_pod"]
 radius = 1.0
@@ -10,18 +13,21 @@ height = 4.2
 size = Vector3(2.0, 2.0, 4.2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_pod"]
-albedo_color = Color(0.75, 0.72, 0.62, 1)
-roughness = 0.45
-metallic = 0.5
+albedo_color = Color(0.29, 0.333, 0.376, 1)
+roughness = 0.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_hatch"]
 size = Vector3(0.08, 0.9, 1.2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_hatch"]
-albedo_color = Color(1, 0.55, 0.1, 1)
-emission_enabled = true
-emission = Color(1, 0.55, 0.1, 1)
-emission_energy_multiplier = 1.5
+albedo_color = Color(0.1686, 0.1765, 0.1882, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail"]
+size = Vector3(0.18, 0.08, 5.6)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_hazard"]
+size = Vector2(3.2, 0.35)
 
 [node name="EscapePod" type="Node3D"]
 script = ExtResource("1_target")
@@ -46,3 +52,28 @@ surface_material_override/0 = SubResource("Mat_pod")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.0, 0)
 mesh = SubResource("BoxMesh_hatch")
 surface_material_override/0 = SubResource("Mat_hatch")
+
+[node name="RailLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.04, 0)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("3_steel")
+
+[node name="RailRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.04, 0)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("3_steel")
+
+[node name="HazardFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 2.6)
+mesh = SubResource("PlaneMesh_hazard")
+surface_material_override/0 = ExtResource("2_hazard")
+
+[node name="HazardBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -2.6)
+mesh = SubResource("PlaneMesh_hazard")
+surface_material_override/0 = ExtResource("2_hazard")
+
+[node name="StatusLamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.06, 1.62, 0)
+script = ExtResource("4_lamp")
+power_section = &"pod_deck"

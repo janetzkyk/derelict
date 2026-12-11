@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ship_floor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://resources/levels/scifi/grime_noise.tres" id="2_grime"]
+[ext_resource type="Texture2D" path="res://assets/materials/Tiles133A/Tiles133A_palette_albedo.jpg" id="3_alb"]
+[ext_resource type="Texture2D" path="res://assets/materials/Tiles133A/Tiles133A_1K-JPG_NormalGL.jpg" id="4_nor"]
+[ext_resource type="Texture2D" path="res://assets/materials/Tiles133A/Tiles133A_1K-JPG_Roughness.jpg" id="5_rough"]
+
+[resource]
+resource_name = "floor_medbay"
+shader = ExtResource("1_shader")
+shader_parameter/grime_texture = ExtResource("2_grime")
+shader_parameter/pattern = 1
+shader_parameter/albedo = Color(0.6039, 0.5922, 0.5569, 1)
+shader_parameter/seam_color = Color(0.3333, 0.3373, 0.3529, 1)
+shader_parameter/plate_size = Vector2(0.5, 0.5)
+
+shader_parameter/roughness = 0.38
+shader_parameter/grime_strength = 0.2
+shader_parameter/use_maps = true
+shader_parameter/map_albedo = ExtResource("3_alb")
+shader_parameter/map_normal = ExtResource("4_nor")
+shader_parameter/map_roughness = ExtResource("5_rough")
+shader_parameter/map_tile = 2.0
+shader_parameter/seam_width = 0.0

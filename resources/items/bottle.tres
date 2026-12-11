@@ -25,4 +25,4 @@ max_charges = -1
 world_model = SubResource("world_model")
 use_script = ExtResource("2_logic")
 max_stack = 3
-color = Color(0.45, 0.7, 0.75, 1)
+color = Color(0.72, 0.7, 0.66, 1)

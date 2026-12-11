@@ -17,6 +17,8 @@ static func build(def: PropDefinition) -> Node3D:
 	pivot.rotation_degrees = def.rotation_degrees
 	var instance: Node3D = def.scene.instantiate() as Node3D
 	pivot.add_child(instance)
+	if def.palette_remap:
+		PaletteRemap.apply(instance, def.palette_tint)
 	var box: AABB = _bounds(instance, pivot.transform)
 	var factor := Vector3.ONE
 	for axis: int in 3:

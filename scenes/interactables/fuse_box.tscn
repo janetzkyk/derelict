@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" path="res://scenes/interactables/fuse_box.gd" id="1_box"]
 
+[ext_resource type="Script" path="res://scripts/art/status_lamp.gd" id="9_lamp"]
+[ext_resource type="Script" path="res://scenes/props/prop_visual.gd" id="10_visual"]
+[ext_resource type="Resource" path="res://resources/art/props/ph_utility_box_01.tres" id="11_model"]
 [sub_resource type="BoxMesh" id="BoxMesh_box"]
 size = Vector3(1.0, 1.2, 0.25)
 
 [sub_resource type="StandardMaterial3D" id="Mat_box"]
-albedo_color = Color(0.35, 0.33, 0.2, 1)
+albedo_color = Color(0.1686, 0.1765, 0.1882, 1)
 roughness = 0.7
 metallic = 0.3
 
@@ -19,9 +22,19 @@ mesh = SubResource("BoxMesh_box")
 surface_material_override/0 = SubResource("Mat_box")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.3)
 pixel_size = 0.003
 billboard = 1
 font_size = 40
 outline_size = 8
-text = "SICHERUNGEN"
+text = "FUSES"
+
+[node name="StatusLamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.9, 0.17)
+script = ExtResource("9_lamp")
+power_section = &""
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("10_visual")
+definition = ExtResource("11_model")
+hide_nodes = Array[NodePath]([NodePath("../Mesh")])

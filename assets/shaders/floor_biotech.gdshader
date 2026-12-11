@@ -19,8 +19,9 @@ uniform float grime_strength = 0.18;
 uniform float infest_threshold = 0.7;
 uniform float infest_scale = 0.045;
 uniform vec4 infest_color : source_color = vec4(0.1, 0.13, 0.1, 1.0);
-uniform vec4 vein_color : source_color = vec4(0.35, 0.95, 0.55, 1.0);
-uniform float vein_energy = 0.6;
+// Art Direction 3.2: gedämpftes Rot statt Grün/Türkis.
+uniform vec4 vein_color : source_color = vec4(0.6, 0.09, 0.05, 1.0);
+uniform float vein_energy = 0.4;
 uniform float vein_scale = 0.3;
 uniform float vein_width = 0.04;
 uniform float pulse_speed = 0.8;

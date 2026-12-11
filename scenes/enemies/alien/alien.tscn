@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://scenes/enemies/alien/states/retreat.gd" id="8_retreat"]
 [ext_resource type="Script" path="res://scenes/enemies/alien/procedural_rig.gd" id="9_rig"]
 [ext_resource type="PackedScene" path="res://assets/models/lauscher/spider.fbx" id="10_spider"]
+[ext_resource type="Script" path="res://scenes/enemies/alien/listener_features.gd" id="11_features"]
+[ext_resource type="Material" path="res://resources/art/materials/listener_chitin.tres" id="12_chitin"]
+[ext_resource type="Material" path="res://resources/art/materials/listener_membrane.tres" id="13_membrane"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_a"]
 radius = 0.5
@@ -71,6 +74,13 @@ script = ExtResource("9_rig")
 model_scene = ExtResource("10_spider")
 leg_root_bones = PackedStringArray("FrontLeg.L", "FrontLeg.R", "MidFrontLeg.L", "MidFrontLeg.R", "MidBackLeg.L", "MidBackLeg.R", "BackLeg.L", "BackLeg.R")
 leg_end_bones = PackedStringArray("FrontLeg3.L_end", "FrontLeg3.R_end", "MidFrontLeg3.L_end", "MidFrontLeg3.R_end", "MidBackLeg3.L_end", "MidBackLeg3.R_end", "BackLeg3.L_end", "BackLeg3.R_end")
+
+[node name="ListenerFeatures" type="Node3D" parent="." node_paths=PackedStringArray("rig", "alien")]
+script = ExtResource("11_features")
+rig = NodePath("../Model/Rig")
+alien = NodePath("..")
+chitin_material = ExtResource("12_chitin")
+membrane_material = ExtResource("13_membrane")
 
 [node name="jumpscare_cam" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 0.996, 0.087, 0, 0.087, -0.996, 0, 0.62, -1.2)

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "brushed_steel"
+albedo_color = Color(0.5490, 0.5686, 0.5882, 1)
+roughness = 0.35
+metallic = 1.0
+anisotropy_enabled = true
+anisotropy = 0.6

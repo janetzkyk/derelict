@@ -8,9 +8,12 @@ extends Interactable
 @export var own_section: StringName = &"engineering"
 @export var hold_seconds: float = 5.0
 @export var power_up_noise: float = 0.8
-@export var screen_off_color: Color = Color(0.9, 0.3, 0.15)
-@export var screen_on_color: Color = Color(0.3, 0.95, 0.5)
+## CRT-Bildschirm (Art Direction 2.1/5.4): Bernstein, solange das Pult benutzbar ist;
+## nach dem Umleiten nur noch schwach; ohne eigenen Strom aus.
+@export var screen_color: Color = Color(1.0, 0.69, 0.0)
 @export var screen_glow: float = 2.0
+@export var screen_glow_done: float = 0.5
+@export var screen_material: ShaderMaterial
 
 ## Erledigt, sobald die Zielsektion Strom hat.
 var done: bool:
@@ -20,11 +23,11 @@ var done: bool:
 @onready var _screen: MeshInstance3D = $Screen
 @onready var _audio: AudioStreamPlayer3D = $Audio
 
-var _screen_material: StandardMaterial3D
+var _screen_material: ShaderMaterial
 
 
 func _ready() -> void:
-	_screen_material = GrayboxMaterials.emissive(screen_off_color, screen_glow).duplicate() as StandardMaterial3D
+	_screen_material = screen_material.duplicate() as ShaderMaterial
 	_screen.material_override = _screen_material
 	_audio.stream = Sfx.power_up()
 	_update_screen.call_deferred()
@@ -63,6 +66,8 @@ func interact(player: Player) -> void:
 
 
 func _update_screen() -> void:
-	var on: bool = PowerGrid.is_powered(target_section)
-	_screen_material.albedo_color = screen_on_color if on else screen_off_color
-	_screen_material.emission = _screen_material.albedo_color
+	var glow: float = 0.0
+	if PowerGrid.is_powered(own_section):
+		glow = screen_glow_done if done else screen_glow
+	_screen_material.set_shader_parameter(&"screen_color", screen_color)
+	_screen_material.set_shader_parameter(&"energy", glow)

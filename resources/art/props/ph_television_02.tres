@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/prop_definition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/models/polyhaven/television_02/television_02_1k.gltf" id="2_scene"]
+
+[resource]
+resource_name = "ph_television_02"
+script = ExtResource("1_def")
+scene = ExtResource("2_scene")
+size = Vector3(0.45, 0.46, 0.4)
+keep_aspect = true
+height = 0.0
+palette_remap = true
+palette_tint = Color(0.1686, 0.1765, 0.1882, 1)

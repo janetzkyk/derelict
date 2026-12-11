@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scenes/player/proximity_audio.gd" id="3_prox"]
 [ext_resource type="AudioStream" path="res://assets/audio/heartbeat.mp3" id="4_heart"]
 [ext_resource type="AudioStream" path="res://assets/audio/breathing.mp3" id="5_breath"]
+[ext_resource type="Script" path="res://scenes/player/flashlight_style.gd" id="6_flstyle"]
+[ext_resource type="Shader" path="res://assets/shaders/flashlight_beam.gdshader" id="7_beam"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p"]
 radius = 0.3
@@ -23,10 +25,14 @@ roughness = 0.8
 size = Vector3(0.36, 0.14, 0.12)
 
 [sub_resource type="StandardMaterial3D" id="Mat_visor"]
-albedo_color = Color(0.3, 0.8, 0.9, 1)
+albedo_color = Color(0.12, 0.1, 0.07, 1)
+roughness = 0.2
 emission_enabled = true
-emission = Color(0.3, 0.8, 0.9, 1)
-emission_energy_multiplier = 0.8
+emission = Color(1, 0.69, 0, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="ShaderMaterial" id="Mat_beam"]
+shader = ExtResource("7_beam")
 
 [sub_resource type="BoxMesh" id="BoxMesh_lamp"]
 size = Vector3(0.07, 0.07, 0.22)
@@ -51,20 +57,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.25, -0.3)
 
 [node name="Flashlight" type="SpotLight3D" parent="Model/Hand"]
 transform = Transform3D(1, 0, 0, 0, 0.9659, 0.2588, 0, -0.2588, 0.9659, 0, 0, -0.12)
-light_color = Color(1, 0.95, 0.85, 1)
-light_energy = 12.0
-light_volumetric_fog_energy = 0.0
+light_color = Color(0.8627, 0.902, 1, 1)
+light_energy = 14.0
+light_volumetric_fog_energy = 0.6
 shadow_enabled = true
 spot_range = 20.0
 spot_attenuation = 0.6
-spot_angle = 36.0
-spot_angle_attenuation = 1.1
+spot_angle = 16.0
+spot_angle_attenuation = 0.9
 
 [node name="Afterglow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-light_color = Color(0.6, 0.7, 0.85, 1)
-light_energy = 0.7
+light_color = Color(0.8627, 0.902, 1, 1)
+light_energy = 0.35
 omni_range = 4.0
+
+[node name="FlashlightStyle" type="Node" parent="." node_paths=PackedStringArray("light", "afterglow")]
+script = ExtResource("6_flstyle")
+light = NodePath("../Model/Hand/Flashlight")
+afterglow = NodePath("../Afterglow")
+beam_material = SubResource("Mat_beam")
 
 [node name="StepAudio" type="AudioStreamPlayer3D" parent="."]
 bus = &"SFX"

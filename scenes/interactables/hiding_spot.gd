@@ -37,7 +37,7 @@ const SILENT_DB: float = -60.0
 @export var loop_fade_in: float = 1.2
 @export var loop_fade_out: float = 0.6
 ## Erkennungsmerkmale: Leuchtstreifen oben an der Tür und Griff.
-@export var status_light_color: Color = Color(0.1, 1.0, 0.35)
+@export var status_light_color: Color = Color(1.0, 0.69, 0.0)
 @export var status_light_energy: float = 1.2
 @export var handle_color: Color = Color(1.0, 0.7, 0.2)
 @export var handle_energy: float = 0.8

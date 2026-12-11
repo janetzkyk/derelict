@@ -23,7 +23,7 @@ use_noise = 0.0
 max_charges = -1
 
 max_stack = 1
-color = Color(0.3, 0.6, 1.0, 1)
+color = Color(0.72, 0.74, 0.78, 1)
 quest = true
 use_time = 0.0
 description = "ITEM_KEYCARD_DESC"

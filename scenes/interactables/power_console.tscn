@@ -1,6 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/interactables/power_console.gd" id="1_console"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_screen.gdshader" id="2_crt"]
+[ext_resource type="Script" path="res://scenes/props/prop_visual.gd" id="3_visual"]
+[ext_resource type="Resource" path="res://resources/art/props/ph_television_01.tres" id="4_tv"]
+[ext_resource type="Resource" path="res://resources/art/props/ph_vintage_spacecraft_instrument.tres" id="5_instrument"]
+[ext_resource type="Material" path="res://resources/art/materials/machine_panels.tres" id="20_machine"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_body"]
 size = Vector3(1.4, 1.1, 0.6)
@@ -8,18 +13,18 @@ size = Vector3(1.4, 1.1, 0.6)
 [sub_resource type="BoxShape3D" id="BoxShape_body"]
 size = Vector3(1.4, 1.1, 0.6)
 
-[sub_resource type="StandardMaterial3D" id="Mat_body"]
-albedo_color = Color(0.22, 0.24, 0.27, 1)
-roughness = 0.6
-metallic = 0.4
+
+[sub_resource type="ShaderMaterial" id="Mat_crt"]
+shader = ExtResource("2_crt")
 
 [sub_resource type="BoxMesh" id="BoxMesh_screen"]
-size = Vector3(1.1, 0.04, 0.4)
+size = Vector3(0.34, 0.27, 0.01)
 
 [node name="PowerConsole" type="Node3D"]
 script = ExtResource("1_console")
 interactable_id = &"power_console"
 interaction_range = 1.9
+screen_material = SubResource("Mat_crt")
 
 [node name="Body" type="StaticBody3D" parent="."]
 collision_mask = 0
@@ -31,10 +36,10 @@ shape = SubResource("BoxShape_body")
 [node name="Mesh" type="MeshInstance3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("BoxMesh_body")
-surface_material_override/0 = SubResource("Mat_body")
+surface_material_override/0 = ExtResource("20_machine")
 
 [node name="Screen" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, 0, 1.12, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.33, 0.2)
 mesh = SubResource("BoxMesh_screen")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="."]
@@ -42,3 +47,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 unit_size = 8.0
 max_distance = 45.0
 bus = &"SFX"
+
+[node name="Monitor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 1.1, -0.04)
+script = ExtResource("3_visual")
+definition = ExtResource("4_tv")
+
+[node name="Instrument" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 1.1, 0.0)
+script = ExtResource("3_visual")
+definition = ExtResource("5_instrument")

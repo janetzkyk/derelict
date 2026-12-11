@@ -7,7 +7,7 @@ extends CanvasLayer
 
 const MAIN_MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 const DEATH_COLOR: Color = Color(0.75, 0.05, 0.05)
-const ESCAPE_COLOR: Color = Color(0.4, 0.85, 1.0)
+const ESCAPE_COLOR: Color = Color(1.0, 0.69, 0.0)
 
 ## Ignoriert die Taste, die beim Sterben noch gedrückt war.
 @export var arm_delay: float = 0.6

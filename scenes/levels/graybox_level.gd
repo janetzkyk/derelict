@@ -76,6 +76,9 @@ const KEYCARD_ITEM: StringName = &"keycard"
 @export var bottle_data: ItemData
 ## Item, das 'K'-Türen öffnet.
 @export var keycard_item: StringName = KEYCARD_ITEM
+## Maschinenblöcke ('M'): Material und Farbe der Anzeigeleiste (leer = Graubox).
+@export var machine_material: Material
+@export var machine_glow_color: Color = MACHINE_GLOW_COLOR
 @export_group("Emergency lights")
 @export var emergency_light_color: Color = Color(1.0, 0.16, 0.1)
 @export var emergency_light_energy: float = 2.6
@@ -96,6 +99,13 @@ const KEYCARD_ITEM: StringName = &"keycard"
 ## Licht, das unter einer Tür in den Korridor fällt.
 @export var door_leak_energy: float = 1.4
 @export var door_leak_range: float = 2.4
+@export_group("Art pass (AP-03)")
+## Schaltbare Lampen ohne Schatten (Art Direction 5.1). Graubox: alte Werte (mit Schatten).
+@export var room_light_shadows: bool = true
+@export var emergency_light_shadows: bool = true
+## Strom schaltet zwischen Grundbeleuchtung und Notlicht: Rote Notlichter in Räumen mit
+## funktionierender Raumlampe gehen aus, solange die Sektion Strom hat.
+@export var emergency_only_without_power: bool = false
 @export_group("Audio")
 ## Hall pro Raum (Area3D, Bus RoomReverb): Anteil wächst mit der Raumgröße.
 @export var reverb_bus: StringName = &"RoomReverb"
@@ -131,6 +141,8 @@ var _room_power_glows: Dictionary = {}
 var _locked_rooms: Array[String] = []
 ## Lärmzonen (Rechteck in Weltkoordinaten -> Faktor), beim StimulusBus angemeldet.
 var _noise_zone_ids: Array[int] = []
+## Notlichter mit ihrem Raumschlüssel: [OmniLight3D, String].
+var _emergency_lights: Array[Array] = []
 
 @onready var nav_region: NavigationRegion3D = $NavigationRegion3D
 
@@ -241,7 +253,7 @@ func get_shaft_center() -> Vector3:
 ## Maschinenblöcke als grobe Platzhalter mit glimmender Anzeige.
 func _build_machines() -> void:
 	# ASSET: Maschinenmodelle (Generatoren, Pumpen) ersetzen die Blöcke; Kollision bleibt.
-	var body_material: StandardMaterial3D = GrayboxMaterials.emissive(MACHINE_COLOR, 0.0)
+	var body_material: Material = machine_material if machine_material != null else GrayboxMaterials.emissive(MACHINE_COLOR, 0.0)
 	for r: Rect2i in _merge_cells(func(ch: String, _c: Vector2i) -> bool: return ch == "M"):
 		_add_box(r, 0.0, MACHINE_HEIGHT, WORLD_LAYER, body_material, "Machine")
 		# Schmale Anzeigeleiste an der Vorderkante statt einer leuchtenden Fläche.
@@ -249,7 +261,8 @@ func _build_machines() -> void:
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(r.size.x * layout.cell_size * MACHINE_STRIP_FRACTION, MACHINE_STRIP_SIZE, MACHINE_STRIP_SIZE)
 		strip.mesh = mesh
-		strip.material_override = GrayboxMaterials.emissive(MACHINE_GLOW_COLOR, MACHINE_GLOW)
+		strip.material_override = GrayboxMaterials.emissive(machine_glow_color, MACHINE_GLOW)
+		strip.add_to_group(&"machine_strips")
 		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(strip)
 		strip.position = Vector3((r.position.x + r.size.x * 0.5) * layout.cell_size, MACHINE_HEIGHT * 0.75,
@@ -307,6 +320,25 @@ func _apply_power_state() -> void:
 				light.remove_from_group(&"light_sources")
 		for entry: Array in _room_power_glows.get(key, []):
 			(entry[0] as StandardMaterial3D).emission_energy_multiplier = float(entry[1]) if powered else 0.0
+	if emergency_only_without_power:
+		for entry: Array in _emergency_lights:
+			var light: OmniLight3D = entry[0] as OmniLight3D
+			var room_key: String = entry[1] as String
+			light.visible = not (has_working_room_light(room_key) and PowerGrid.is_powered(section_of(room_key)))
+			if light.visible:
+				light.add_to_group(&"light_sources")
+			else:
+				light.remove_from_group(&"light_sources")
+
+
+## Hat der Raum eine Raumlampe, die nicht defekt ist?
+func has_working_room_light(room_key: String) -> bool:
+	return _room_light_state.has(room_key) and int(_room_light_state[room_key]) != LIGHT_DEAD
+
+
+## Notlichter mit Raumschlüssel (für Tests und die Palette).
+func get_emergency_lights() -> Array[Array]:
+	return _emergency_lights
 
 
 func _track_power(key: String, light: OmniLight3D, glow: StandardMaterial3D) -> void:
@@ -469,7 +501,7 @@ func _make_room_light(state: int, energy: float, range_m: float, seed_index: int
 	light.light_energy = energy
 	light.omni_range = range_m
 	light.omni_attenuation = room_light_attenuation
-	light.shadow_enabled = shadows
+	light.shadow_enabled = shadows and room_light_shadows
 	light.visible = state != LIGHT_DEAD
 	if state != LIGHT_DEAD:
 		light.add_to_group(&"light_sources")
@@ -579,8 +611,10 @@ func _place_light(pos: Vector3, flicker: bool, index: int) -> void:
 	light.light_energy = emergency_light_energy
 	light.omni_range = emergency_light_range
 	light.omni_attenuation = emergency_light_attenuation
-	light.shadow_enabled = true
+	light.shadow_enabled = emergency_light_shadows
 	light.add_to_group(&"light_sources")
+	light.add_to_group(&"emergency_lights")
+	_emergency_lights.append([light, room_at(pos)])
 	if flicker:
 		(light as FlickerLight).seed_offset = index
 	add_child(light)
@@ -615,11 +649,11 @@ func _place_test_object(pos: Vector3) -> void:
 	vision_test_object = obj
 
 
-func _add_box(r: Rect2i, y0: float, y1: float, layers: int, material: Material, node_name: String) -> void:
+func _add_box(r: Rect2i, y0: float, y1: float, layers: int, material: Material, node_name: String, with_mesh: bool = true) -> StaticBody3D:
 	var cs: float = layout.cell_size
 	var size := Vector3(r.size.x * cs, y1 - y0, r.size.y * cs)
 	var center := Vector3((r.position.x + r.size.x * 0.5) * cs, (y0 + y1) * 0.5, (r.position.y + r.size.y * 0.5) * cs)
-	_add_static(center, size, layers, material, node_name)
+	return _add_static(center, size, layers, material, node_name, with_mesh)
 
 
 func _place_crate(pos: Vector3) -> void:

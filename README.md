@@ -3,6 +3,8 @@
 Survival-Horror in Godot 4.7.2 (Forward+), umgesetzt nach `DERELICT_Spezifikation.md`, Aufgaben P1-01 bis P1-10.
 Du bist allein auf der DERELICT. Der **Lauscher** ist blind, hört aber alles. Verstecken, ablenken, fliehen.
 
+> **Für alle Threads:** Vor Arbeitsbeginn `INFO.md` lesen, nach Abschluss dort kurz eintragen (Datum, Thema, Änderungen, Entscheidungen, Offenes; neueste oben).
+
 ## Starten
 
 - **Fertige Version:** beim ersten Mal `build/DERELICT/EXE_ZUSAMMENSETZEN.bat` doppelklicken (die .exe kommt wegen der Dateigröße in mehreren Teilen an und wird daraus zusammengesetzt), danach `build/DERELICT/DERELICT.exe`.
@@ -40,7 +42,7 @@ Du bist allein auf der DERELICT. Der **Lauscher** ist blind, hört aber alles. V
 ### Phase 2 selbst testen
 
 ```
-Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=p2       # 57 Prüfungen P2
+Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=p2       # 65 Prüfungen P2
 Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=all      # 49 Prüfungen P1 (Graubox)
 Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=restart  # Speicher über 12 Neustarts
 Godot_v4.7.2-stable_win64.exe --path . -- --bench --quality=low --resolution 1280x800       # FPS je Raum
@@ -64,9 +66,47 @@ Im Spiel: F3 Debug an, dann F9 löst den Jumpscare aus. In den Einstellungen „
 
 ### Speicherdateien Phase 2
 
-- `user://settings.cfg`: zusätzlich Grafikstufe, Auflösungsskalierung, Helligkeit, alle Lautstärken, Untertitel, Textgröße, Jumpscare reduziert, Blitze aus, Blitz-Hinweis gesehen
+- `user://settings.cfg`: zusätzlich (Art-Pass) Filmkorn, Farbsaum, Vignette, Kamera-Wackeln, Interaktions-Hervorhebung; Grafikstufe, Auflösungsskalierung, Helligkeit, alle Lautstärken, Untertitel, Textgröße, Jumpscare reduziert, Blitze aus, Blitz-Hinweis gesehen
 - `user://archive.cfg`: gelesene Dokumente (über alle Runs)
 - `user://playtest/runs.csv`, `user://playtest/bench.csv`
+
+## Art-Pass AP-01 bis AP-10 (neue Art Direction)
+
+Verbindlich: `docs/DERELICT_ArtDirection.md` (neu) und `docs/DERELICT_Spezifikation.md` (aktualisiert).
+Phase 1 (Graubox-Logik, Tests) bleibt unverändert; Klassen, Signale und Autoloads bleiben, alles Neue kommt dazu.
+
+| Aufgabe | Umsetzung |
+| --- | --- |
+| AP-01 Palette | `ArtPalette` (`scripts/resources/art_palette.gd`, Daten in `resources/art/palette.tres`): Signalfarben Kaltweiß, Rot, Bernstein, Gelb-Schwarz, neutral warm, Grundmaterialien, Energien. Werden als globale Shader-Parameter gesetzt (`signal_*`, `cut_cap_color`); Lampen, Status-Lampen, Leuchtflächen und Shader lesen nur von dort. Grundmaterialien als `.tres` in `resources/art/materials/`. Kit-Materialien laufen über `palette_surface.gdshader` (`PropDefinition.palette_remap`). |
+| AP-02 Import und Budgets | `assets/IMPORT_RULES.md` neu, Budgets als `ArtBudgets` (`resources/art/budgets.tres`), Prüfwerkzeug `ArtCheck` (Kommandozeile `--test=art`, Editor `tools/art_check_tool.gd`), Bericht `docs/ART_CHECK.md`. Neue Ordner `art/trims/`, `art/decals/`. Kit-Texturen auf VRAM-Kompression, Mipmaps und 1024 px (Trims 2048) gesetzt: Texturspeicher des Slice von ca. 470 auf ca. 120 MB. |
+| AP-03 Licht | Raumlampen (neutral warm) und Notlichter dynamisch ohne Schatten; Strom an = Grundlicht, rotes Notlicht aus (wo die Lampe heil ist); Strom aus = nur Rot. Keine Reflection Probes mehr im Slice (waren einmalig gerendert = „gebacken"). AgX, feste Belichtung, Ambient niedriger und neutral. Flackern höchstens 3 Ausfälle/s, mit „Blitze aus" nur sanftes Atmen (0,35 Hz). |
+| AP-04 Taschenlampe, drei Zonen | Kaltweiß `#DCE6FF`, Kegel 32°, Schatten mit Vorrang (eigener Atlas-Quadrant). Sichtbarer Strahl: Nebel auf Mittel/Hoch, additiver Lichtkegel-Mesh auf Niedrig (`FlashlightStyle`). Sichtmaske: Zone C 12 % Helligkeit und entsättigt (statt Schwarz), 7° weicher Rand. |
+| AP-05 Cutaway | Neuer Shader `ship_surface.gdshader`: schneidet auf 1,1 m statt Transparenz, dunkler Deckel `#0E0F10`, Schnitt folgt einer 0,15 s geglätteten Position. Jede geschnittene Fläche wirft keinen Schatten, eine ungeschnittene „ShadowProxy"-Kopie wirft ihn (kein Licht-Leck). |
+| AP-06 Post-FX, Barrierefreiheit | `PostFx` (Korn 3 %, Vignette, chromatische Aberration bis 2,5 px am Rand, gekoppelt an den Herzschlag-Wert `ProximityAudio.pulse`, Höchstwert im Jumpscare). Neue Einstellungen (gespeichert): Filmkorn, Farbsaum, Vignette (je 0–100 %), Kamera-Wackeln Voll/Reduziert/Aus, Interaktions-Hervorhebung (Bernstein-Kontur). Kalibrierbild zeigt die Zonen A/B/C. Hauptmenü-Flackern hält sich an „Blitze aus". |
+| AP-07 Qualitätsstufen | `QualityPreset` um FXAA/TAA, Schattenfilter, Nebelauflösung, Glow, Lichtkegel-Mesh, Budgets erweitert; Werte nach Tabelle 6.3/6.4. Auf dem Steam Deck (Umgebungsvariable `SteamDeck=1`) ist beim ersten Start „Niedrig" eingestellt. |
+| AP-08 Räume | Neues Theme `resources/art/biotechnica_theme.tres` nur für den Slice: Wände/Böden je Sektion (Medbay-Kunststoff und Fliesen, Engineering Riffelblech, Kapseldeck Blaugrau mit Gelb-Schwarz-Sockel, Schacht Gitterrost), Schotten mit Rahmen, Gelb-Schwarz-Schwelle und zwei Bernstein-Lampen, Sektionscodes groß auf dem Boden (`MED-01`, `ENG-01`, `DECK C · 04` …), Laufstreifen in Korridoren. Kollision, Wege, Verstecke, Item- und Andockpunkte unverändert (gleiche Rechtecke). |
+| AP-09 Lauscher | `ListenerFeatures`: nasses Chitin `#16130F` (Rauheit 0,2, Clearcoat), zwei durchscheinende Hörmembranen, die sich beim Lauschen aufstellen, vier Mandibeln und Membran-Kragen im Jumpscare, Licht von unten. |
+| AP-10 Messung, Art-Gate | `--bench` misst zusätzlich Draw Calls und Dreiecke pro Raum gegen die Budgets der Stufe. Anleitung und Protokoll in `docs/ART_GATE.md`, Screenshot-Reihe in `docs/art_pass/`. |
+
+Farben: Türkis (HUD, Theme, Menüs), Grün (Spind-Lampe, Pult, Sicherungen, Kapsel-Konsole, Funkgerät), Cyan (Kryo-Glas, Dokumente, Flasche, Visier) und die türkis-grünen Biotech-Adern sind auf die Palette umgestellt (Bernstein für Bedienung, gedämpftes Rot für Befall, Neutraltöne sonst).
+
+### Art-Pass testen
+
+```
+Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=art --report=res://docs/ART_CHECK.md   # 18 Prüfungen + Budget-Bericht
+Godot_v4.7.2-stable_win64.exe --path . -- --shot=bild.png --room=ROOM_POD_DECK --quality=low                              # Screenshot je Stufe
+```
+
+### Annahmen Art-Pass
+
+- # ANNAHME: Die Graubox-Karte (Phase 1) behält ihr altes Theme und den alten Wand-Shader. Globale Dinge (Taschenlampe, Sichtmaske, Post-FX, Umgebung, HUD-Farben) gelten auch dort.
+- # ANNAHME: Wände und Böden bleiben prozedural im 1-m-Raster (gleiche Kollision, gleiche Wege); das 2-m-Raster des Baukastens steckt in den Shadern (Paneele 2 m). Ein Kit aus echten Meshes (ca. 25 Teile) ist ASSET-Arbeit.
+- # ANNAHME: Der Lauscher behält das 8-beinige Spinnenmodell (Test P2-17 verlangt 8 Beine, Animation bleibt); 6 Beine laut 4.1 kommen mit einem neuen Modell (ASSET). Membranen und Mandibeln sind prozedurale Platzhalter.
+- # ANNAHME: Rotes Notlicht geht mit Strom nur aus, wenn der Raum eine funktionierende Lampe hat; Korridore ohne Lampe bleiben rot.
+- # ANNAHME: Die Interaktions-Hervorhebung ist standardmäßig aus (Art Direction: „optional").
+- # ANNAHME: Beschriftungen in der Welt sind englisch (Art Direction 2.4), z. B. `FUSES` statt `SICHERUNGEN`.
+- # ANNAHME: Die Taschenlampe bekommt den größten Schatten-Quadranten; Godot vergibt Quadranten nach Bildschirmgröße des Lichts, praktisch immer die Taschenlampe.
+- Noch offen (ASSET): Trim-Sheets und Decal-Atlas für `art/`, 5 Item-Modelle über dem Dreiecksbudget (siehe `docs/ART_CHECK.md`), bis zu 32 Materialien in Engineering statt 20 (Kit-Props bringen eigene Materialien mit), Lauscher-Modell mit 6 Beinen.
 
 ## Linux-Export (Steam Deck)
 
@@ -328,7 +368,8 @@ Player, Alien, Kamera-Rig, Türen, Spinde und Items sind unverändert aus Runde 
 Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Windows Desktop" build/DERELICT/DERELICT.exe
 ```
 - Preset „Windows Desktop“, PCK eingebettet (eine einzelne .exe).
+- Ausschlussfilter: `tools/*`, die Quaternius-Rohpakete und alle **ungenutzten** Dateien aus `assets/Sci-Fi_Starter_Kit/`, `assets/Vefects/`, `assets/models/`, `assets/materials/` (bleiben im Projekt). Die Liste erzeugt `godot --headless --path . --script res://tools/export_usage.gd` über die Abhängigkeiten aller Spiel-Szenen/-Resources (Ergebnis `tools/export_exclude.txt`, Übersicht `docs/EXPORT_USAGE.md`). **Wenn ein neues Kit-Teil benutzt wird: Skript neu laufen lassen und den Inhalt von `export_exclude.txt` hinter die festen Einträge in `exclude_filter` (beide Presets) setzen**, sonst fehlt das Teil in der EXE. Danach die exportierte EXE mit `--test=p2` prüfen.
 - Exportvorlagen 4.7.2 müssen installiert sein (Editor → Editor → Exportvorlagen verwalten).
 - `.csv` wird beim Export automatisch zu `.translation`; die Übersetzungen müssen daher nicht extra eingeschlossen werden.
 - Sounds sind zur Laufzeit synthetisiert, Schrift ist die Godot-Standardschrift.
-- Grafik-Assets: Sci-Fi Starter Kit (Creepy Cat) und Free Blood VFX (Vefects), Lizenzen siehe oben. Die Kits sind groß: das Preset exportiert alle Ressourcen, also landet auch das ganze Kit in der .exe. Wer sie klein halten will, löscht ungenutzte Kit-Dateien oder setzt im Preset einen Ausschlussfilter.
+- Grafik-Assets: Sci-Fi Starter Kit (Creepy Cat) und Free Blood VFX (Vefects), Lizenzen siehe oben. Ungenutzte Kit-Dateien schließt der Ausschlussfilter aus (siehe oben).

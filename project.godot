@@ -224,3 +224,39 @@ cutaway_strength={
 "type": "float",
 "value": 1.0
 }
+signal_flashlight={
+"type": "color",
+"value": Color(0.862745, 0.901961, 1, 1)
+}
+signal_emergency={
+"type": "color",
+"value": Color(1, 0.164706, 0.101961, 1)
+}
+signal_amber={
+"type": "color",
+"value": Color(1, 0.690196, 0, 1)
+}
+signal_hazard_yellow={
+"type": "color",
+"value": Color(0.85098, 0.658824, 0, 1)
+}
+signal_hazard_black={
+"type": "color",
+"value": Color(0.0666667, 0.0666667, 0.0666667, 1)
+}
+signal_neutral_warm={
+"type": "color",
+"value": Color(1, 0.85098, 0.658824, 1)
+}
+cut_cap_color={
+"type": "color",
+"value": Color(0.054902, 0.0588235, 0.0627451, 1)
+}
+surface_normal_maps={
+"type": "float",
+"value": 1.0
+}
+cutaway_origin={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

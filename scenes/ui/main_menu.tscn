@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/menu_glow.gdshader" id="2_glow"]
 [ext_resource type="AudioStream" path="res://assets/audio/mainmenu.mp3" id="3_music"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="4_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits/credits_screen.tscn" id="5_credits"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
 shader = ExtResource("2_glow")
@@ -122,6 +123,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "MENU_ARCHIVE"
 
+[node name="CreditsButton" type="Button" parent="Center/Column/MainBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MENU_CREDITS"
+
 [node name="QuitButton" type="Button" parent="Center/Column/MainBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 44)
@@ -173,6 +181,11 @@ custom_minimum_size = Vector2(320, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "MENU_BACK"
+
+[node name="CreditsScreen" parent="Center/Column" instance=ExtResource("5_credits")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 
 [node name="FlashWarningBox" type="VBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true

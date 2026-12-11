@@ -66,13 +66,15 @@ uniform float top_shade = 0.35;
 // Bio-Experiment zeigt sich nur stellenweise als organischer Befall (Adern, Feuchte, Verfärbung).
 uniform bool use_biotech = false;
 uniform vec4 lab_panel_color : source_color = vec4(0.62, 0.66, 0.68, 1.0);
-uniform vec4 lab_light_color : source_color = vec4(0.55, 0.9, 1.0, 1.0);
+// Art Direction 3.2: Lichtband in neutral-warm statt Türkis.
+uniform vec4 lab_light_color : source_color = vec4(1.0, 0.85, 0.66, 1.0);
 uniform float lab_light_height = 2.05;
 uniform float lab_light_width = 0.04;
 uniform float lab_light_energy = 1.4;
 uniform vec4 bio_hull_color : source_color = vec4(0.16, 0.2, 0.17, 1.0);
-uniform vec4 bio_vein_color : source_color = vec4(0.35, 0.95, 0.55, 1.0);
-uniform float bio_vein_energy = 0.7;
+// Art Direction 3.2: Befall-Adern in gedämpftem Rot (Gefahr) statt Grün/Türkis.
+uniform vec4 bio_vein_color : source_color = vec4(0.6, 0.09, 0.05, 1.0);
+uniform float bio_vein_energy = 0.45;
 uniform float bio_vein_width = 0.03;
 uniform float bio_noise_scale = 0.16;
 uniform float bio_pulse_speed = 0.9;

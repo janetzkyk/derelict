@@ -3,6 +3,8 @@
 Jedes Asset, das ins Projekt kommt, bekommt hier **sofort** eine Zeile.
 Platzhalter heißen `placeholder_*` und sind im Code mit `# ASSET:` markiert.
 
+**Wichtig:** Jede neue Zeile hier gehört auch in `res://resources/credits/asset_credits.json` (Reiter „Lizenzen & Credits" in Haupt- und Pausenmenü; der P2-Test prüft Pflichtfelder und Ordner).
+
 | Asset | Ordner | Quelle | Lizenz | Link |
 | --- | --- | --- | --- | --- |
 | Sci-Fi Starter Kit (Wände, Böden, Props) | `assets/Sci-Fi_Starter_Kit/` | Creepy Cat | Eigene Lizenz, siehe `LICENSE.txt` im Ordner: Nutzung in Spielen erlaubt, **Namensnennung „Creepy Cat" nötig**, keine Weitergabe als Einzeldateien, kein KI-Training | Quelle offen (vom Spieleautor geliefert) |
@@ -15,10 +17,14 @@ Platzhalter heißen `placeholder_*` und sind im Code mit `# ASSET:` markiert.
 | `placeholder_grime.png`, `placeholder_stain.png`, `placeholder_oil.png` | `assets/decals/` | Selbst erzeugt (Python-Skript, Rauschen) | Eigenes Werk, frei | – |
 | Prozedurale Platzhalter-Sounds (Klick, Tür, Alarm, Schrei, Start …) | `scripts/core/sfx.gd` | Zur Laufzeit erzeugt | Eigenes Werk, frei | – |
 | Shader (Menü-Glühen, Cutaway, Jumpscare-Verzerrung) | `assets/shaders/` | Selbst geschrieben | Eigenes Werk, frei | – |
+| Poly-Haven-Modelle (glTF, 1K): Vintage Spacecraft Instrument (Michał Wiśniewski), Television 01 (Gabriel Radić), Television 02 (Benny Weimer), Utility Box 01/02, Steel Frame Shelves 01 (James Ray Cock), Worn Metal Rack (Luca B), Fire Alarm, Propane Tank (Slinc), Cassette Player (Oday Abuzaeed), Oil Tin (Niklas) | `assets/models/polyhaven/<id>/` | Poly Haven | **CC0 1.0** | polyhaven.com/a/<id>, [Lizenz](https://polyhaven.com/license) |
+| Poly-Haven-Textur Blue Metal Plate (1K, Rob Tuytel), Albedo auf Palette gezogen (`*_palette_albedo.jpg`) | `assets/materials/blue_metal_plate/` | Poly Haven | **CC0 1.0** | polyhaven.com/a/blue_metal_plate |
+| ambientCG-Materialien 1K-JPG: DiamondPlate001, MetalWalkway004, PaintedMetal004, Rubber004, Tiles133A (Albedo auf Palette gezogen, `*_palette_albedo.*`) | `assets/materials/<ID>/` | ambientCG (Lennart Demes) | **CC0 1.0** | ambientcg.com/a/<ID>, [Lizenz](https://docs.ambientcg.com/license/) |
+| ambientCG-Decals 1K-PNG: Leaking012A, Leaking016A, Leaking019A (in Decals mit Alpha umgerechnet, `*_decal.png`) | `assets/decals/ambientcg/<ID>/` | ambientCG (Lennart Demes) | **CC0 1.0** | ambientcg.com/a/<ID> |
 
 ## Offen (liefert der Spieleautor)
 
-- **Test-Asset für P2-01** (z. B. ein Prop von Poly Haven, CC0) als `.glb` nach `assets/models/`, danach Zeile hier ergänzen.
+- ~~Test-Asset für P2-01~~ erledigt am 2026-12-11 (Poly-Haven-Modelle, siehe Tabelle).
 - **Sounds:** Lauscher-Schrei(e) für den Jumpscare (`AlienData.jumpscare_sounds`), Maschinenbrummen, Countdown/Alarm, Funknachricht (Intro), Hochfahren.
 - **HDRI** (optional) für Reflexionen in `assets/hdri/`.
 
@@ -28,4 +34,4 @@ Das Enemy-Pack enthält auch `.blend`-Dateien. Ohne eingerichteten Blender-Pfad 
 
 ## Hinweis Namensnennung
 
-Das Sci-Fi Starter Kit verlangt eine Nennung von Creepy Cat. # ANNAHME: Kommt in den Abspann bzw. ins Hauptmenü („Credits"), sobald es einen gibt.
+Das Sci-Fi Starter Kit verlangt eine Nennung von Creepy Cat. Steht seit 2026-12-11 im Reiter „Lizenzen & Credits" (oben in der Liste, als Pflicht-Namensnennung markiert).

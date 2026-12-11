@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "bluegray_panel"
+albedo_color = Color(0.2902, 0.3333, 0.3765, 1)
+roughness = 0.55
+metallic = 0.0

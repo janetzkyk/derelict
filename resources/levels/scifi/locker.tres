@@ -8,7 +8,7 @@
 [resource]
 resource_name = "Locker"
 shader = ExtResource("1_shader")
-shader_parameter/albedo = Color(0.22, 0.55, 0.5, 1)
+shader_parameter/albedo = Color(0.29, 0.333, 0.376, 1)
 shader_parameter/use_textures = false
 shader_parameter/roughness = 0.45
 shader_parameter/metallic = 0.55

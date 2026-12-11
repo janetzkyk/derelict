@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 ## Hauptmenü: neuer Run (zufälliger oder fester Seed), Einstellungen (SettingsPanel),
-## Steuerung, Archiv gelesener Dokumente (LoreArchive), Statistik, Beenden.
+## Steuerung, Archiv gelesener Dokumente (LoreArchive), Lizenzen & Credits, Statistik, Beenden.
 ## Beim allerersten Start erscheint vorher der Hinweis auf Blitzeffekte (P2-14).
 ## Vollständig per Controller bedienbar (Fokus auf Knöpfen/Listen, B/Esc = zurück). Test-/Screenshot-Läufe per Kommandozeile springen direkt ins Spiel.
 
@@ -13,12 +13,20 @@ const FLICKER_MIN_INTENSITY: float = 0.8
 const FLICKER_MAX_INTENSITY: float = 1.05
 const FLICKER_STEP_MIN: float = 0.05
 const FLICKER_STEP_MAX: float = 0.3
+## Nach einem Ausfall mindestens so lange kein weiterer (höchstens 3 Blitze pro Sekunde,
+## Art Direction 5.5).
+const FLICKER_MIN_OFF_GAP: float = 1.0 / 3.0
+## „Blitze aus": nur sanftes Atmen mit dieser Frequenz (unter 1 Hz), keine Ausfälle.
+const CALM_FREQUENCY_HZ: float = 0.3
+const CALM_DEPTH: float = 0.08
 ## So viele Frames wartet der Menü-Screenshot, bis alles gezeichnet ist.
 const SHOT_WAIT_FRAMES: int = 30
 const PERCENT: float = 100.0
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _flicker_timer: float = 0.0
+var _since_off: float = 0.0
+var _calm_time: float = 0.0
 
 @onready var _glow: ColorRect = %Glow
 @onready var _main_box: VBoxContainer = %MainBox
@@ -44,6 +52,8 @@ var _flicker_timer: float = 0.0
 @onready var _lore: Label = $Center/Column/Lore
 @onready var _controls_text: Label = %ControlsText
 @onready var _controls_back: Button = %ControlsBack
+@onready var _credits_button: Button = %CreditsButton
+@onready var _credits_screen: CreditsScreen = %CreditsScreen
 
 
 func _ready() -> void:
@@ -65,6 +75,8 @@ func _ready() -> void:
 	_settings_panel.back_requested.connect(_show_page.bind(_main_box))
 	_controls_back.pressed.connect(_show_page.bind(_main_box))
 	_archive_back.pressed.connect(_show_page.bind(_main_box))
+	_credits_button.pressed.connect(_show_page.bind(_credits_screen))
+	_credits_screen.back_requested.connect(_show_page.bind(_main_box))
 	_archive_list.item_selected.connect(_on_archive_selected)
 	_flash_ok.pressed.connect(_on_flash_answer.bind(false))
 	_flash_off.pressed.connect(_on_flash_answer.bind(true))
@@ -85,6 +97,8 @@ func _ready() -> void:
 				_show_page(_settings_box)
 			elif page == "archive":
 				_show_page(_archive_box)
+			elif page == "credits":
+				_show_page(_credits_screen)
 			elif page == "flash":
 				_show_page(_flash_box)
 			else:
@@ -93,10 +107,18 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if GameSettings.flashes_off:
+		_calm_time += delta
+		var calm: float = FLICKER_MAX_INTENSITY - CALM_DEPTH * (0.5 + 0.5 * sin(TAU * CALM_FREQUENCY_HZ * _calm_time))
+		(_glow.material as ShaderMaterial).set_shader_parameter(&"intensity", calm)
+		return
+	_since_off += delta
 	_flicker_timer -= delta
 	if _flicker_timer > 0.0:
 		return
-	var off: bool = _rng.randf() < FLICKER_OFF_CHANCE
+	var off: bool = _rng.randf() < FLICKER_OFF_CHANCE and _since_off >= FLICKER_MIN_OFF_GAP
+	if off:
+		_since_off = 0.0
 	var intensity: float = FLICKER_OFF_INTENSITY if off else _rng.randf_range(FLICKER_MIN_INTENSITY, FLICKER_MAX_INTENSITY)
 	(_glow.material as ShaderMaterial).set_shader_parameter(&"intensity", intensity)
 	_flicker_timer = _rng.randf_range(FLICKER_STEP_MIN, FLICKER_STEP_MAX)
@@ -111,7 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _show_page(page: VBoxContainer) -> void:
-	for box: VBoxContainer in [_main_box, _settings_box, _controls_box, _archive_box, _flash_box]:
+	for box: VBoxContainer in [_main_box, _settings_box, _controls_box, _archive_box, _flash_box, _credits_screen]:
 		box.visible = box == page
 	# Unterseiten brauchen den Platz; Untertitel und Einleitung nur auf der Startseite.
 	_subtitle.visible = page == _main_box
@@ -123,6 +145,8 @@ func _show_page(page: VBoxContainer) -> void:
 			_controls_back.grab_focus()
 		_archive_box:
 			_fill_archive()
+		_credits_screen:
+			_credits_screen.focus_first()
 		_flash_box:
 			_flash_ok.grab_focus()
 		_:

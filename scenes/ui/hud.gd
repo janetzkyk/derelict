@@ -12,7 +12,7 @@ const SELECTED_MODULATE: Color = Color(1.0, 1.0, 1.0, 1.0)
 const UNSELECTED_MODULATE: Color = Color(1.0, 1.0, 1.0, 0.6)
 const EXHAUSTED_MODULATE: Color = Color(1.0, 0.4, 0.35)
 ## Slot-Rahmen: gewählter Slot bekommt die Akzentfarbe.
-const SLOT_ACCENT: Color = Color(0.31, 0.82, 0.77, 1.0)
+const SLOT_ACCENT: Color = Color(1.0, 0.69, 0.0, 1.0)
 const SLOT_IDLE: Color = Color(0.4, 0.45, 0.46, 0.5)
 const SLOT_ACCENT_BG: Color = Color(0.05, 0.12, 0.13, 0.85)
 const SLOT_IDLE_BG: Color = Color(0.02, 0.04, 0.05, 0.72)

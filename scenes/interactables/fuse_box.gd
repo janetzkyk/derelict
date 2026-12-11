@@ -3,7 +3,7 @@ extends Node3D
 ## Sicherungskasten in Engineering: zeigt pro Sektion, ob Strom anliegt (Anzeige, keine
 ## Interaktion). Strom umleiten geschieht am Verteilerpult daneben.
 
-@export var on_color: Color = Color(0.3, 0.95, 0.5)
+@export var on_color: Color = Color(1.0, 0.69, 0.0)
 @export var off_color: Color = Color(0.95, 0.25, 0.15)
 
 @onready var _label: Label3D = $Label3D
