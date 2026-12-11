@@ -24,11 +24,20 @@ var player: Player = null
 ## Puls-Wert folgt der Nähe mit dieser Rate (pro Sekunde).
 @export var pulse_rise: float = 1.5
 @export var pulse_fall: float = 0.4
+## Keuchen bei wenig Ausdauer (eigener Atem, unabhängig von `enabled`): ab diesem Ausdaueranteil
+## hörbar, bei leerer Ausdauer am lautesten; schneller abgespielt als der ruhige Atem.
+@export var pant_start_fraction: float = 0.4
+@export var pant_min_db: float = -26.0
+@export var pant_max_db: float = -6.0
+@export var pant_pitch: float = 1.25
 
 ## Herzschlag-Wert 0..1 (Nähe des Aliens, auch im Spind). Läuft immer, auch wenn die
 ## Audio-Ausgabe (`enabled`) aus ist; PostFx koppelt die chromatische Aberration daran
 ## (Art Direction 5.4, AP-06).
 var pulse: float = 0.0
+## Keuchen 0..1 (für Tests).
+var pant: float = 0.0
+var _pant_audio: AudioStreamPlayer = null
 
 @onready var _heartbeat: AudioStreamPlayer = $Heartbeat
 @onready var _breathing: AudioStreamPlayer = $Breathing
@@ -37,6 +46,13 @@ var pulse: float = 0.0
 func _ready() -> void:
 	_heartbeat.volume_db = silent_db
 	_breathing.volume_db = silent_db
+	_pant_audio = AudioStreamPlayer.new()
+	_pant_audio.name = "Panting"
+	_pant_audio.stream = _breathing.stream
+	_pant_audio.bus = _breathing.bus
+	_pant_audio.pitch_scale = pant_pitch
+	_pant_audio.volume_db = silent_db
+	add_child(_pant_audio)
 
 
 func _process(delta: float) -> void:
@@ -48,6 +64,7 @@ func _process(delta: float) -> void:
 	_fade(_heartbeat, closeness, heartbeat_min_db, heartbeat_max_db, delta)
 	_fade(_breathing, closeness, breathing_min_db, breathing_max_db, delta)
 	_heartbeat.pitch_scale = lerpf(1.0, heartbeat_pitch_max, closeness)
+	_update_pant(delta)
 
 
 ## Nähe 0..1 (für Tests und Debug).
@@ -71,3 +88,15 @@ func _fade(audio: AudioStreamPlayer, closeness: float, min_db: float, max_db: fl
 		audio.play()
 	elif not audible and audio.playing:
 		audio.stop()
+
+
+## Keuchen nach dem Sprinten: folgt der fehlenden Ausdauer, im Spind und nach dem Tod still.
+func _update_pant(delta: float) -> void:
+	var target: float = 0.0
+	if is_instance_valid(player) and not player.is_dead and not player.is_hidden() and player.max_stamina > 0.0:
+		var fraction: float = player.stamina / player.max_stamina
+		target = clampf(inverse_lerp(pant_start_fraction, 0.0, fraction), 0.0, 1.0)
+		if player.exhausted:
+			target = 1.0
+	pant = move_toward(pant, target, pulse_rise * delta)
+	_fade(_pant_audio, pant, pant_min_db, pant_max_db, delta)

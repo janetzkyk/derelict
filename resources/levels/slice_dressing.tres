@@ -1,0 +1,178 @@
+[gd_resource type="Resource" script_class="LevelDressing" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/level_dressing.gd" id="1_dress"]
+[ext_resource type="Script" path="res://scripts/resources/prop_definition.gd" id="2_prop"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallAstra_Straight_Divided.gltf" id="w_lab"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallAstra_Straight.gltf" id="w_astra"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallBand_Straight.gltf" id="w_band"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Desk_L.gltf" id="p_desk_l"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Desk_Medium.gltf" id="p_desk_m"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Shelves_WideTall.gltf" id="p_shelf_w"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Shelves_ThinTall.gltf" id="p_shelf_t"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Computer.gltf" id="p_computer"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Chest.gltf" id="p_chest"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_PipeHolder.gltf" id="p_pipes"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Barrel_Large.gltf" id="p_barrel"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Barrel2_Closed.gltf" id="p_barrel2"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Crate4.gltf" id="p_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Crate3.gltf" id="p_crate3"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Cable_1.gltf" id="c_cable1"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Cable_3.gltf" id="c_cable3"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Vent_Big.gltf" id="c_vent"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Decal_Dashes.gltf" id="c_dashes"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Decal_X.gltf" id="c_x"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/ess_Prop_Chair.gltf" id="c_chair"]
+
+[sub_resource type="Resource" id="desk_l"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_desk_l")
+size = Vector3(2.4, 1.0, 1.4)
+collision_size = Vector3(2.2, 1.0, 1.1)
+palette_remap = true
+
+[sub_resource type="Resource" id="desk_m"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_desk_m")
+size = Vector3(1.8, 1.0, 0.8)
+collision_size = Vector3(1.7, 1.0, 0.75)
+palette_remap = true
+
+[sub_resource type="Resource" id="shelf_w"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_shelf_w")
+size = Vector3(1.8, 2.1, 0.6)
+collision_size = Vector3(1.7, 2.0, 0.55)
+palette_remap = true
+
+[sub_resource type="Resource" id="shelf_t"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_shelf_t")
+size = Vector3(0.9, 2.1, 0.6)
+collision_size = Vector3(0.85, 2.0, 0.55)
+palette_remap = true
+
+[sub_resource type="Resource" id="computer"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_computer")
+size = Vector3(0.8, 1.6, 0.6)
+collision_size = Vector3(0.75, 1.6, 0.55)
+palette_remap = true
+
+[sub_resource type="Resource" id="chest"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_chest")
+size = Vector3(1.5, 0.75, 0.75)
+collision_size = Vector3(1.45, 0.75, 0.7)
+palette_remap = true
+
+[sub_resource type="Resource" id="pipes"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_pipes")
+size = Vector3(3.9, 1.0, 1.1)
+collision_size = Vector3(3.8, 1.0, 1.0)
+palette_remap = true
+
+[sub_resource type="Resource" id="barrel"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_barrel")
+size = Vector3(0.6, 1.1, 0.6)
+collision_size = Vector3(0.55, 1.1, 0.55)
+palette_remap = true
+
+[sub_resource type="Resource" id="barrel2"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_barrel2")
+size = Vector3(0.7, 1.0, 0.7)
+collision_size = Vector3(0.6, 1.0, 0.6)
+palette_remap = true
+
+[sub_resource type="Resource" id="crate"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_crate")
+size = Vector3(0.95, 0.95, 0.95)
+collision_size = Vector3(0.9, 0.95, 0.9)
+palette_remap = true
+
+[sub_resource type="Resource" id="crate3"]
+script = ExtResource("2_prop")
+scene = ExtResource("p_crate3")
+size = Vector3(0.9, 0.9, 0.9)
+collision_size = Vector3(0.85, 0.9, 0.85)
+palette_remap = true
+
+[sub_resource type="Resource" id="cable1"]
+script = ExtResource("2_prop")
+scene = ExtResource("c_cable1")
+size = Vector3(1.0, 0.15, 1.6)
+palette_remap = true
+
+[sub_resource type="Resource" id="cable3"]
+script = ExtResource("2_prop")
+scene = ExtResource("c_cable3")
+size = Vector3(1.5, 0.12, 5.5)
+palette_remap = true
+
+[sub_resource type="Resource" id="vent"]
+script = ExtResource("2_prop")
+scene = ExtResource("c_vent")
+size = Vector3(2.0, 0.07, 1.0)
+palette_remap = true
+
+[sub_resource type="Resource" id="dashes"]
+script = ExtResource("2_prop")
+scene = ExtResource("c_dashes")
+size = Vector3(1.5, 0.01, 1.5)
+palette_remap = false
+
+[sub_resource type="Resource" id="xmark"]
+script = ExtResource("2_prop")
+scene = ExtResource("c_x")
+size = Vector3(1.2, 0.01, 1.2)
+palette_remap = false
+
+[sub_resource type="Resource" id="chair"]
+script = ExtResource("2_prop")
+scene = ExtResource("c_chair")
+size = Vector3(0.6, 1.0, 0.6)
+palette_remap = true
+
+[resource]
+script = ExtResource("1_dress")
+wall_modules = {
+"medbay": ExtResource("w_lab"),
+"deck_a": ExtResource("w_lab"),
+"engineering": ExtResource("w_astra"),
+"pod_deck": ExtResource("w_astra"),
+"deck_b": ExtResource("w_astra"),
+"corridor": ExtResource("w_band")
+}
+wall_tints = {}
+module_protrusion = {
+"medbay": 0.44,
+"deck_a": 0.44,
+"engineering": 0.44,
+"pod_deck": 0.44,
+"deck_b": 0.44,
+"corridor": 0.21
+}
+edge_props = {
+"ROOM_CRYO": [SubResource("computer"), SubResource("shelf_t"), SubResource("desk_m")],
+"ROOM_TREATMENT": [SubResource("desk_l"), SubResource("computer"), SubResource("shelf_t"), SubResource("shelf_t")],
+"ROOM_MED_STORAGE": [SubResource("shelf_w"), SubResource("shelf_w"), SubResource("crate"), SubResource("barrel2")],
+"ROOM_OFFICE": [SubResource("desk_l"), SubResource("desk_m"), SubResource("shelf_t"), SubResource("computer")],
+"ROOM_CREW": [SubResource("desk_m"), SubResource("shelf_t"), SubResource("chest")],
+"ROOM_ENGINEERING": [SubResource("pipes"), SubResource("pipes"), SubResource("barrel"), SubResource("barrel"), SubResource("crate"), SubResource("chest"), SubResource("computer")],
+"ROOM_STORAGE_B": [SubResource("shelf_w"), SubResource("crate"), SubResource("crate3"), SubResource("barrel")],
+"ROOM_POD_DECK": [SubResource("chest"), SubResource("crate"), SubResource("barrel2"), SubResource("computer")]
+}
+floor_clutter = {
+"ROOM_CORRIDOR_A": [SubResource("cable1"), SubResource("vent"), SubResource("dashes")],
+"ROOM_CORRIDOR_B": [SubResource("cable1"), SubResource("vent"), SubResource("xmark"), SubResource("cable3")],
+"ROOM_ENGINEERING": [SubResource("cable3"), SubResource("cable1"), SubResource("vent")],
+"ROOM_TREATMENT": [SubResource("chair")],
+"ROOM_OFFICE": [SubResource("chair"), SubResource("cable1")],
+"ROOM_POD_DECK": [SubResource("cable1"), SubResource("vent")],
+"ROOM_STORAGE_B": [SubResource("cable1")]
+}
+keep_clear = 1
+clutter_per_room = 3

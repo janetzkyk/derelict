@@ -40,6 +40,13 @@ const STEP_VOLUME_MAX_DB: float = 0.0
 const STEP_VOLUME_FULL_SPEED: float = 6.0
 ## So oft wird die Dämpfung durch Wände neu berechnet.
 const MUFFLE_INTERVAL: float = 0.2
+## Stimme des Lauschers: Schrei beim Wechsel in die Jagd, Knurren beim Untersuchen/Suchen
+## (mit Wahrscheinlichkeit, damit es nicht bei jedem Geräusch knurrt).
+const INVESTIGATE_STATE: StringName = &"investigate"
+const SEARCH_STATE: StringName = &"search"
+const GROWL_CHANCE: float = 0.6
+const VOICE_HUNT_DB: float = 4.0
+const VOICE_GROWL_DB: float = -2.0
 
 @export var data: AlienData
 @export var door_open_distance: float = 1.7
@@ -78,6 +85,8 @@ var walls_to_player: int = 0
 @onready var debug_label: Label3D = $DebugLabel
 @onready var presence_audio: AudioStreamPlayer3D = $PresenceAudio
 @onready var step_audio: AudioStreamPlayer3D = $StepAudio
+var _voice_audio: AudioStreamPlayer3D = null
+var _voice_rng := RandomNumberGenerator.new()
 @onready var model: Node3D = $Model
 
 
@@ -103,6 +112,9 @@ func _ready() -> void:
 	else:
 		presence_audio.stream = data.presence_sounds[0]
 	step_audio.stream = Sfx.thump()
+	_voice_audio = presence_audio.duplicate() as AudioStreamPlayer3D
+	_voice_audio.name = "VoiceAudio"
+	add_child(_voice_audio)
 	_presence_timer = RunState.rng.randf_range(data.presence_interval_min, data.presence_interval_max)
 	StimulusBus.stimulus_emitted.connect(_on_stimulus_emitted)
 	RunState.debug_view_changed.connect(_on_debug_view_changed)
@@ -369,7 +381,7 @@ func _update_audio(delta: float) -> void:
 func _update_muffle() -> void:
 	walls_to_player = StimulusBus.count_walls(get_world_3d(), global_position, player.global_position)
 	var index: int = mini(walls_to_player, muffle_cutoffs.size() - 1)
-	for audio: AudioStreamPlayer3D in [presence_audio, step_audio]:
+	for audio: AudioStreamPlayer3D in [presence_audio, step_audio, _voice_audio]:
 		audio.attenuation_filter_cutoff_hz = muffle_cutoffs[index]
 		audio.attenuation_filter_db = muffle_db_per_wall * walls_to_player
 
@@ -377,7 +389,22 @@ func _update_muffle() -> void:
 func _on_state_changed(_old: StringName, new_state: StringName) -> void:
 	if new_state == HUNT_STATE:
 		RunState.encounters += 1
+	_play_voice(new_state)
 
 
 func _on_debug_view_changed(enabled: bool) -> void:
 	debug_label.visible = enabled
+
+
+## Jagdschrei bzw. Knurren je nach neuem Zustand (nur Klang, kein Reiz im StimulusBus).
+func _play_voice(new_state: StringName) -> void:
+	if _voice_audio == null or not ai_enabled:
+		return
+	if new_state == HUNT_STATE:
+		_voice_audio.stream = Sfx.hunt_scream()
+		_voice_audio.volume_db = VOICE_HUNT_DB
+		_voice_audio.play()
+	elif (new_state == INVESTIGATE_STATE or new_state == SEARCH_STATE) and _voice_rng.randf() < GROWL_CHANCE:
+		_voice_audio.stream = Sfx.growl()
+		_voice_audio.volume_db = VOICE_GROWL_DB
+		_voice_audio.play()

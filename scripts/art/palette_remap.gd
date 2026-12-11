@@ -7,6 +7,8 @@ extends RefCounted
 ## wenige Materialien entstehen.
 
 const SHADER: Shader = preload("res://assets/shaders/palette_surface.gdshader")
+## Variante mit Wand-Cutaway (Wandverkleidung aus dem Kit).
+const SHADER_CUT: Shader = preload("res://assets/shaders/palette_surface_cut.gdshader")
 const EMISSION_NONE: int = 0
 const EMISSION_AMBER: int = 1
 const EMISSION_WARM: int = 2
@@ -31,26 +33,27 @@ static var _cache: Dictionary = {}
 static var _by_signature: Dictionary = {}
 
 
-## Ersetzt alle Materialien unter `node`. `tint_override` (Alpha > 0) erzwingt eine Grundfarbe.
-static func apply(node: Node, tint_override: Color = Color(0, 0, 0, 0)) -> void:
+## Ersetzt alle Materialien unter `node`. `tint_override` (Alpha > 0) erzwingt eine Grundfarbe,
+## `cut` = Flächen werden wie Wände vom Cutaway geschnitten.
+static func apply(node: Node, tint_override: Color = Color(0, 0, 0, 0), cut: bool = false) -> void:
 	for mi: Node in [node] + node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance: MeshInstance3D = mi as MeshInstance3D
 		if mesh_instance == null or mesh_instance.mesh == null:
 			continue
 		for i: int in mesh_instance.mesh.get_surface_count():
 			var source: Material = mesh_instance.get_active_material(i)
-			mesh_instance.set_surface_override_material(i, remap_material(source, tint_override))
+			mesh_instance.set_surface_override_material(i, remap_material(source, tint_override, cut))
 		mesh_instance.material_override = null
 
 
 ## Palettenversion eines Materials (gecacht).
-static func remap_material(source: Material, tint_override: Color = Color(0, 0, 0, 0)) -> Material:
-	var key: String = "%s|%s" % [source.get_instance_id() if source != null else 0, tint_override.to_html()]
+static func remap_material(source: Material, tint_override: Color = Color(0, 0, 0, 0), cut: bool = false) -> Material:
+	var key: String = "%s|%s|%s" % [source.get_instance_id() if source != null else 0, tint_override.to_html(), cut]
 	if _cache.has(key):
 		return _cache[key] as Material
 	var palette: ArtPalette = ArtPalette.current()
 	var result := ShaderMaterial.new()
-	result.shader = SHADER
+	result.shader = SHADER_CUT if cut else SHADER
 	var base: BaseMaterial3D = source as BaseMaterial3D
 	var mat_name: String = source.resource_name if source != null else ""
 	var tint: Color = tint_override if tint_override.a > 0.0 else _tint_for(mat_name, palette)
@@ -131,7 +134,7 @@ static func _mask(channel: int) -> Vector4:
 
 ## Fingerabdruck aller gesetzten Shader-Parameter (Texturen über Pfad bzw. Instanz).
 static func _signature(material: ShaderMaterial) -> String:
-	var parts: PackedStringArray = []
+	var parts: PackedStringArray = [material.shader.resource_path]
 	for uniform: Dictionary in material.shader.get_shader_uniform_list():
 		var param: StringName = StringName(uniform["name"])
 		var value: Variant = material.get_shader_parameter(param)

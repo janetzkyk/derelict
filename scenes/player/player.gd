@@ -44,9 +44,12 @@ const INTERACT_NEAR: float = 0.05
 ## Lichtpegel durch Notlampen: Anteil der Lampenenergie, der als "hell" zählt.
 const LAMP_LIGHT_FACTOR: float = 0.6
 const GRAVITY: float = 9.8
-const STEP_VOLUME_SNEAK_DB: float = -26.0
-const STEP_VOLUME_WALK_DB: float = -14.0
-const STEP_VOLUME_SPRINT_DB: float = -6.0
+const STEP_VOLUME_SNEAK_DB: float = -24.0
+const STEP_VOLUME_WALK_DB: float = -18.0
+const STEP_VOLUME_SPRINT_DB: float = -10.0
+## Lautstärke von Lampenklick und Wurf (eigene Geräusche, kein Reiz für den Lauscher).
+const FLASHLIGHT_CLICK_DB: float = -16.0
+const THROW_WHOOSH_DB: float = -12.0
 const PICKUP_SCENE: PackedScene = preload("res://scenes/interactables/item_pickup.tscn")
 const FLASHLIGHT_ITEM: StringName = &"flashlight"
 ## Abstand, ab dem ein Stick- oder Tasten-Input eine Anwendung abbricht.
@@ -116,6 +119,8 @@ var _flashlight_before_hiding: bool = false
 @onready var _step_audio: AudioStreamPlayer3D = $StepAudio
 @onready var _afterglow: OmniLight3D = $Afterglow
 @onready var proximity_audio: ProximityAudio = $ProximityAudio
+@onready var _step_stream: AudioStream = Sfx.step()
+@onready var _soft_step_stream: AudioStream = Sfx.step_soft()
 
 
 func _ready() -> void:
@@ -123,7 +128,6 @@ func _ready() -> void:
 	proximity_audio.player = self
 	stamina = max_stamina
 	battery = battery_seconds
-	_step_audio.stream = Sfx.step()
 	set_flashlight(start_with_flashlight_on)
 	aim_point = global_position + look_direction * STICK_AIM_DISTANCE
 
@@ -264,6 +268,8 @@ func set_flashlight(on: bool) -> void:
 		on = false
 	if is_hidden():
 		on = false
+	if on != flashlight_on and is_node_ready() and not is_dead:
+		Sfx.play_at(self, Sfx.flashlight_click(), global_position + Vector3.UP, FLASHLIGHT_CLICK_DB)
 	flashlight_on = on
 	flashlight.visible = on
 	flashlight_toggled.emit(on)
@@ -485,6 +491,8 @@ func throw_object(scene: PackedScene) -> RigidBody3D:
 	var body: RigidBody3D = _spawn(scene) as RigidBody3D
 	if body == null:
 		return null
+	Sfx.play_at(self, Sfx.throw_whoosh(), global_position + Vector3.UP, THROW_WHOOSH_DB)
+	avatar.play_throw()
 	var start: Vector3 = global_position + Vector3(0.0, THROW_HEIGHT, 0.0) + look_direction * THROW_FORWARD
 	var flat: Vector3 = Vector3(aim_point.x - global_position.x, 0.0, aim_point.z - global_position.z)
 	if flat.length() > throw_max_distance:
@@ -570,15 +578,19 @@ func _emit_step() -> void:
 	var strength: float = walk_noise
 	var label: String = "step_walk"
 	var volume: float = STEP_VOLUME_WALK_DB
+	var stream: AudioStream = _step_stream
 	match move_mode:
 		MoveMode.SNEAK:
 			strength = sneak_noise
 			label = "step_sneak"
 			volume = STEP_VOLUME_SNEAK_DB
+			stream = _soft_step_stream
 		MoveMode.SPRINT:
 			strength = sprint_noise
 			label = "step_sprint"
 			volume = STEP_VOLUME_SPRINT_DB
+	if _step_audio.stream != stream:
+		_step_audio.stream = stream
 	_step_audio.volume_db = volume
 	_step_audio.play()
 	StimulusBus.emit_sound(global_position, strength, self, true, label)

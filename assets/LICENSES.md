@@ -12,10 +12,18 @@ Platzhalter heißen `placeholder_*` und sind im Code mit `# ASSET:` markiert.
 | `ambient.mp3`, `ambient_loop.ogg` (geschnitten), `breathing.mp3`, `heartbeat.mp3`, `mainmenu.mp3` | `assets/audio/` | Spieleautor | **CC0** (Angabe des Spieleautors) | – |
 | Spinne „Spider“ aus dem *Easy Animated Enemy Pack (Jan 2019)*, als Lauscher-Modell | `assets/models/lauscher/spider.fbx` (Original-Paket unverändert unter `assets/Easy Animated Enemy Pack - Jan 2019-…/`) | Quaternius | **CC0 1.0** (siehe `License.txt` im Paket) | patreon.com/quaternius |
 | Spielerfigur „Superhero Male“ (Universal Base Characters) und Animationen (Universal Animation Library, `UAL1_Standard`) | `assets/models/player/` (Originalpakete unverändert im Assets-Ordner) | Quaternius | **CC0 1.0** (laut Paket und Angabe des Spieleautors) | quaternius.com |
-| Modulare Sci-Fi-/Biotech-Teile (Modular SciFi MegaKit: Säulen, Props, Aliens/Kokons) und SciFi Essentials (Spind, Regale, Tisch, Tonnen …) | `assets/models/biotech/` (Kopien mit umgeschriebenen Textur-Pfaden, Präfix `mega_`/`ess_`) | Quaternius | **CC0 1.0** (laut Paket und Angabe des Spieleautors) | quaternius.com |
+| Modulare Sci-Fi-/Biotech-Teile (Modular SciFi MegaKit: Wandmodule WallAstra/WallBand als Raumverkleidung, Säulen, Props, Aliens/Kokons) und SciFi Essentials (Spind, Regale, Tisch, Tonnen …) | `assets/models/biotech/` (Kopien mit umgeschriebenen Textur-Pfaden, Präfix `mega_`/`ess_`) | Quaternius | **CC0 1.0** (laut Paket und Angabe des Spieleautors) | quaternius.com |
 | Item-Modelle (Medkit, Keycard, Tasse, Energiezelle, Kanister, Koffer, Sender) aus SciFi Essentials | `assets/models/items/` (Kopien, Präfix `item_`, Texturen aus dem glTF-Ordner des Pakets in `items/textures/`) | Quaternius | **CC0 1.0** | quaternius.com |
 | `placeholder_grime.png`, `placeholder_stain.png`, `placeholder_oil.png` | `assets/decals/` | Selbst erzeugt (Python-Skript, Rauschen) | Eigenes Werk, frei | – |
-| Prozedurale Platzhalter-Sounds (Klick, Tür, Alarm, Schrei, Start …) | `scripts/core/sfx.gd` | Zur Laufzeit erzeugt | Eigenes Werk, frei | – |
+| „80 CC0 creature SFX“ (Lauscher: Klicks, Knurren, Schreie, nasse Schrittanteile) | `assets/audio/sfx/listener_*.wav` | rubberduck (OpenGameArt) | **CC0 1.0** | opengameart.org/content/80-cc0-creature-sfx |
+| „100 CC0 metal and wood SFX“ (Spind auf/zu, Schott, Lampenklick, Jumpscare-Schlag) | `assets/audio/sfx/locker_*.wav`, `door_slide.wav`, `player_flashlight_click.wav` | rubberduck (OpenGameArt) | **CC0 1.0** | opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| „60 CC0 sci-fi SFX“ (Wurf-Luftzug, Hochfahren, Schott-Servo) | `assets/audio/sfx/player_throw_whoosh.wav`, `power_up.wav` | rubberduck (OpenGameArt) | **CC0 1.0** | opengameart.org/content/60-cc0-sci-fi-sfx |
+| „75 CC0 breaking, falling & hit SFX“ (Flasche) | `assets/audio/sfx/bottle_shatter_02/03.wav` | rubberduck (OpenGameArt) | **CC0 1.0** | opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
+| „Metal footsteps on concrete“ (Spieler- und Lauscher-Schritte) | `assets/audio/sfx/player_step_metal_*.wav`, `listener_step_*.wav` | Thimras (OpenGameArt) | **CC0 1.0** | opengameart.org/content/metal-footsteps-on-concrete |
+| „Footsteps“ (weiche Schritte beim Schleichen) | `assets/audio/sfx/player_step_soft_*.wav` | GboxMikeFozzy (OpenGameArt) | **CC0 1.0** | opengameart.org/content/footsteps-0 |
+| „Glass break“ (Flasche) | `assets/audio/sfx/bottle_shatter_01/03.wav` | Till Behrend (OpenGameArt) | **CC0 1.0** | opengameart.org/content/glass-break |
+| „Frequency static sound effects“ (Funkrauschen) | `assets/audio/sfx/radio_static_loop.wav` | bretbernhoft (OpenGameArt) | **CC0 1.0** | opengameart.org/content/frequency-static-sound-effects |
+| Synthetische Klänge (Alarm, Maschinenbrummen, Triebwerk) und Rückfall-Klänge | `scripts/core/sfx.gd` | Zur Laufzeit erzeugt | Eigenes Werk, frei | – |
 | Shader (Menü-Glühen, Cutaway, Jumpscare-Verzerrung) | `assets/shaders/` | Selbst geschrieben | Eigenes Werk, frei | – |
 | Poly-Haven-Modelle (glTF, 1K): Vintage Spacecraft Instrument (Michał Wiśniewski), Television 01 (Gabriel Radić), Television 02 (Benny Weimer), Utility Box 01/02, Steel Frame Shelves 01 (James Ray Cock), Worn Metal Rack (Luca B), Fire Alarm, Propane Tank (Slinc), Cassette Player (Oday Abuzaeed), Oil Tin (Niklas) | `assets/models/polyhaven/<id>/` | Poly Haven | **CC0 1.0** | polyhaven.com/a/<id>, [Lizenz](https://polyhaven.com/license) |
 | Poly-Haven-Textur Blue Metal Plate (1K, Rob Tuytel), Albedo auf Palette gezogen (`*_palette_albedo.jpg`) | `assets/materials/blue_metal_plate/` | Poly Haven | **CC0 1.0** | polyhaven.com/a/blue_metal_plate |
@@ -25,7 +33,7 @@ Platzhalter heißen `placeholder_*` und sind im Code mit `# ASSET:` markiert.
 ## Offen (liefert der Spieleautor)
 
 - ~~Test-Asset für P2-01~~ erledigt am 2026-12-11 (Poly-Haven-Modelle, siehe Tabelle).
-- **Sounds:** Lauscher-Schrei(e) für den Jumpscare (`AlienData.jumpscare_sounds`), Maschinenbrummen, Countdown/Alarm, Funknachricht (Intro), Hochfahren.
+- **Sounds:** ~~Lauscher-Schreie, Hochfahren~~ erledigt am 2026-12-11 (OpenGameArt CC0, siehe Tabelle). Noch synthetisch: Maschinenbrummen, Countdown/Alarm, Triebwerk; Funknachricht (Intro) fehlt.
 - **HDRI** (optional) für Reflexionen in `assets/hdri/`.
 
 ## Hinweis Original-Paket
@@ -35,3 +43,7 @@ Das Enemy-Pack enthält auch `.blend`-Dateien. Ohne eingerichteten Blender-Pfad 
 ## Hinweis Namensnennung
 
 Das Sci-Fi Starter Kit verlangt eine Nennung von Creepy Cat. Steht seit 2026-12-11 im Reiter „Lizenzen & Credits" (oben in der Liste, als Pflicht-Namensnennung markiert).
+
+## Hinweis Sounds (2026-12-11)
+
+Alle Rohdateien kommen von OpenGameArt und stehen dort unter CC0 1.0. Sie liegen nicht im Projekt; `tools/audio_render.gd` hat sie offline geschnitten (Stille weg, Länge), in der Tonhöhe verschoben, teils geschichtet und auf -3 dB (Schreie -1 dB) normalisiert. Ergebnis: 39 WAV-Dateien (16 Bit, mono) in `assets/audio/sfx/`. Die Klangbank in `scripts/core/sfx.gd` bündelt Varianten zu `AudioStreamRandomizer` mit leichter Tonhöhen-/Lautstärkestreuung.

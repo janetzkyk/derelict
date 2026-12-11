@@ -178,4 +178,10 @@ func _swing_door() -> void:
 	_anim = create_tween()
 	_anim.tween_property(_door_pivot, "rotation:y", deg_to_rad(DOOR_OPEN_ANGLE_DEG), DOOR_OPEN_TIME)
 	_anim.tween_interval(DOOR_HOLD_TIME)
+	_anim.tween_callback(_play_close_sound)
 	_anim.tween_property(_door_pivot, "rotation:y", 0.0, DOOR_CLOSE_TIME)
+
+
+## Spindtür fällt zu (eigener Klang, gleiche Position wie das Öffnen).
+func _play_close_sound() -> void:
+	Sfx.play_at(self, Sfx.locker_close(), _audio.global_position, _audio.volume_db)

@@ -15,6 +15,16 @@ Vorlage:
 
 ---
 
+## 2026-12-11 – Demo-Fassung: Level-Optik, echte Sounds, Spielerfigur (Thread „Level-Überarbeitung")
+- Level: neuer Demo-Ausbau `SliceDressing` (Daten `resources/levels/slice_dressing.tres`, Klasse `LevelDressing`): 106 MegaKit-Wandmodule (Medbay/Deck A = WallAstra geteilt, Engineering/Deck B/Kapseldeck = WallAstra, Korridore = WallBand) verkleiden jede Raumwand, auf Wandlänge/-höhe gestreckt, vom Cutaway geschnitten (`palette_surface_cut.gdshader`, gemeinsamer Code in `palette_surface.gdshaderinc`). Dazu 25 Möbel an freien Wandstücken (Kollision Welt-Ebene, vor dem Navmesh-Bake) und 21 Bodenteile ohne Kollision; Türen, Spinde, Maschinen, Spawnpunkte bleiben frei (Seed-RNG, Salz 4241).
+- Sounds: 39 Klänge aus 8 CC0-Paketen von OpenGameArt, aufbereitet mit dem neuen Offline-Werkzeug `tools/audio_render.gd` (Movie-Maker-Mischung, Schnitt, Pitch, Schichten, Normalisierung). `Sfx` ist jetzt eine Klangbank mit Randomizer-Varianten, synthetisch nur noch Alarm, Brummen, Triebwerk (und Rückfall, falls Dateien fehlen).
+- Neue Klang-Hooks: weiche Schritte beim Schleichen, Lampenklick, Wurf-Luftzug, Spind zu, Keuchen bei wenig Ausdauer (`ProximityAudio`, unabhängig von `enabled`), Lauscher-Jagdschrei und Knurren bei Untersuchen/Suchen (60 %, eigener `VoiceAudio`, gedämpft hinter Wänden), Jumpscare-Schreie aus Aufnahmen.
+- Spielerfigur: Overall-Material (Rubber004-Relief), Ausrüstungskoffer am Rücken (SciFi Essentials), Wurf-Animation (UAL1 `Spell_Simple_Shoot`).
+- Entscheidung Lauscher: Spinnen-Rig bleibt. Geprüft: Quaternius Ultimate Monsters/Animated Alien (niedlich), MegaKit-Aliens (Augen, nur Idle), OGA „Alien Bug" (Cartoon mit Augen). Kein CC0-Modell ohne Augen mit Animationen gefunden; ein Humanoid aus dem Spieler-Basismodell wäre von oben kaum vom Spieler zu unterscheiden. Das Rig entspricht Art Direction 4.1 (augenlos, Chitin, Membranen, Mandibeln) und hat zustandsabhängige IK-Animation.
+- Tests: `--test=p2` 71/71 (6 neue DEMO-Prüfungen), `--test=all` 49/49, `--test=restart` ok, `--test=menu` 2/2, `--test=art` 18/18. Export-Filter neu erzeugt, Windows-EXE 274 MB.
+- Offen: Anzug bleibt ein umgefärbter Körper (kein CC0-Raumanzug mit UE-Skelett gefunden); Lautstärken nur nach Messwerten gesetzt, im Spiel probehören; Linux-Build nicht neu exportiert; Funknachricht (Intro) fehlt noch.
+
+
 ## 2026-12-11 – EXE verkleinert: ungenutzte Kit-Dateien vom Export ausgeschlossen (Thread „CC0-Assets")
 - Neu: `tools/export_usage.gd` sammelt die Abhängigkeiten aller Spiel-Szenen/-Resources/-Skripte (inkl. Graubox, Menüs, Credits, Items, PropDefinitions, Pfad-Strings in Skripten und glTF-Puffern/-Bildern) und schreibt `tools/export_exclude.txt` + `docs/EXPORT_USAGE.md`.
 - `export_presets.cfg` (Windows + Linux): 529 ungenutzte Dateien aus Sci-Fi Starter Kit (v. a. 74 Texturen, 171 MB), Vefects (Demo), `assets/models/` (ungenutzte Quaternius-Kopien) und `assets/materials/` (Originale vor dem Paletten-Umbau) ausgeschlossen. Dateien bleiben im Projekt.

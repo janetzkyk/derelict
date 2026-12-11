@@ -1,6 +1,6 @@
 # Export: genutzte und ausgeschlossene Kit-Dateien
 
-Automatisch erzeugt von `tools/export_usage.gd` (226 Wurzeln, 466 genutzte Dateien).
+Automatisch erzeugt von `tools/export_usage.gd` (231 Wurzeln, 502 genutzte Dateien).
 Ausgeschlossen werden nur ungenutzte Dateien in: res://assets/Sci-Fi_Starter_Kit/, res://assets/Vefects/, res://assets/models/, res://assets/materials/. Die Dateien bleiben im Projekt.
 
 | Ordner | behalten | MB | ausgeschlossen | MB |
@@ -18,10 +18,10 @@ Ausgeschlossen werden nur ungenutzte Dateien in: res://assets/Sci-Fi_Starter_Kit
 | `assets/materials/Rubber004/` | 3 | 2.9 | 1 | 1.1 |
 | `assets/materials/Tiles133A/` | 3 | 1.5 | 2 | 0.6 |
 | `assets/materials/blue_metal_plate/` | 3 | 0.7 | 3 | 0.8 |
-| `assets/models/biotech/` | 49 | 26.1 | 79 | 6.7 |
+| `assets/models/biotech/` | 80 | 29.0 | 104 | 4.1 |
 | `assets/models/items/` | 26 | 16.0 | 9 | 6.9 |
 | `assets/models/lauscher/` | 1 | 1.2 | 0 | 0.0 |
 | `assets/models/player/` | 7 | 16.4 | 1 | 0.0 |
 | `assets/models/polyhaven/` | 58 | 19.3 | 0 | 0.0 |
 
-Quelldateien gesamt: behalten 142.6 MB, ausgeschlossen 255.5 MB.
+Quelldateien gesamt: behalten 145.5 MB, ausgeschlossen 252.9 MB.

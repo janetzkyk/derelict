@@ -15,6 +15,9 @@ const VISIT_DISTANCE: float = 12.0
 ## Hörweite-Messung: Schrittweite und Obergrenze.
 const RANGE_STEP: float = 0.25
 const RANGE_MAX: float = 16.0
+## Demo-Ausbau: Mindestzahl gebauter Wandmodule und Möbel.
+const DEMO_MIN_MODULES: int = 60
+const DEMO_MIN_PROPS: int = 12
 
 var main: Main
 var player: Player
@@ -114,9 +117,56 @@ func _run() -> void:
 	await _test_credits()
 	await _test_jumpscare()
 	await _test_procedural_rig()
+	await _test_demo_pass()
 	await _test_back_to_menu()
 	print("\n==== P2: %d checks, %d failed ====" % [results.size(), failures])
 	get_tree().quit(1 if failures > 0 else 0)
+
+
+# --- Demo-Ausbau: Level-Optik, Sounds, Spielerfigur, Lauscher-Stimme ---------------------
+
+func _test_demo_pass() -> void:
+	var stats: Dictionary = SliceDressing.last_stats
+	check("DEMO Level: Kit-Wandverkleidung, Möbel und Bodenkram gebaut",
+		int(stats.get("modules", 0)) >= DEMO_MIN_MODULES and int(stats.get("props", 0)) >= DEMO_MIN_PROPS
+		and int(stats.get("clutter", 0)) > 0, str(stats))
+	# Kein Möbelstück steht auf einem Item-Spawnpunkt.
+	var dressing: Node = level.get_node_or_null(^"Dressing")
+	var space: PhysicsDirectSpaceState3D = level.get_world_3d().direct_space_state
+	var covered: Array[String] = []
+	for sp: SpawnPoint in level.slice.get_spawn_points(SpawnPoint.Kind.ITEM):
+		var q := PhysicsPointQueryParameters3D.new()
+		q.position = sp.global_position + Vector3.UP * 0.3
+		q.collision_mask = SliceDressing.PROP_LAYER
+		for hit: Dictionary in space.intersect_point(q):
+			var body: Node = hit["collider"] as Node
+			if body != null and body.has_meta(&"dressing_prop"):
+				covered.append(str(sp.global_position.snapped(Vector3.ONE * 0.1)))
+	check("DEMO Möbel lassen Item-Spawnpunkte frei", covered.is_empty() and dressing != null, str(covered))
+	var synthetic: Array[String] = []
+	for key: StringName in Sfx.BANK:
+		if not Sfx.is_recorded(key):
+			synthetic.append(String(key))
+	check("DEMO Sounds: Spieler- und Lauscher-Klänge aus Aufnahmen", synthetic.is_empty(), str(synthetic))
+	# Eigene Figur (die des Spielers liegt nach den Todes-Tests im Death-Clip fest).
+	var avatar := PlayerAvatar.new()
+	add_child(avatar)
+	avatar.play_throw()
+	check("DEMO Spielerfigur: Anzug, Rucksack, Wurf-Animation",
+		avatar.model_instance.get_node_or_null(^"Backpack") != null and avatar.is_acting()
+		and avatar.animation_player.current_animation == PlayerAvatar.CLIP_THROW)
+	await frames(0.6)
+	check("DEMO Spielerfigur: nach dem Wurf wieder Fortbewegung", not avatar.is_acting())
+	avatar.queue_free()
+	revive()
+	place_player(level.room_walk_point("ROOM_CRYO"), Vector3.RIGHT)
+	reset_alien(player.global_position + Vector3(4.0, 0.0, 0.0))
+	alien.ai_enabled = true
+	alien.state_machine.transition_to(&"hunt", {"position": player.global_position})
+	var voice: AudioStreamPlayer3D = alien.get_node(^"VoiceAudio") as AudioStreamPlayer3D
+	check("DEMO Lauscher schreit beim Wechsel in die Jagd", voice.playing and voice.stream == Sfx.hunt_scream())
+	alien.ai_enabled = false
+	park_alien()
 
 
 # --- Pause -> Hauptmenü (Absturz-Regression) ----------------------------------------
@@ -600,7 +650,7 @@ func _shot(path: String) -> void:
 			var pcam := Camera3D.new()
 			main.add_child(pcam)
 			var pp: Vector3 = player.global_position
-			pcam.global_position = pp + Vector3(3.2, 1.7, -1.2)
+			pcam.global_position = pp + (Vector3(-2.6, 1.9, 2.2) if OS.get_cmdline_user_args().has("--back") else Vector3(3.2, 1.7, -1.2))
 			pcam.look_at(pp + Vector3(0.0, 1.0, 0.0))
 			pcam.current = true
 			var plamp := OmniLight3D.new()

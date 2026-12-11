@@ -42,7 +42,7 @@ Du bist allein auf der DERELICT. Der **Lauscher** ist blind, hört aber alles. V
 ### Phase 2 selbst testen
 
 ```
-Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=p2       # 65 Prüfungen P2
+Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=p2       # 71 Prüfungen P2 (inkl. DEMO)
 Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=all      # 49 Prüfungen P1 (Graubox)
 Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=restart  # Speicher über 12 Neustarts
 Godot_v4.7.2-stable_win64.exe --path . -- --bench --quality=low --resolution 1280x800       # FPS je Raum
@@ -373,3 +373,9 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Wind
 - `.csv` wird beim Export automatisch zu `.translation`; die Übersetzungen müssen daher nicht extra eingeschlossen werden.
 - Sounds sind zur Laufzeit synthetisiert, Schrift ist die Godot-Standardschrift.
 - Grafik-Assets: Sci-Fi Starter Kit (Creepy Cat) und Free Blood VFX (Vefects), Lizenzen siehe oben. Ungenutzte Kit-Dateien schließt der Ausschlussfilter aus (siehe oben).
+
+## Demo-Ausbau (2026-12-11)
+
+- **Level-Optik:** `SliceLevel.dressing` (`resources/levels/slice_dressing.tres`, Klasse `LevelDressing`) steuert `SliceDressing`: Kit-Wandmodule je Raum-/Sektionsstil (`wall_modules`, Länge 4 m, Überstand `module_protrusion`), Möbel je Raum (`edge_props`, PropDefinitions mit `collision_size`) und Bodenkram (`floor_clutter`). Leeres `dressing` = alter Stand. Neue Kit-Teile: danach `tools/export_usage.gd` laufen lassen (siehe Windows-Export).
+- **Sounds:** Rohdateien (CC0) → Rezept-JSON → `tools/audio_render.gd` (Aufnahme im Movie-Maker-Modus, dann `--split`) → `assets/audio/sfx/*.wav`. Neue Varianten in `Sfx.BANK` eintragen; fehlende Dateien fallen auf die synthetischen Klänge zurück.
+- **Tests:** `--test=p2` enthält 6 DEMO-Prüfungen (Ausbau gebaut, Spawnpunkte frei, alle Bank-Klänge aus Aufnahmen, Spieler-Wurf/Rucksack, Lauscher-Jagdschrei).

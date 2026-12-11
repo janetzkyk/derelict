@@ -18,6 +18,8 @@ const FLOOR_CELL: String = "."
 @export var spawn_items: Array[ItemData] = []
 @export var spawn_documents: Array[LoreDocument] = []
 @export var document_scene: PackedScene
+## Demo-Ausbau: Kit-Wandverkleidung, Möbel und Bodenkram (leer = Art-Pass-Optik).
+@export var dressing: LevelDressing
 
 @export_group("Look (P2-02)")
 ## Eine ReflectionProbe pro Raum (wird nur einmal gerendert; auf „Niedrig" aus).
@@ -57,6 +59,13 @@ func _prepare_layout() -> void:
 	if use_art_palette:
 		_apply_palette_settings()
 	PowerGrid.reset(slice.get_start_power())
+
+
+## Deko des Themes, dann der Demo-Ausbau (vor dem Navmesh-Bake, Möbel blockieren Wege).
+func _build_decor() -> void:
+	super._build_decor()
+	if dressing != null and theme != null:
+		SliceDressing.build(self, dressing)
 
 
 func _after_build() -> void:

@@ -1,14 +1,47 @@
 class_name Sfx
 extends RefCounted
-## Platzhalter-Sounds, die zur Laufzeit synthetisiert werden (der Prototyp hat keine Audio-Assets).
-## Nutzt eine eigene RNG mit festem Seed: Rauschen im Klang ist kein spielrelevanter Zufall.
-## Die Zahlen in _build() sind die "Rezepte" der einzelnen Klänge (Frequenzen, Hüllkurven).
+## Klangbank des Spiels. Echte Aufnahmen (CC0, aufbereitet mit tools/audio_render.gd) liegen
+## unter res://assets/audio/sfx/ und werden je Klang zu einem AudioStreamRandomizer mit
+## mehreren Varianten und leichter Tonhöhen-/Lautstärke-Streuung gebündelt, damit sich
+## wiederholte Schritte oder Klicks nicht maschinell anhören. Fehlt eine Datei, springt der
+## alte synthetische Platzhalter ein (siehe _build(); Rauschen dort mit festem Seed, kein
+## spielrelevanter Zufall). Alarm, Maschinenbrummen und Triebwerk bleiben synthetisch.
 
+const SFX_DIR: String = "res://assets/audio/sfx/"
+const SFX_EXT: String = ".wav"
 const MIX_RATE: int = 22050
 const SFX_BUS: StringName = &"SFX"
 const SAMPLE_MAX: float = 32767.0
 const BYTES_PER_SAMPLE: int = 2
-## Dauer der Klänge in Sekunden.
+## Klang -> Dateien (ohne Endung), Tonhöhen-Streuung (Faktor) und Lautstärke-Streuung (dB).
+const BANK: Dictionary = {
+	&"step": {"files": ["player_step_metal_01", "player_step_metal_02", "player_step_metal_03",
+		"player_step_metal_04", "player_step_metal_05", "player_step_metal_06", "player_step_metal_07",
+		"player_step_metal_08", "player_step_metal_09", "player_step_metal_10", "player_step_metal_11",
+		"player_step_metal_12"], "pitch": 1.06, "db": 1.5},
+	&"step_soft": {"files": ["player_step_soft_01", "player_step_soft_02", "player_step_soft_03",
+		"player_step_soft_04"], "pitch": 1.05, "db": 1.0},
+	&"flashlight": {"files": ["player_flashlight_click"], "pitch": 1.04, "db": 0.5},
+	&"throw": {"files": ["player_throw_whoosh"], "pitch": 1.08, "db": 1.0},
+	&"locker": {"files": ["locker_open"], "pitch": 1.03, "db": 0.5},
+	&"locker_close": {"files": ["locker_close"], "pitch": 1.03, "db": 0.5},
+	&"shatter": {"files": ["bottle_shatter_01", "bottle_shatter_02", "bottle_shatter_03"], "pitch": 1.05, "db": 1.0},
+	&"static": {"files": ["radio_static_loop"], "pitch": 1.0, "db": 0.0},
+	&"door": {"files": ["door_slide"], "pitch": 1.04, "db": 0.5},
+	&"power_up": {"files": ["power_up"], "pitch": 1.0, "db": 0.0},
+	&"click": {"files": ["listener_click_01", "listener_click_02", "listener_click_03"], "pitch": 1.06, "db": 1.0},
+	&"thump": {"files": ["listener_step_01", "listener_step_02", "listener_step_03", "listener_step_04"],
+		"pitch": 1.08, "db": 1.5},
+	&"growl": {"files": ["listener_growl_01", "listener_growl_02", "listener_growl_03"], "pitch": 1.05, "db": 1.0},
+	&"hunt_scream": {"files": ["listener_hunt_scream"], "pitch": 1.04, "db": 0.5},
+	&"scream": {"files": ["listener_jumpscare_01", "listener_jumpscare_02"], "pitch": 1.03, "db": 0.0},
+}
+## Ersatz aus den synthetischen Rezepten, falls die Dateien eines Klangs fehlen.
+const FALLBACK: Dictionary = {
+	&"step_soft": &"step", &"flashlight": &"click", &"throw": &"door", &"locker_close": &"locker",
+	&"growl": &"thump", &"hunt_scream": &"scream",
+}
+## Dauer der synthetischen Klänge in Sekunden.
 const CLICK_LENGTH: float = 0.012
 const CLICK_GAP: float = 0.05
 const CLICK_COUNT: int = 3
@@ -23,7 +56,7 @@ const ALARM_LENGTH: float = 1.0
 const HUM_LENGTH: float = 2.0
 const SCREAM_LENGTH: float = 1.1
 const LAUNCH_LENGTH: float = 3.5
-## Diese Klänge laufen in Schleife.
+## Diese synthetischen Klänge laufen in Schleife.
 const LOOPED: Array[StringName] = [&"static", &"alarm", &"hum"]
 ## Einstellungen für one-shot-Sounds in der Welt.
 const ONE_SHOT_UNIT_SIZE: float = 6.0
@@ -32,53 +65,90 @@ const ONE_SHOT_MAX_DISTANCE: float = 40.0
 static var _cache: Dictionary = {}
 
 
-static func click() -> AudioStreamWAV:
+## Echoortungs-Klicken des Lauschers.
+static func click() -> AudioStream:
 	return _sound(&"click")
 
 
-static func thump() -> AudioStreamWAV:
+## Schwerer, nasser Schritt des Lauschers.
+static func thump() -> AudioStream:
 	return _sound(&"thump")
 
 
-static func step() -> AudioStreamWAV:
+## Spielerschritt auf Metall (Gehen/Sprinten).
+static func step() -> AudioStream:
 	return _sound(&"step")
 
 
-static func radio_static() -> AudioStreamWAV:
+## Leiser Spielerschritt (Schleichen).
+static func step_soft() -> AudioStream:
+	return _sound(&"step_soft")
+
+
+static func flashlight_click() -> AudioStream:
+	return _sound(&"flashlight")
+
+
+static func throw_whoosh() -> AudioStream:
+	return _sound(&"throw")
+
+
+static func radio_static() -> AudioStream:
 	return _sound(&"static")
 
 
-static func shatter() -> AudioStreamWAV:
+static func shatter() -> AudioStream:
 	return _sound(&"shatter")
 
 
-static func door() -> AudioStreamWAV:
+static func door() -> AudioStream:
 	return _sound(&"door")
 
 
-static func locker() -> AudioStreamWAV:
+## Spindtür auf.
+static func locker() -> AudioStream:
 	return _sound(&"locker")
 
 
-# ASSET: Die folgenden Platzhalter durch echte Sounds ersetzen (Lizenz in assets/LICENSES.md).
-static func power_up() -> AudioStreamWAV:
+## Spindtür zu.
+static func locker_close() -> AudioStream:
+	return _sound(&"locker_close")
+
+
+static func power_up() -> AudioStream:
 	return _sound(&"power_up")
 
 
-static func alarm() -> AudioStreamWAV:
+## Knurren des Lauschers (Untersuchen/Suchen).
+static func growl() -> AudioStream:
+	return _sound(&"growl")
+
+
+## Schrei des Lauschers beim Wechsel in die Jagd.
+static func hunt_scream() -> AudioStream:
+	return _sound(&"hunt_scream")
+
+
+static func alarm() -> AudioStream:
 	return _sound(&"alarm")
 
 
-static func machine_hum() -> AudioStreamWAV:
+static func machine_hum() -> AudioStream:
 	return _sound(&"hum")
 
 
-static func scream() -> AudioStreamWAV:
+## Jumpscare-Schrei.
+static func scream() -> AudioStream:
 	return _sound(&"scream")
 
 
-static func launch() -> AudioStreamWAV:
+static func launch() -> AudioStream:
 	return _sound(&"launch")
+
+
+## True, wenn der Klang aus echten Aufnahmen stammt (nicht synthetisch).
+static func is_recorded(sound_name: StringName) -> bool:
+	return BANK.has(sound_name) and not _load_variants(sound_name).is_empty()
 
 
 ## Spielt einen einmaligen 3D-Sound an einer Position; der Player gibt sich danach selbst frei.
@@ -97,12 +167,47 @@ static func play_at(parent: Node, stream: AudioStream, position: Vector3, volume
 	player.play()
 
 
-static func _sound(sound_name: StringName) -> AudioStreamWAV:
+static func _sound(sound_name: StringName) -> AudioStream:
 	if _cache.has(sound_name):
-		return _cache[sound_name] as AudioStreamWAV
-	var stream: AudioStreamWAV = _build(sound_name)
+		return _cache[sound_name] as AudioStream
+	var stream: AudioStream = _from_bank(sound_name)
+	if stream == null:
+		stream = _build(FALLBACK.get(sound_name, sound_name) as StringName)
 	_cache[sound_name] = stream
 	return stream
+
+
+## Eine Datei -> direkt (Schleifen bleiben Schleifen), mehrere -> Randomizer mit Streuung.
+static func _from_bank(sound_name: StringName) -> AudioStream:
+	if not BANK.has(sound_name):
+		return null
+	var entry: Dictionary = BANK[sound_name] as Dictionary
+	var variants: Array[AudioStream] = _load_variants(sound_name)
+	if variants.is_empty():
+		return null
+	var pitch: float = float(entry.get("pitch", 1.0))
+	var db: float = float(entry.get("db", 0.0))
+	if variants.size() == 1 and pitch <= 1.0 and db <= 0.0:
+		return variants[0]
+	var randomizer := AudioStreamRandomizer.new()
+	randomizer.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS if variants.size() > 2 \
+		else AudioStreamRandomizer.PLAYBACK_RANDOM
+	randomizer.random_pitch = maxf(1.0, pitch)
+	randomizer.random_volume_offset_db = maxf(0.0, db)
+	for v: AudioStream in variants:
+		randomizer.add_stream(-1, v)
+	return randomizer
+
+
+static func _load_variants(sound_name: StringName) -> Array[AudioStream]:
+	var out: Array[AudioStream] = []
+	for file: String in (BANK[sound_name] as Dictionary)["files"] as Array:
+		var path: String = SFX_DIR + file + SFX_EXT
+		if ResourceLoader.exists(path):
+			var s: AudioStream = load(path) as AudioStream
+			if s != null:
+				out.append(s)
+	return out
 
 
 static func _samples(seconds: float) -> int:
