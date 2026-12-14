@@ -43,8 +43,14 @@ const PROMPT_SCREEN_OFFSET: float = 14.0
 @export var minimal: bool = false
 ## So lange bleiben Slots/Akku nach einer Änderung im Minimal-Modus sichtbar.
 @export var minimal_show_time: float = 4.0
+## P3-07: Körper-Feedback statt Balken. Ausdauerbalken aus, Akku nur kurz nach Einschalten/Slotwechsel;
+## mit "Werte als Zahl anzeigen" (GameSettings.show_values) stehen Balken und Zahlen dauerhaft da.
+@export var body_feedback: bool = false
 ## Untertiteldauer der Funk-Intro-Nachricht.
 @export var intro_subtitle_duration: float = 8.0
+## P3-12 (F5, kein Questlog): Ziel-Panel und Schritt-Meldungen nur, wenn eingeschaltet.
+## Vorschlag: auch auf der Slice-Karte aus; Fortschritt zeigt die Welt (Lampen, Bildschirme).
+@export var show_objective: bool = false
 
 var player: Player = null:
 	set = _set_player
@@ -119,6 +125,7 @@ func _process(delta: float) -> void:
 	_update_action()
 	_update_slots()
 	_update_minimal(delta)
+	_update_body_feedback()
 	_update_quest()
 
 
@@ -220,6 +227,8 @@ func _on_item_added(item: ItemData) -> void:
 
 
 func _on_step_completed(_route_id: StringName, step_index: int) -> void:
+	if not show_objective:
+		return
 	if escape == null or escape.route == null or step_index >= escape.route.steps.size():
 		return
 	show_toast(tr(&"ESCAPE_STEP_DONE") % tr(escape.route.steps[step_index].description))
@@ -300,6 +309,28 @@ func _update_minimal(delta: float) -> void:
 	_bars.modulate.a = 1.0 if stamina_used or player.is_sneaking() else alpha
 
 
+## P3-07: Ausdauer nur über Atem/Bildrand; Akku nur als kurze Einblendung (Minimal-Zeit nach
+## Einschalten bzw. Slotwechsel). Zahlen-Option zeigt beides dauerhaft plus Gesundheit.
+func _update_body_feedback() -> void:
+	if not body_feedback:
+		return
+	var numbers: bool = GameSettings.show_values
+	_stamina_bar.visible = numbers
+	var label: String = tr(&"HUD_BATTERY") + (LAMP_ON_MARK if player.flashlight_on else LAMP_OFF_MARK)
+	if numbers:
+		var battery_pct: int = roundi(player.battery / player.battery_seconds * PERCENT) if player.battery_seconds > 0.0 else 0
+		label = tr(&"HUD_VALUES") % [roundi(player.stamina), battery_pct, roundi(player.health.health) if player.health != null else 0]
+		_bars.modulate.a = 1.0
+	else:
+		_bars.modulate.a = _slot_row.modulate.a if minimal else clampf(_minimal_time / hint_fade, 0.0, 1.0)
+	_battery_caption.text = label
+
+
+## Sind Ausdauer-/Akkubalken gerade sichtbar (für Tests)?
+func are_bars_visible() -> bool:
+	return _bars.visible and _bars.modulate.a > 0.01 and visible
+
+
 ## Akkubalken: Farbe wechselt bei niedrigem Stand und blinkt kurz vor leer; Lampe an/aus im Titel.
 func _update_battery() -> void:
 	var share: float = player.battery / player.battery_seconds
@@ -315,6 +346,9 @@ func _update_battery() -> void:
 
 
 func _update_quest() -> void:
+	if not show_objective:
+		_objective.visible = false
+		return
 	_objective.visible = _quest_label.text != ""
 	if escape == null or escape.route == null:
 		_quest_label.text = ""

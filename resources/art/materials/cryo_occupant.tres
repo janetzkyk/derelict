@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "cryo_occupant"
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75

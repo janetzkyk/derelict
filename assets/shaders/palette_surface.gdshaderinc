@@ -64,7 +64,8 @@ void fragment() {
 			float d = length(world_pos - (cam + seg * t));
 			k = max(k, smoothstep(cut_radius, cut_radius - cut_feather, d));
 		}
-		if (world_pos.y > mix(wall_top + 1.0, cut_height, k)) {
+		// Höhen relativ zum Deck des Spielers (Schiff mit mehreren Decks, P3-02).
+		if (world_pos.y - o.y > mix(wall_top + 1.0, cut_height, k)) {
 			discard;
 		}
 	}

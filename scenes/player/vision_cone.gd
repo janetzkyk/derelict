@@ -129,8 +129,10 @@ func update_hits() -> void:
 func update_polygon(cam: Camera3D) -> void:
 	if _hits.is_empty():
 		return
-	_set_polygon(_floor_polygon, _project(cam, _hits, 0.0))
-	_set_polygon(_polygon, _project(cam, _hits, top_height))
+	# Höhen relativ zum Boden unter dem Spieler (Decks, P3-02); auf einem Deck wie bisher 0 und top_height.
+	var floor_y: float = Decks.floor_y(Decks.index_at(player.global_position))
+	_set_polygon(_floor_polygon, _project(cam, _hits, floor_y))
+	_set_polygon(_polygon, _project(cam, _hits, floor_y + top_height))
 	_update_shader_view(cam)
 
 
@@ -202,20 +204,27 @@ func _update_hidden_objects() -> void:
 		if n3 is CollisionObject3D:
 			exclude.append((n3 as CollisionObject3D).get_rid())
 		var seen: bool
-		if player.is_hidden():
+		if Decks.index_at(n3.global_position) != Decks.index_at(player.global_position):
+			# Anderes Deck (Schiff, P3-02): nie sichtbar. Sonst schwebte z. B. der Lauscher vom
+			# Deck darüber scheinbar in den Wänden des eigenen Decks.
+			seen = false
+		elif player.is_hidden():
 			seen = _seen_from_locker(point, exclude)
 		else:
 			seen = can_see_point(point, exclude)
 		_visible_objects[n3] = seen
 
 
-## Aus dem Spind sieht der Spieler, was die Ego-Kamera sieht (mit Sichtlinie).
+## Aus dem Spind sieht der Spieler, was die Ego-Kamera sieht (mit Sichtlinie durch die Tür).
 func _seen_from_locker(point: Vector3, exclude: Array[RID]) -> bool:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null or not cam.is_position_in_frustum(point):
 		return false
 	if cam.global_position.distance_to(point) > view_distance:
 		return false
+	# Die Kamera sitzt jetzt im Spind: dessen eigene Kollisionsbox verdeckt nichts.
+	if player.hiding_spot != null:
+		exclude.append(player.hiding_spot.get_body_rid())
 	var query := PhysicsRayQueryParameters3D.create(cam.global_position, point, VISION_MASK, exclude)
 	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 

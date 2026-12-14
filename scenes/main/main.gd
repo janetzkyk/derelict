@@ -4,14 +4,24 @@ extends Node3D
 ## Call down, signal up: Main kennt seine Kinder und ruft sie direkt auf; die Kinder
 ## melden Ereignisse per Signal nach oben (object_spawned, player_caught).
 
-const TEST_RUNNER: Script = preload("res://scripts/debug/test_runner.gd")
-const TEST_RUNNER_P2: Script = preload("res://scripts/debug/test_runner_p2.gd")
-const TEST_RUNNER_ART: Script = preload("res://scripts/debug/test_runner_art.gd")
+## Test-Runner je Suite; erst bei Bedarf geladen, damit ein Fehler in einem Runner nicht das Spiel
+## und die anderen Suiten lahmlegt.
+const TEST_RUNNER_PATH: String = "res://scripts/debug/test_runner.gd"
+const TEST_RUNNER_P2_PATH: String = "res://scripts/debug/test_runner_p2.gd"
+const TEST_RUNNER_ART_PATH: String = "res://scripts/debug/test_runner_art.gd"
+const TEST_RUNNER_P3A_PATH: String = "res://scripts/debug/test_runner_p3a.gd"
+## Normaler Spielstart (ohne --map/--test/--shot/--bench): generiertes Schiff (seit Phase 3a).
+## Tests und Screenshots ohne --map bleiben auf ihren bisherigen Karten.
+const DEFAULT_MAP_IS_SHIP: bool = true
 
-## Karten: Die Slice-Karte ist das Spiel, die Graubox-Karte aus Phase 1 bleibt für
+## Karten: Normaler Start = generiertes Schiff (DEFAULT_MAP_IS_SHIP), Slice-Karte per --map=slice, die Graubox-Karte aus Phase 1 bleibt für
 ## Tests und Debug (Kommandozeile --map=graybox; die Phase-1-Tests laufen dort).
 @export var slice_level_scene: PackedScene
 @export var graybox_level_scene: PackedScene
+## Test-Schiff mit mehreren Decks (P3-02, --map=ship_test). Wird nur bei Bedarf geladen.
+@export_file("*.tscn") var ship_test_level_path: String = "res://scenes/levels/ship/test_ship_level.tscn"
+## Generiertes Schiff (P3-03, --map=ship). Wird nur bei Bedarf geladen.
+@export_file("*.tscn") var ship_level_path: String = "res://scenes/levels/ship/ship_level.tscn"
 ## Startausrüstung des Spielers (Item-Resources aus resources/items/), Graubox-Karte.
 @export var start_items: Array[ItemData] = []
 @export var start_counts: Array[int] = []
@@ -23,6 +33,8 @@ const TEST_RUNNER_ART: Script = preload("res://scripts/debug/test_runner_art.gd"
 
 var level: GrayboxLevel = null
 var escape_manager: EscapeManager = null
+## Level gebaut und alles verdrahtet (der SceneLoader wartet darauf).
+var is_loaded: bool = false
 
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
@@ -45,13 +57,37 @@ var _catching: bool = false
 @onready var section_ambience: SectionAmbience = $SectionAmbience
 
 
+func _enter_tree() -> void:
+	if not LoadTimer.is_running():
+		return
+	LoadTimer.mark("Main: instanziieren")
+	# Lade-Profil: Dauer der _ready() jedes Kindes einzeln.
+	for child: Node in get_children():
+		child.ready.connect(func() -> void: LoadTimer.mark("_ready " + child.name), CONNECT_ONE_SHOT)
+
+
 func _ready() -> void:
+	LoadTimer.mark("Main: übrige Kinder")
 	var use_slice: bool = is_slice_map()
-	level = (slice_level_scene if use_slice else graybox_level_scene).instantiate() as GrayboxLevel
+	var scene: PackedScene = slice_level_scene if use_slice else graybox_level_scene
+	if is_ship_map():
+		# Schiffskarte: verdrahtet wie die Slice-Karte (Director, Sektions-Ambience, Taschenlampe).
+		scene = load(ship_level_path if is_generated_ship_map() else ship_test_level_path) as PackedScene
+	level = scene.instantiate() as GrayboxLevel
+	LoadTimer.mark("Level: instanziieren")
+	# Hinter dem Ladebildschirm baut sich das Level über mehrere Frames auf (Baum pausiert).
+	level.build_in_steps = SceneLoader.is_loading
 	add_child(level)
 	move_child(level, 1)
+	if not level.is_built:
+		# Das Debug-Overlay läuft auch pausiert und kennt Spieler/Level noch nicht.
+		debug_overlay.set_process(false)
+		await level.build_finished
+		debug_overlay.set_process(true)
 	player.global_position = level.player_spawn
 	player.look_direction = start_look_direction
+	if level is ShipLevel:
+		(level as ShipLevel).viewer = player
 	var items: Array[ItemData] = slice_start_items if use_slice else start_items
 	var counts: Array[int] = slice_start_counts if use_slice else start_counts
 	for i: int in items.size():
@@ -66,6 +102,8 @@ func _ready() -> void:
 		escape_manager = level.get_node_or_null(^"EscapeManager") as EscapeManager
 		if escape_manager != null:
 			escape_manager.setup(player, level)
+	# Untergrund für Schrittgeräusche fragt der Spieler bei der Karte nach.
+	player.floor_surface_provider = level.get_floor_surface
 	player.object_spawned.connect(_on_object_spawned)
 	alien.global_position = level.alien_spawn
 	alien.player = player
@@ -77,9 +115,12 @@ func _ready() -> void:
 	camera_rig.snap_to_target()
 	vision.player = player
 	post_fx.pulse_source = player.proximity_audio
+	post_fx.body_source = player
 	interaction_highlight.player = player
 	hud.player = player
 	hud.minimal = use_slice
+	# P3-07: Körper-Feedback statt Balken auf Slice- und Schiffskarte (Graybox bleibt wie Phase 1).
+	hud.body_feedback = use_slice
 	hud.escape = escape_manager
 	# Playtest-Protokoll und Fragebogen gehören zur Slice-Karte (P2-16).
 	playtest_log.enabled = use_slice
@@ -94,6 +135,8 @@ func _ready() -> void:
 		Director.setup(player, alien, level)
 	else:
 		Director.setup(null, null, null)
+	LoadTimer.mark("Main: Verdrahtung")
+	is_loaded = true
 	_handle_command_line()
 
 
@@ -114,24 +157,63 @@ static func is_slice_map() -> bool:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--map=graybox":
 			return false
-		if arg == "--map=slice":
+		if arg == "--map=slice" or arg == "--map=ship_test" or arg == "--map=ship":
 			return true
-		if arg == "--test=all" or arg == "--test=restart" or arg.begins_with("--shot="):
+		if arg.begins_with("--shot=") or (arg.begins_with("--test=") and TestCatalog.current_suite() in ["p1", "restart"]):
 			slice = false
 	return slice
+
+
+## Schiffskarte mit mehreren Decks: Test-Schiff (P3-02: --map=ship_test, Suite p3a) oder
+## generiertes Schiff (P3-03: --map=ship, Suite ship).
+static func is_ship_map() -> bool:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--map=ship_test" or arg == "--map=ship":
+			return true
+	return TestCatalog.current_suite() in ["p3a", "ship"] or is_default_ship_start()
+
+
+## Normaler Spielstart ohne Karten-, Test-, Screenshot- oder Bench-Argument: das Schiff.
+static func is_default_ship_start() -> bool:
+	if not DEFAULT_MAP_IS_SHIP:
+		return false
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--map=") or arg.begins_with("--test") or arg.begins_with("--shot=") or arg == "--bench":
+			return false
+	return true
+
+
+static func is_generated_ship_map() -> bool:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--map=ship":
+			return true
+		if arg == "--map=ship_test":
+			return false
+	return TestCatalog.current_suite() == "ship" or is_default_ship_start()
 
 
 func _handle_command_line() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--test") or arg.begins_with("--shot=") or arg == "--bench":
 			jumpscare_on_death = false
-			var phase2: bool = arg == "--test=p2" or arg == "--test=menu" or arg == "--bench" or (arg.begins_with("--shot=") and is_slice_map())
-			var script: Script = TEST_RUNNER_ART if arg == "--test=art" else (TEST_RUNNER_P2 if phase2 else TEST_RUNNER)
+			var suite: String = TestCatalog.current_suite() if arg.begins_with("--test=") else ""
+			var phase2: bool = suite in ["p2", "menu"] or arg == "--bench" or (arg.begins_with("--shot=") and is_slice_map())
+			var path: String = TEST_RUNNER_ART_PATH if suite == "art" else (TEST_RUNNER_P2_PATH if phase2 else TEST_RUNNER_PATH)
+			if suite in ["p3a", "ship"] or (arg.begins_with("--shot=") and is_ship_map()):
+				path = TEST_RUNNER_P3A_PATH
+			var script: Script = load(path) as Script
 			var runner: Node = script.new() as Node
 			runner.name = "TestRunner"
 			runner.set(&"main", self)
 			add_child(runner)
 			return
+
+
+## Ladefortschritt 0..1 für den Ladebildschirm (Level-Aufbau).
+func get_load_progress() -> float:
+	if is_loaded:
+		return 1.0
+	return level.build_progress if level != null else 0.0
 
 
 ## Vom Spieler erzeugte Objekte (Funkgerät, Flasche) gehören in die Welt, nicht unter den Spieler.

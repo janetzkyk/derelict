@@ -24,6 +24,8 @@ var time_msec: int = 0
 ## Vom auswertenden Alien eingetragen (nur für die Debug-Ansicht).
 var debug_perceived: float = UNEVALUATED
 var debug_walls: int = -1
+## Dämpfung durch Deckdecken beim auswertenden Alien (1,0 = selbes Deck; Debug-Ansicht).
+var debug_deck_factor: float = 1.0
 
 
 static func create(p_type: Type, p_position: Vector3, p_strength: float, p_source: Node = null,

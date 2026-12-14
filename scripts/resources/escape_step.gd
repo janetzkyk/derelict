@@ -22,3 +22,6 @@ enum Condition { HAS_ITEM, POWER_ON, INTERACT_WITH, HOLD_FOR_SECONDS, READ_DOCUM
 @export var confirm_loud: bool = false
 ## HOLD_FOR_SECONDS: so lange überleben (Countdown).
 @export var duration: float = 0.0
+## P3-12: Bezeichnung auf Bildschirmen in der Welt (Statuszeile statt Schrittliste, F5).
+## Leer = description.
+@export var status_key: StringName = &""

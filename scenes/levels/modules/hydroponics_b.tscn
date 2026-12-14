@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_v88mt"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_niruw"]
+[ext_resource type="Script" path="res://scenes/props/vegetation_patch.gd" id="3_713xb"]
+[ext_resource type="PackedScene" path="res://scenes/props/set_piece.tscn" id="4_jij46"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/desk.tres" id="5_ny8g1"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/shelves.tres" id="6_lgukd"]
+
+[sub_resource type="FogMaterial" id="FogMaterial_2au47"]
+density = 0.35
+albedo = Color(0.75, 0.85, 0.72, 1)
+
+[node name="HydroponicsB" type="Node3D" unique_id=1060884744]
+script = ExtResource("1_v88mt")
+module_id = &"hydroponics_b"
+section = &"hydroponics"
+rows = PackedStringArray("####################", "#L............#...L#", "#.............#....#", "#.............D....#", "#.............D....#", "D.............#....#", "D.............#L...#", "#.............######", "#.............#....#", "#.............D....#", "#L............D...L#", "####################")
+rooms = {
+"ROOM_HYDROPONICS": Rect2i(1, 1, 13, 10),
+"ROOM_HYDRO_OFFICE": Rect2i(15, 1, 4, 6),
+"ROOM_HYDRO_SEEDS": Rect2i(15, 8, 4, 3)
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=168808527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 6)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=1979007123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 5.5)
+script = ExtResource("2_niruw")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=1075787377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 6)
+script = ExtResource("2_niruw")
+
+[node name="ItemSpawn2" type="Marker3D" parent="." unique_id=1973764220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 3)
+script = ExtResource("2_niruw")
+
+[node name="ItemSpawn3" type="Marker3D" parent="." unique_id=127448418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 9.5)
+script = ExtResource("2_niruw")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=1555704639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 1.5)
+script = ExtResource("2_niruw")
+kind = 1
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=577818849]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 2)
+script = ExtResource("2_niruw")
+kind = 1
+
+[node name="DocSpawn2" type="Marker3D" parent="." unique_id=1519730840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 9.5)
+script = ExtResource("2_niruw")
+kind = 1
+
+[node name="Plants1" type="Node3D" parent="." unique_id=909052582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 3)
+script = ExtResource("3_713xb")
+size = Vector3(4, 2, 1.4)
+pattern_seed = 21
+
+[node name="Plants2" type="Node3D" parent="." unique_id=1851836606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 3)
+script = ExtResource("3_713xb")
+size = Vector3(4, 2, 1.4)
+pattern_seed = 22
+
+[node name="Plants3" type="Node3D" parent="." unique_id=1834271949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 8.5)
+script = ExtResource("3_713xb")
+size = Vector3(4, 2, 1.4)
+pattern_seed = 23
+
+[node name="Plants4" type="Node3D" parent="." unique_id=1524910386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8.5)
+script = ExtResource("3_713xb")
+size = Vector3(4, 2, 1.4)
+pattern_seed = 24
+
+[node name="Fog" type="FogVolume" parent="." unique_id=1948023745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.2, 5.5)
+size = Vector3(13, 2.4, 10)
+material = SubResource("FogMaterial_2au47")
+
+[node name="HydroDesk" parent="." unique_id=309347644 instance=ExtResource("4_jij46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 5.5)
+prop = ExtResource("5_ny8g1")
+
+[node name="SeedShelves" parent="." unique_id=752912775 instance=ExtResource("4_jij46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 8.25)
+prop = ExtResource("6_lgukd")

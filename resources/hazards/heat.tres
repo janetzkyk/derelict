@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hazard_data.gd" id="1_h"]
+
+[resource]
+script = ExtResource("1_h")kind = &"heat"
+damage_per_second = 8.0
+debug_color = Color(1, 0.45, 0.1, 0.25)

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bttklexytk2da"
 path.s3tc="res://.godot/imported/MetalWalkway004_1K-JPG_Color.jpg-f387f1201ec5f818da14f4b33b4ec374.s3tc.ctex"
+path.etc2="res://.godot/imported/MetalWalkway004_1K-JPG_Color.jpg-f387f1201ec5f818da14f4b33b4ec374.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/materials/MetalWalkway004/MetalWalkway004_1K-JPG_Color.jpg"
-dest_files=["res://.godot/imported/MetalWalkway004_1K-JPG_Color.jpg-f387f1201ec5f818da14f4b33b4ec374.s3tc.ctex"]
+dest_files=["res://.godot/imported/MetalWalkway004_1K-JPG_Color.jpg-f387f1201ec5f818da14f4b33b4ec374.s3tc.ctex", "res://.godot/imported/MetalWalkway004_1K-JPG_Color.jpg-f387f1201ec5f818da14f4b33b4ec374.etc2.ctex"]
 
 [params]
 

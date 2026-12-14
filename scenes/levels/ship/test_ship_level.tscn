@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/ship/test_ship_level.gd" id="1_ship"]
+[ext_resource type="PackedScene" path="res://scenes/levels/ship/deck_level.tscn" id="2_deck"]
+[ext_resource type="Resource" path="res://resources/art/biotechnica_theme.tres" id="3_theme"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/slice_footsteps.tres" id="f_steps"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/stairs_lower.tscn" id="c_sl"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/stairs_upper.tscn" id="c_su"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/elevator.tscn" id="c_el"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/ladder_lower.tscn" id="c_ll"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/ladder_upper.tscn" id="c_lu"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/medbay.tscn" id="m_med"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/engineering.tscn" id="m_eng"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/pod_deck.tscn" id="m_pod"]
+
+[node name="TestShipLevel" type="Node3D"]
+script = ExtResource("1_ship")
+stairs_lower_scene = ExtResource("c_sl")
+stairs_upper_scene = ExtResource("c_su")
+elevator_scene = ExtResource("c_el")
+ladder_lower_scene = ExtResource("c_ll")
+ladder_upper_scene = ExtResource("c_lu")
+medbay_scene = ExtResource("m_med")
+engineering_scene = ExtResource("m_eng")
+pod_deck_scene = ExtResource("m_pod")
+deck_template = ExtResource("2_deck")
+theme = ExtResource("3_theme")
+footstep_surfaces = ExtResource("f_steps")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]

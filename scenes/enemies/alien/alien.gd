@@ -10,7 +10,8 @@ signal player_caught(killer_name: String)
 signal presence_sound_played
 
 ## Sichtstrahl prüft Welt (1) + Interactable (4, geschlossene Türen).
-const SIGHT_MASK: int = 1 | (1 << 3)
+## Welt (1), Interactable (4), SightBlocker (7, P3-11: Vegetation verdeckt Sicht, nicht Gehör).
+const SIGHT_MASK: int = 1 | (1 << 3) | (1 << 6)
 const GRAVITY: float = 9.8
 const EYE_HEIGHT: float = 1.8
 const PLAYER_CHEST_HEIGHT: float = 1.2
@@ -47,6 +48,13 @@ const SEARCH_STATE: StringName = &"search"
 const GROWL_CHANCE: float = 0.6
 const VOICE_HUNT_DB: float = 4.0
 const VOICE_GROWL_DB: float = -2.0
+## Ausweichen: Steht das Alien weiter als das neben dem Navmesh, geht es zuerst dorthin zurück.
+const UNSTUCK_OFF_MESH_DISTANCE: float = 0.2
+## Ausweichen: Anteil "weg vom Hindernis" gegenüber "am Hindernis entlang".
+const UNSTUCK_BACK_WEIGHT: float = 0.7
+## Ausweichen an Bodenfugen: so weit (m) anheben; Kontakte mit normal.y darüber gelten als Boden.
+const UNSTUCK_LIFT: float = 0.06
+const UNSTUCK_FLOOR_NORMAL_Y: float = 0.7
 
 @export var data: AlienData
 @export var door_open_distance: float = 1.7
@@ -57,6 +65,21 @@ const VOICE_GROWL_DB: float = -2.0
 ## gleiche Wandzählung wie der StimulusBus (P2-12).
 @export var muffle_cutoffs: PackedFloat32Array = PackedFloat32Array([20500.0, 2200.0, 900.0, 450.0])
 @export var muffle_db_per_wall: float = -6.0
+## Eine Deckdecke zwischen Alien und Spieler klingt wie so viele Wände (P3-02).
+@export var muffle_walls_per_deck: int = 2
+@export_group("Stuck")
+## Will das Alien laufen, kommt aber in `stuck_window` Sekunden nicht `stuck_min_progress` m
+## voran, gilt es als festgeklemmt (Türrahmen, Möbelkante, Navmesh-Loch).
+@export var stuck_window: float = 1.5
+@export var stuck_min_progress: float = 0.3
+## So lange (s) weicht es dann seitlich aus, bevor es dem neu berechneten Pfad folgt.
+@export var unstuck_duration: float = 0.5
+## Nach so vielen Ausweichversuchen ohne Fortschritt gibt es das Ziel auf (der Zustand wählt neu).
+@export var stuck_max_retries: int = 2
+## Ein neues Ziel, das so weit (m) vom alten entfernt ist, setzt die Versuche zurück.
+@export var stuck_new_target_distance: float = 1.0
+## Erst wenn der Restweg um so viel (m) kürzer wird, zählen die Versuche wieder ab null.
+@export var stuck_progress_reset: float = 1.0
 
 var player: Player = null
 var level: GrayboxLevel = null
@@ -79,6 +102,16 @@ var _door_pause: float = 0.0
 var _muffle_timer: float = 0.0
 ## Wände zwischen Alien und Spieler bei der letzten Messung (Debug/Test).
 var walls_to_player: int = 0
+## Zähler für Debug/Tests: Ausweichversuche und aufgegebene Ziele.
+var stuck_recoveries: int = 0
+var stuck_give_ups: int = 0
+
+var _stuck_timer: float = 0.0
+var _stuck_anchor: Vector3 = Vector3.ZERO
+var _stuck_retries: int = 0
+var _unstuck_time: float = 0.0
+var _unstuck_dir: Vector3 = Vector3.ZERO
+var _best_remaining: float = INF
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var state_machine: AlienStateMachine = $StateMachine
@@ -189,6 +222,10 @@ func current_state_name() -> StringName:
 # --- Bewegungshelfer für die Zustände ----------------------------------------
 
 func move_to(target: Vector3, speed: float) -> void:
+	if not has_move_target or target.distance_to(nav_agent.target_position) > stuck_new_target_distance:
+		_reset_stuck()
+		_stuck_retries = 0
+		_best_remaining = INF
 	nav_agent.target_position = target
 	move_speed = speed
 	has_move_target = true
@@ -287,6 +324,7 @@ func _on_stimulus_emitted(stimulus: Stimulus) -> void:
 	var perceived: float = float(result["value"]) * data.hearing_sensitivity
 	stimulus.debug_perceived = perceived
 	stimulus.debug_walls = int(result["walls"])
+	stimulus.debug_deck_factor = float(result["deck_factor"])
 	if perceived >= data.hearing_threshold * noise_memory_fraction:
 		noise_memory.append({"position": stimulus.position, "time": Time.get_ticks_msec()})
 		if noise_memory.size() > MAX_NOISE_MEMORY:
@@ -311,6 +349,9 @@ func _check_sight() -> void:
 func _check_catch() -> void:
 	if player == null or player.is_dead or player.is_hidden():
 		return
+	# Auf einem anderen Deck (genau darüber oder darunter) fängt es den Spieler nicht.
+	if not Decks.same_deck(global_position, player.global_position):
+		return
 	var state: StringName = state_machine.current_name
 	if state == RETREAT_STATE:
 		return
@@ -324,7 +365,15 @@ func _check_catch() -> void:
 func _move(delta: float) -> void:
 	var desired: Vector3 = Vector3.ZERO
 	_door_pause -= delta
-	if has_move_target and not nav_agent.is_navigation_finished() and _door_pause <= 0.0:
+	_unstuck_time -= delta
+	var wants_to_move: bool = has_move_target and _door_pause <= 0.0 and not nav_agent.is_navigation_finished()
+	_update_stuck(delta, wants_to_move)
+	if not has_move_target:
+		wants_to_move = false
+	if wants_to_move and _unstuck_time > 0.0:
+		# Ausweichen: kurz in die freie Richtung, danach dem neuen Pfad folgen.
+		desired = _unstuck_dir * maxf(data.patrol_speed, _current_speed)
+	elif wants_to_move:
 		var next: Vector3 = nav_agent.get_next_path_position()
 		var to: Vector3 = next - global_position
 		to.y = 0.0
@@ -346,6 +395,105 @@ func _move(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, turn_speed * delta))
 
 
+## Stuck-Erkennung: misst den Fortschritt, solange das Alien laufen will. Stehen, Warten an
+## Türen und Ankommen zählen nicht.
+func _update_stuck(delta: float, wants_to_move: bool) -> void:
+	if not wants_to_move:
+		_reset_stuck()
+		return
+	# Versuche zählen erst wieder ab null, wenn der Restweg wirklich kürzer geworden ist
+	# (Hin- und Herpendeln vor einem Hindernis zählt nicht als Fortschritt).
+	var remaining: float = _remaining_path_length()
+	if remaining < _best_remaining - stuck_progress_reset:
+		_best_remaining = remaining
+		_stuck_retries = 0
+	if flat_distance_to(_stuck_anchor) >= stuck_min_progress:
+		_stuck_anchor = global_position
+		_stuck_timer = 0.0
+		return
+	_stuck_timer += delta
+	if _stuck_timer >= stuck_window:
+		_recover_from_stuck()
+
+
+## Restweg entlang des aktuellen Navigationspfads (m).
+func _remaining_path_length() -> float:
+	var path: PackedVector3Array = nav_agent.get_current_navigation_path()
+	var index: int = nav_agent.get_current_navigation_path_index()
+	if path.is_empty() or index >= path.size():
+		return 0.0
+	var length: float = flat_distance_to(path[index])
+	for i: int in range(index, path.size() - 1):
+		length += Vector2(path[i + 1].x - path[i].x, path[i + 1].z - path[i].z).length()
+	return length
+
+
+## Erst ausweichen und den Pfad neu berechnen; hilft das mehrmals nicht, wird das Ziel
+## aufgegeben: is_at_target() meldet dann true und jeder Zustand wählt wie gewohnt neu
+## (Patrol -> nächster Punkt, Investigate -> Umsehen, Search -> nächste Aktion, Hunt -> Search).
+func _recover_from_stuck() -> void:
+	_stuck_timer = 0.0
+	_stuck_anchor = global_position
+	_stuck_retries += 1
+	if _stuck_retries > stuck_max_retries:
+		_stuck_retries = 0
+		stuck_give_ups += 1
+		_best_remaining = INF
+		stop_moving()
+		return
+	stuck_recoveries += 1
+	if _only_floor_contacts():
+		# Hängt an einer Fuge zwischen zwei Bodenkisten (nur Boden-Kontakte, trotzdem kein
+		# Vorankommen): minimal anheben, die Schwerkraft setzt es gleich wieder ab.
+		global_position.y += UNSTUCK_LIFT
+	_unstuck_dir = _unstuck_direction()
+	_unstuck_time = unstuck_duration
+	# Pfad ab der neuen Position neu anfordern.
+	nav_agent.target_position = nav_agent.target_position
+
+
+## Freie Richtung: zurück aufs Navmesh, sonst weg vom Hindernis und an ihm entlang Richtung
+## nächstem Wegpunkt. Die Seite wechselt mit jedem Versuch.
+func _unstuck_direction() -> Vector3:
+	var map: RID = get_world_3d().navigation_map
+	var on_mesh: Vector3 = NavigationServer3D.map_get_closest_point(map, global_position)
+	var back: Vector3 = on_mesh - global_position
+	back.y = 0.0
+	if back.length() > UNSTUCK_OFF_MESH_DISTANCE:
+		return back.normalized()
+	var normal: Vector3 = Vector3.ZERO
+	for i: int in get_slide_collision_count():
+		normal += get_slide_collision(i).get_normal()
+	normal.y = 0.0
+	var toward: Vector3 = nav_agent.get_next_path_position() - global_position
+	toward.y = 0.0
+	var side_sign: float = 1.0 if _stuck_retries % 2 == 1 else -1.0
+	if normal.length() < MIN_FACING_DISTANCE:
+		# Kein Kontakt: quer zur Laufrichtung (oder quer zur Blickrichtung).
+		var base: Vector3 = toward if toward.length() > MIN_FACING_DISTANCE else -global_basis.z
+		base.y = 0.0
+		return base.normalized().cross(Vector3.UP) * side_sign
+	normal = normal.normalized()
+	var tangent: Vector3 = toward - normal * toward.dot(normal)
+	if tangent.length() < MIN_FACING_DISTANCE:
+		tangent = normal.cross(Vector3.UP) * side_sign
+	return (normal * UNSTUCK_BACK_WEIGHT + tangent.normalized()).normalized()
+
+
+func _only_floor_contacts() -> bool:
+	if get_slide_collision_count() == 0:
+		return false
+	for i: int in get_slide_collision_count():
+		if get_slide_collision(i).get_normal().y < UNSTUCK_FLOOR_NORMAL_Y:
+			return false
+	return true
+
+
+func _reset_stuck() -> void:
+	_stuck_timer = 0.0
+	_stuck_anchor = global_position
+
+
 func _open_doors(delta: float) -> void:
 	_door_timer -= delta
 	if _door_timer > 0.0 or not has_move_target:
@@ -353,8 +501,19 @@ func _open_doors(delta: float) -> void:
 	_door_timer = DOOR_CHECK_INTERVAL
 	for node: Node in get_tree().get_nodes_in_group(&"doors"):
 		var door: Door = node as Door
-		if door != null and not door.is_open and flat_distance_to(door.global_position) < door_open_distance:
+		# Nur Türen der eigenen Welt (Tests bauen Karten in eigenen SubViewports nach).
+		if door != null and door.get_world_3d() != get_world_3d():
+			continue
+		# Verschlossene Türen (Büro) gehen nicht auf: kein Warten davor, sonst steht das Alien
+		# in ihrer Nähe für immer still (jede Prüfung setzte die Pause neu).
+		if door != null and not door.is_open and not door.is_locked() \
+				and flat_distance_to(door.global_position) < door_open_distance:
 			door.open_door(self)
+			_door_pause = data.door_open_pause
+		elif door != null and data.breaks_doors and door.can_break() \
+				and flat_distance_to(door.global_position) < door_open_distance:
+			# P3-05: Aliens mit breaks_doors brechen verkeilte/verschweißte Türen auf.
+			door.break_open(self, data.break_noise)
 			_door_pause = data.door_open_pause
 
 
@@ -380,10 +539,12 @@ func _update_audio(delta: float) -> void:
 ## Dumpfer Klang hinter Wänden: Low-Pass und etwas leiser pro Wand.
 func _update_muffle() -> void:
 	walls_to_player = StimulusBus.count_walls(get_world_3d(), global_position, player.global_position)
-	var index: int = mini(walls_to_player, muffle_cutoffs.size() - 1)
+	# Auf anderen Decks zusätzlich gedämpft (Low-Pass), als lägen Wände dazwischen.
+	var muffle_walls: int = walls_to_player + Decks.deck_distance(global_position, player.global_position) * muffle_walls_per_deck
+	var index: int = mini(muffle_walls, muffle_cutoffs.size() - 1)
 	for audio: AudioStreamPlayer3D in [presence_audio, step_audio, _voice_audio]:
 		audio.attenuation_filter_cutoff_hz = muffle_cutoffs[index]
-		audio.attenuation_filter_db = muffle_db_per_wall * walls_to_player
+		audio.attenuation_filter_db = muffle_db_per_wall * muffle_walls
 
 
 func _on_state_changed(_old: StringName, new_state: StringName) -> void:

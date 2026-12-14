@@ -11,6 +11,8 @@ const ESCAPE_COLOR: Color = Color(1.0, 0.69, 0.0)
 
 ## Ignoriert die Taste, die beim Sterben noch gedrückt war.
 @export var arm_delay: float = 0.6
+## P3-06: Tod durch Umwelt blendet kurz ab statt hartem Schnitt (Vorschlag 0,8 s).
+@export var environment_fade_time: float = 0.8
 
 ## Wird vom Playtest-Fragebogen gesetzt, solange er offen ist.
 var blocked: bool = false
@@ -46,7 +48,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_player_died(alien_name: String, run_time: float) -> void:
-	_show(tr(&"DEATH_TITLE"), DEATH_COLOR, tr(&"DEATH_KILLED_BY") % alien_name, run_time)
+	if RunState.death_cause in [&"", &"alien"]:
+		_show(tr(&"DEATH_TITLE"), DEATH_COLOR, tr(&"DEATH_KILLED_BY") % alien_name, run_time)
+		return
+	_show(tr(&"DEATH_TITLE"), DEATH_COLOR, tr(&"DEATH_ENVIRONMENT") % alien_name, run_time)
+	for child: Node in get_children():
+		var item: CanvasItem = child as CanvasItem
+		if item != null:
+			item.modulate.a = 0.0
+			create_tween().tween_property(item, ^"modulate:a", 1.0, environment_fade_time)
 
 
 func _on_player_escaped(run_time: float) -> void:

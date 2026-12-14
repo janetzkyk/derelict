@@ -6,6 +6,7 @@ extends Control
 ## Vollständig per Controller bedienbar (Fokus auf Knöpfen/Listen, B/Esc = zurück). Test-/Screenshot-Läufe per Kommandozeile springen direkt ins Spiel.
 
 const GAME_SCENE: String = "res://scenes/main/main.tscn"
+const LOAD_PROFILE: Script = preload("res://scripts/debug/load_profile.gd")
 ## Wahrscheinlichkeit, dass das Notlicht pro Flacker-Schritt kurz ausfällt.
 const FLICKER_OFF_CHANCE: float = 0.07
 const FLICKER_OFF_INTENSITY: float = 0.15
@@ -62,6 +63,12 @@ func _ready() -> void:
 			get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 			return
 	RenderingServer.global_shader_parameter_set(&"cutaway_strength", 1.0)
+	# Spielszene schon jetzt im Hintergrund laden, dann startet „Neuer Run" ohne Wartezeit.
+	SceneLoader.preload_game()
+	if not LoadTimer.profile_seeds().is_empty() and not get_tree().root.has_node(^"LoadProfile"):
+		var profile: Node = LOAD_PROFILE.new() as Node
+		profile.name = "LoadProfile"
+		get_tree().root.add_child.call_deferred(profile)
 	_rng.seed = RunState.run_seed   # nur kosmetisches Flackern, aus dem Seed abgeleitet
 	_controls_text.text = tr(&"MENU_CONTROLS_TEXT").replace("\\n", "\n")
 	_update_stats()
@@ -205,8 +212,10 @@ func _save_shot(path: String) -> void:
 
 
 func _on_new_run() -> void:
+	if SceneLoader.is_loading:
+		return
 	RunState.start_run(-1)
-	get_tree().change_scene_to_file(GAME_SCENE)
+	SceneLoader.start_game()
 
 
 func _on_seed_submitted(_text: String) -> void:
@@ -214,9 +223,11 @@ func _on_seed_submitted(_text: String) -> void:
 
 
 func _on_seed_run() -> void:
+	if SceneLoader.is_loading:
+		return
 	var text: String = _seed_edit.text.strip_edges()
 	if not text.is_valid_int():
 		_seed_edit.grab_focus()
 		return
 	RunState.start_run(absi(text.to_int()))
-	get_tree().change_scene_to_file(GAME_SCENE)
+	SceneLoader.start_game()

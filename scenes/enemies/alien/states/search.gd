@@ -2,6 +2,7 @@ class_name SearchState
 extends AlienState
 ## Search: Spieler verloren. Wandert um die letzte bekannte Position und prüft
 ## gelegentlich Verstecke in der Nähe.
+## P3-08: Verstecke, die gegen die Sinne des Aliens nicht wirken, prüft es bevorzugt.
 ## Ein Spind wird nur dann gezielt geöffnet, wenn das Alien kurz vorher gehört hat,
 ## wie sich eine Spindtür geschlossen hat (Hinweis). Ohne Hinweis wählt es zufällig
 ## unter den Verstecken im Umkreis und prüft nur wenige davon.
@@ -29,7 +30,10 @@ const MIN_DURATION: float = 0.1
 @export var spot_speed_factor: float = 1.2
 @export var wait_min: float = 0.5
 @export var wait_max: float = 1.5
-
+## P3-08: Ein besetztes Versteck, das gegen die Sinne des Aliens nicht wirkt (z. B. Bett gegen
+## den Lauscher), wird mit diesem Gewicht gewählt (sonst 1) und erhöht die Prüf-Chance.
+@export var sensed_spot_weight: float = 4.0
+@export var sensed_check_bonus: float = 0.3
 var center: Vector3 = Vector3.ZERO
 var checked: Array[HidingSpot] = []
 var current_spot: HidingSpot = null
@@ -84,7 +88,10 @@ func physics_update(delta: float) -> void:
 ## Wahrscheinlichkeit, als Nächstes ein Versteck zu prüfen.
 func check_chance() -> float:
 	var t: float = clampf(_elapsed / maxf(alien.data.search_duration, MIN_DURATION), 0.0, 1.0)
-	return lerpf(base_check_chance, max_check_chance, t)
+	var chance: float = lerpf(base_check_chance, max_check_chance, t)
+	if _sensed_spot_near():
+		chance += sensed_check_bonus
+	return minf(chance, 1.0)
 
 
 ## Zufälliges ungeprüftes Versteck im Umkreis der Suchmitte (nicht das nächstgelegene,
@@ -93,11 +100,39 @@ func pick_random_spot() -> HidingSpot:
 	var candidates: Array[HidingSpot] = []
 	for node: Node in alien.get_tree().get_nodes_in_group(&"hiding_spots"):
 		var spot: HidingSpot = node as HidingSpot
-		if spot != null and not checked.has(spot) and spot.global_position.distance_to(center) <= spot_radius:
+		# Nur Verstecke auf dem Deck der Suchmitte (P3-02): Ein Spind genau darüber zählt nicht.
+		if spot != null and not checked.has(spot) and spot.global_position.distance_to(center) <= spot_radius \
+				and Decks.same_deck(spot.global_position, center):
 			candidates.append(spot)
 	if candidates.is_empty():
 		return null
-	return candidates[rng().randi_range(0, candidates.size() - 1)]
+	# Gewichtete Wahl: Verstecke, deren Insassen das Alien wahrnimmt, kommen öfter dran.
+	var total: float = 0.0
+	var weights: Array[float] = []
+	for spot: HidingSpot in candidates:
+		var w: float = sensed_spot_weight if is_sensed(spot) else 1.0
+		weights.append(w)
+		total += w
+	var roll: float = rng().randf() * total
+	for i: int in candidates.size():
+		roll -= weights[i]
+		if roll <= 0.0:
+			return candidates[i]
+	return candidates[candidates.size() - 1]
+
+
+## Nimmt das Alien den Insassen dieses Verstecks wahr (Versteck unwirksam gegen seine Sinne)?
+func is_sensed(spot: HidingSpot) -> bool:
+	return spot.occupant != null and not spot.is_effective_against(alien.data)
+
+
+func _sensed_spot_near() -> bool:
+	for node: Node in alien.get_tree().get_nodes_in_group(&"hiding_spots"):
+		var spot: HidingSpot = node as HidingSpot
+		if spot != null and not checked.has(spot) and is_sensed(spot) and spot.global_position.distance_to(center) <= spot_radius \
+				and Decks.same_deck(spot.global_position, center):
+			return true
+	return false
 
 
 func _next_action() -> void:

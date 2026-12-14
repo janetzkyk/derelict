@@ -5,6 +5,8 @@ Du bist allein auf der DERELICT. Der **Lauscher** ist blind, hört aber alles. V
 
 > **Für alle Threads:** Vor Arbeitsbeginn `INFO.md` lesen, nach Abschluss dort kurz eintragen (Datum, Thema, Änderungen, Entscheidungen, Offenes; neueste oben).
 
+> **Pläne:** Phase 2 `docs/DERELICT_Phase2.md`, Phase 3 (Entwurf, P3-01 bis P3-26, Teilphasen 3a/3b/3c) `docs/DERELICT_Phase3.md`.
+
 ## Starten
 
 - **Fertige Version:** beim ersten Mal `build/DERELICT/EXE_ZUSAMMENSETZEN.bat` doppelklicken (die .exe kommt wegen der Dateigröße in mehreren Teilen an und wird daraus zusammengesetzt), danach `build/DERELICT/DERELICT.exe`.
@@ -39,6 +41,10 @@ Du bist allein auf der DERELICT. Der **Lauscher** ist blind, hört aber alles. V
 
 **Neue Einstellungen in `project.godot`:** Autoloads `Net`, `PowerGrid`; Aktionen `pause`, `drop_item`, `debug_jumpscare`; Bus-Layout `resources/audio/default_bus_layout.tres`.
 
+### Tests gezielt statt komplett (Testplan)
+
+Nicht jede Änderung braucht alle Suiten: Regeln, Betroffenheitsmatrix und Checkliste stehen in [docs/TESTPLAN.md](docs/TESTPLAN.md). Kurz: `--test=unit:<system>` während der Arbeit, `--test=impact:<system> --suite=p1|p2|art` bzw. `.\tools\run_tests.ps1 -Files <dateien> -Run` zum Abschluss, voller Lauf (`.\tools\run_tests.ps1 -Full`) vor jedem EXE-Export. Systeme, Abhängigkeiten und Test-Tags: `scripts/debug/test_catalog.gd`. Die bisherigen Aufrufe unten gelten unverändert.
+
 ### Phase 2 selbst testen
 
 ```
@@ -47,7 +53,10 @@ Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --te
 Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path . -- --test=restart  # Speicher über 12 Neustarts
 Godot_v4.7.2-stable_win64.exe --path . -- --bench --quality=low --resolution 1280x800       # FPS je Raum
 Godot_v4.7.2-stable_win64.exe --path . -- --shot=bild.png --room=ROOM_ENGINEERING --ui=doc  # Screenshot (ui: doc/confirm/pause/end/alien/jumpscare)
+Godot_v4.7.2-stable_win64_console.exe --path . -- --profile-load=1111,2222,3333                 # Ladezeit je Phase + Ladebildschirm-Prüfung (mit Grafikkarte)
 ```
+
+**Laden / Ladebildschirm:** „Neuer Run", „Run mit Seed" und der Neustart vom Run-Ende-Bildschirm laufen über den Autoload `SceneLoader` (`scripts/autoloads/scene_loader.gd`). Das Hauptmenü lädt `main.tscn` beim Öffnen im Hintergrund vor (`ResourceLoader.load_threaded_request`, ohne Sub-Threads, die gaben gelegentlich Ladefehler), der SceneLoader behält die Szene danach. Beim Start erscheint sofort `scenes/ui/loading_screen.tscn` (Stil wie das Menü, Status + Tipp über `LOADING_*`-Übersetzungen); der Baum ist pausiert, das Level baut seine Schritte über mehrere Frames (`GrayboxLevel.build_in_steps`), die Spielkamera zeichnet erst am Ende (der erste 3D-Frame einer Sitzung kostet ~2 s Renderer-/Shader-Start, der Balken steht dann bei 90 %). Test-, Screenshot- und Bench-Läufe laden wie bisher direkt und synchron. Phasen misst `LoadTimer` (`scripts/core/load_timer.gd`), den Profil-Lauf steuert `scripts/debug/load_profile.gd` (`--profile-menu-wait=SEK`, `--profile-shot=bild.png`).
 
 Im Spiel: F3 Debug an, dann F9 löst den Jumpscare aus. In den Einstellungen „Jumpscare reduziert“ bzw. „Blitze aus“ testen. Grafikstufe im Pausenmenü umschalten, das Bild ändert sich sofort.
 

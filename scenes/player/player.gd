@@ -2,6 +2,9 @@ class_name Player
 extends CharacterBody3D
 ## Spieler: Twin-Stick-Bewegung (schleichen/gehen/sprinten), Ausdauer, Taschenlampe,
 ## Schritt-Reize, Interaktion, Verstecken und Item-Benutzung.
+## Schritte: Takt nach zurückgelegter Strecke (Schrittlänge je Gangart, kein Schritt im
+## Stand), Klang und Lautstärke nach Untergrund (FootstepSurface). Den Untergrund liefert
+## die Karte über `floor_surface_provider` (Main setzt ihn, call down).
 ## Neue Objekte in der Welt (abgelegtes Radio, geworfene Flasche) meldet er per
 ## Signal `object_spawned` nach oben; die Hauptszene hängt sie in die Welt.
 
@@ -13,6 +16,8 @@ signal died
 signal document_opened(document: LoreDocument)
 ## Eine laute Aktion wartet auf Bestätigung (Main -> HUD-Dialog).
 signal confirmation_requested(target: Interactable)
+## P3-06: Anzug an- oder ausgezogen (null = keiner).
+signal suit_changed(suit: ItemData)
 
 enum MoveMode { IDLE, SNEAK, WALK, SPRINT }
 
@@ -41,12 +46,21 @@ const EXIT_DISTANCE: float = 0.9
 ## Ab welchem Blick-Winkel-Bonus eine Interaktion bevorzugt wird.
 const INTERACT_FACING_WEIGHT: float = 0.7
 const INTERACT_NEAR: float = 0.05
+## Höchster Höhenunterschied zu einem Interactable (Decks liegen 4 m auseinander).
+const INTERACT_MAX_HEIGHT: float = 2.2
 ## Lichtpegel durch Notlampen: Anteil der Lampenenergie, der als "hell" zählt.
 const LAMP_LIGHT_FACTOR: float = 0.6
 const GRAVITY: float = 9.8
 const STEP_VOLUME_SNEAK_DB: float = -24.0
 const STEP_VOLUME_WALK_DB: float = -18.0
 const STEP_VOLUME_SPRINT_DB: float = -10.0
+## Klänge, falls die Karte keinen Untergrund liefert (Graubox: Metall-Bodenplatten).
+const DEFAULT_STEP_SOUND: StringName = &"step"
+const DEFAULT_SNEAK_SOUND: StringName = &"step_soft"
+## Nach dem Stehenbleiben fällt der erste Schritt nach diesem Anteil einer Schrittlänge.
+const FIRST_STEP_FRACTION: float = 0.5
+## Untergrenze der Schrittlänge (Schutz gegen 0 im Inspector).
+const MIN_STEP_LENGTH: float = 0.1
 ## Lautstärke von Lampenklick und Wurf (eigene Geräusche, kein Reiz für den Lauscher).
 const FLASHLIGHT_CLICK_DB: float = -16.0
 const THROW_WHOOSH_DB: float = -12.0
@@ -57,7 +71,8 @@ const ACTION_CANCEL_INPUT: float = 0.3
 
 @export_group("Movement")
 @export var sneak_speed: float = 1.5
-@export var walk_speed: float = 3.0
+## 2,0 statt 3,0 m/s: 3 m/s ist ein Lauftempo, das kein Geh-Clip ohne Joggen oder Rutschen schafft.
+@export var walk_speed: float = 2.0
 @export var sprint_speed: float = 5.5
 @export var acceleration: float = 16.0
 @export_group("Stamina")
@@ -71,13 +86,22 @@ const ACTION_CANCEL_INPUT: float = 0.3
 @export var sneak_noise: float = 0.05
 @export var walk_noise: float = 0.25
 @export var sprint_noise: float = 0.7
-## Zurückgelegte Strecke pro Schritt-Reiz.
-@export var step_length: float = 1.0
+## Zurückgelegte Strecke pro Schritt (Gehen). Takt = Geschwindigkeit / Schrittlänge.
+@export var step_length: float = 1.3
+## Schrittlänge beim Schleichen und Sprinten.
+@export var sneak_step_length: float = 0.8
+@export var sprint_step_length: float = 1.7
+## Zusätzliche Lautstärke aller Schrittgeräusche in dB (nur Klang, Lauscher-Reiz unverändert).
+@export var step_volume_boost_db: float = 2.5
 @export_group("Flashlight")
 @export var battery_seconds: float = 120.0
 @export var start_with_flashlight_on: bool = true
 ## Slice: Die Lampe funktioniert nur, wenn das Item Taschenlampe im Inventar ist.
 @export var flashlight_item_required: bool = false
+@export_group("Suit (P3-06)")
+## Atemreiz im Anzug (Helm): Grundwert × ItemData.breath_factor, alle breath_interval Sekunden.
+@export var suit_breath_noise: float = 0.02
+@export var suit_breath_interval: float = 2.5
 @export_group("Aim")
 @export var stick_deadzone: float = 0.3
 @export var throw_max_distance: float = 12.0
@@ -95,7 +119,14 @@ var input_enabled: bool = true
 ## Tests und Zwischensequenzen können die Blickrichtung einfrieren.
 var aim_locked: bool = false
 var current_interactable: Interactable = null
+## Liefert den Untergrund an einer Position: func(pos: Vector3) -> FootstepSurface (null = Standard).
+var floor_surface_provider: Callable = Callable()
+## Untergrund des letzten Schritts (Debug, Tests).
+var current_surface: FootstepSurface = null
 var sneak_toggled: bool = false
+## Fährt im Aufzug oder klettert (P3-02): keine Steuerung, keine Schwerkraft; die Bewegung macht
+## der Verbinder (Elevator, Ladder).
+var is_traversing: bool = false
 ## Laufende Anwendung (Medkit) oder gehaltene Interaktion (Strom umleiten).
 var action_label: StringName = &""
 var action_total: float = 0.0
@@ -107,9 +138,16 @@ var _pending_confirm: Interactable = null
 
 var _sneak_key_held: bool = false
 var _since_sprint: float = 10.0
-var _step_distance: float = 0.0
+## Fortschritt bis zum nächsten Schritt (1,0 = Schritt).
+var _step_progress: float = 0.0
 var _use_mouse_aim: bool = true
 var _flashlight_before_hiding: bool = false
+## P3-06: getragener Anzug (Körperplatz) und Gesundheit.
+var worn_suit: ItemData = null
+var health: HealthComponent = null
+var _suit_breath_timer: float = 0.0
+## Tempo-Faktor der Umgebung (P3-11: Magnetstiefel im EVA-Bereich), gesetzt von EvaZone.
+var environment_speed_factor: float = 1.0
 
 @onready var inventory: Inventory = $Inventory
 @onready var model: Node3D = $Model
@@ -119,13 +157,16 @@ var _flashlight_before_hiding: bool = false
 @onready var _step_audio: AudioStreamPlayer3D = $StepAudio
 @onready var _afterglow: OmniLight3D = $Afterglow
 @onready var proximity_audio: ProximityAudio = $ProximityAudio
-@onready var _step_stream: AudioStream = Sfx.step()
-@onready var _soft_step_stream: AudioStream = Sfx.step_soft()
+@onready var flashlight_style: FlashlightStyle = $FlashlightStyle
 
 
 func _ready() -> void:
 	add_to_group(&"player")
 	proximity_audio.player = self
+	health = HealthComponent.new()
+	health.name = "Health"
+	add_child(health)
+	health.depleted.connect(die_from_environment)
 	stamina = max_stamina
 	battery = battery_seconds
 	set_flashlight(start_with_flashlight_on)
@@ -183,6 +224,12 @@ func _physics_process(delta: float) -> void:
 		_update_stamina(false, delta)
 		_update_interactable()
 		return
+	if is_traversing:
+		velocity = Vector3.ZERO
+		move_mode = MoveMode.IDLE
+		_update_stamina(false, delta)
+		avatar.set_locomotion(0.0, false, false, true)
+		return
 
 	var input: Vector2 = Vector2.ZERO
 	if input_enabled:
@@ -197,6 +244,8 @@ func _physics_process(delta: float) -> void:
 
 	var sneaking: bool = is_sneaking()
 	var wants_sprint: bool = input_enabled and Input.is_action_pressed(&"sprint") and moving and not sneaking
+	if worn_suit != null and worn_suit.blocks_sprint:
+		wants_sprint = false
 	var sprinting: bool = wants_sprint and not exhausted and stamina > 0.0
 	var speed: float = walk_speed
 	if sneaking:
@@ -204,6 +253,10 @@ func _physics_process(delta: float) -> void:
 	elif sprinting:
 		speed = sprint_speed
 
+	if worn_suit != null:
+		speed *= worn_suit.speed_factor
+		_update_suit_breath(delta)
+	speed *= environment_speed_factor
 	var target: Vector3 = dir * speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
@@ -227,13 +280,34 @@ func _physics_process(delta: float) -> void:
 	var moved: Vector3 = global_position - before
 	moved.y = 0.0
 	if move_mode != MoveMode.IDLE:
-		_step_distance += moved.length()
-		if _step_distance >= step_length:
-			_step_distance = 0.0
+		# Fortschritt in Schrittlängen: schneller laufen = schnellerer Takt.
+		_step_progress += moved.length() / maxf(get_step_length(), MIN_STEP_LENGTH)
+		if _step_progress >= 1.0:
+			_step_progress = 0.0
 			_emit_step()
+	else:
+		# Im Stand kein Schritt; beim Loslaufen kommt der erste nach einer halben Schrittlänge.
+		_step_progress = 1.0 - FIRST_STEP_FRACTION
 	model.rotation.y = atan2(-look_direction.x, -look_direction.z)
 	avatar.set_locomotion(get_horizontal_speed(), sneaking, sprinting, is_busy())
 	_update_interactable()
+
+
+## Schrittlänge der aktuellen Gangart.
+func get_step_length() -> float:
+	match move_mode:
+		MoveMode.SNEAK:
+			return sneak_step_length
+		MoveMode.SPRINT:
+			return sprint_step_length
+	return step_length
+
+
+## Untergrund unter dem Spieler (null = Standard-Metallboden).
+func get_floor_surface() -> FootstepSurface:
+	if not floor_surface_provider.is_valid():
+		return null
+	return floor_surface_provider.call(global_position) as FootstepSurface
 
 
 func get_horizontal_speed() -> float:
@@ -317,6 +391,10 @@ func request_use_item(slot_index: int) -> void:
 	if is_dead or is_busy() or is_hidden():
 		return
 	inventory.select(slot_index)
+	# P3-06: Benutzen auf leerem Schnellslot zieht den Anzug aus (in diesen Slot).
+	if inventory.get_selected_slot() == null and worn_suit != null:
+		unequip_suit()
+		return
 	inventory.use_selected(self)
 
 
@@ -437,6 +515,21 @@ func _update_action(delta: float, move_input: float) -> void:
 			done.call()
 
 
+## Aufzug/Leiter übernimmt den Spieler (P3-02). `no_collision`: Körper fährt durch Decken (Leiter).
+func begin_traversal(no_collision: bool) -> void:
+	cancel_timed_action()
+	is_traversing = true
+	velocity = Vector3.ZERO
+	if no_collision:
+		_collision.set_deferred(&"disabled", true)
+
+
+func end_traversal() -> void:
+	is_traversing = false
+	velocity = Vector3.ZERO
+	_collision.set_deferred(&"disabled", false)
+
+
 func enter_hiding(spot: HidingSpot) -> void:
 	hiding_spot = spot
 	_flashlight_before_hiding = flashlight_on
@@ -459,6 +552,56 @@ func exit_hiding(spot: HidingSpot) -> void:
 	_afterglow.visible = true
 	set_flashlight(_flashlight_before_hiding)
 	hidden_changed.emit(false)
+
+
+# --- Anzug und Gesundheit (P3-06) ---------------------------------------------------
+
+func equip_suit(suit: ItemData) -> void:
+	worn_suit = suit
+	_suit_breath_timer = suit_breath_interval
+	suit_changed.emit(suit)
+
+
+## Zieht den Anzug aus und legt ihn ins Inventar (oder vor die Füße, wenn kein Platz ist).
+func unequip_suit() -> void:
+	if worn_suit == null:
+		return
+	var suit: ItemData = worn_suit
+	worn_suit = null
+	if not inventory.add_item(suit):
+		var pickup: ItemPickup = PICKUP_SCENE.instantiate() as ItemPickup
+		pickup.item = suit
+		pickup.interactable_id = StringName("dropped_%s_%d" % [suit.id, Time.get_ticks_usec()])
+		object_spawned.emit(pickup)
+		if pickup.is_inside_tree():
+			pickup.global_position = Vector3(global_position.x, 0.0, global_position.z) + look_direction * PLACE_FORWARD
+		else:
+			pickup.queue_free()
+	suit_changed.emit(null)
+
+
+## Faktor für Atemreize (Anzug: lauter; sonst 1).
+func get_breath_factor() -> float:
+	return worn_suit.breath_factor if worn_suit != null else 1.0
+
+
+func heal(amount: float) -> void:
+	health.heal(amount)
+
+
+## Tod durch Umwelt (Gesundheit 0): eigene Todesursache, kein Jumpscare.
+func die_from_environment(cause: StringName) -> void:
+	if is_dead:
+		return
+	RunState.death_cause = cause
+	kill(tr(StringName("DEATH_CAUSE_" + String(cause).to_upper())))
+
+
+func _update_suit_breath(delta: float) -> void:
+	_suit_breath_timer -= delta
+	if _suit_breath_timer <= 0.0:
+		_suit_breath_timer = suit_breath_interval
+		StimulusBus.emit_sound(global_position, suit_breath_noise * get_breath_factor(), self, true, "breath")
 
 
 func kill(by_name: String) -> void:
@@ -538,7 +681,8 @@ func _update_aim(move_dir: Vector3) -> void:
 		var mouse: Vector2 = get_viewport().get_mouse_position()
 		var origin: Vector3 = cam.project_ray_origin(mouse)
 		var normal: Vector3 = cam.project_ray_normal(mouse)
-		var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(origin, normal)
+		# Zielebene auf der Bodenhöhe des Spielers (Schiff mit mehreren Decks, P3-02).
+		var hit: Variant = Plane(Vector3.UP, global_position.y).intersects_ray(origin, normal)
 		if hit != null:
 			var p: Vector3 = hit as Vector3
 			var v: Vector3 = p - global_position
@@ -568,6 +712,7 @@ func _update_stamina(sprinting: bool, delta: float) -> void:
 
 
 func _update_battery(delta: float) -> void:
+	flashlight_style.battery_share = battery / battery_seconds if battery_seconds > 0.0 else 1.0
 	if flashlight_on:
 		battery = maxf(0.0, battery - delta)
 		if battery <= 0.0:
@@ -575,23 +720,33 @@ func _update_battery(delta: float) -> void:
 
 
 func _emit_step() -> void:
+	var surface: FootstepSurface = get_floor_surface()
+	current_surface = surface
 	var strength: float = walk_noise
 	var label: String = "step_walk"
 	var volume: float = STEP_VOLUME_WALK_DB
-	var stream: AudioStream = _step_stream
+	var sneaking: bool = move_mode == MoveMode.SNEAK
 	match move_mode:
 		MoveMode.SNEAK:
 			strength = sneak_noise
 			label = "step_sneak"
 			volume = STEP_VOLUME_SNEAK_DB
-			stream = _soft_step_stream
 		MoveMode.SPRINT:
 			strength = sprint_noise
 			label = "step_sprint"
 			volume = STEP_VOLUME_SPRINT_DB
+	var sound: StringName = DEFAULT_SNEAK_SOUND if sneaking else DEFAULT_STEP_SOUND
+	var pitch: float = 1.0
+	if surface != null:
+		sound = surface.sneak_sound if sneaking else surface.step_sound
+		volume += surface.volume_offset_db
+		pitch = surface.pitch_scale
+		strength *= surface.noise_factor
+	var stream: AudioStream = Sfx.get_sound(sound)
 	if _step_audio.stream != stream:
 		_step_audio.stream = stream
-	_step_audio.volume_db = volume
+	_step_audio.volume_db = volume + step_volume_boost_db
+	_step_audio.pitch_scale = pitch
 	_step_audio.play()
 	StimulusBus.emit_sound(global_position, strength, self, true, label)
 
@@ -608,6 +763,9 @@ func _update_interactable() -> void:
 		if it == null or not it.can_interact(self):
 			continue
 		var to: Vector3 = it.get_interaction_position() - global_position
+		# Nur auf dem eigenen Deck (P3-02): nichts durch Decke oder Boden hindurch.
+		if absf(to.y) > INTERACT_MAX_HEIGHT:
+			continue
 		to.y = 0.0
 		var d: float = to.length()
 		if d > it.interaction_range:

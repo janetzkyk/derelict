@@ -21,6 +21,8 @@ const CODE_PLACEHOLDER: String = "{code}"
 @export var alarm_noise: float = 0.9
 ## Raum, in dem der Spieler am Ende des Countdowns sein muss.
 @export var survive_room: String = "ROOM_POD_DECK"
+## P3-12: Alternativ eine ganze Sektion (Schiffskarte: Kapseldeck mit Nebenräumen). Leer = survive_room.
+@export var survive_section: StringName = &""
 
 var player: Player = null
 var level: GrayboxLevel = null
@@ -61,7 +63,7 @@ func _process(delta: float) -> void:
 		_alarm_timer = alarm_interval
 		if Net.is_authority():
 			StimulusBus.emit_sound(_countdown_source.global_position, alarm_noise, _countdown_source, false, ALARM_LABEL)
-	if countdown_left <= 0.0 and player != null and not player.is_dead and level.room_at(player.global_position) == survive_room:
+	if countdown_left <= 0.0 and player != null and not player.is_dead and _in_survive_area(player.global_position):
 		_complete_step(current_step)
 
 
@@ -131,6 +133,54 @@ func get_progress_text() -> String:
 	if countdown_left >= 0.0 and not completed:
 		lines.append(tr(&"ESCAPE_COUNTDOWN") % ceili(countdown_left))
 	return "\n".join(lines)
+
+
+## P3-12: Zustand eines Fluchtziels für Lampen in der Welt: &"done" (erledigt), &"ready"
+## (jetzt benutzbar), &"blocked" (noch nicht, Teile fehlen, kein Strom).
+func get_target_status(target_id: StringName, p: Player) -> StringName:
+	var index: int = step_index_for(target_id)
+	if index < 0:
+		return &"blocked"
+	if index < current_step or completed:
+		return &"done"
+	var target: Interactable = Interactable.find_by_id(get_tree(), target_id)
+	var powered: bool = not (target is EscapeTarget) or PowerGrid.is_powered((target as EscapeTarget).power_section)
+	return &"ready" if powered and p != null and blocked_reason(target_id, p) == &"" else &"blocked"
+
+
+## P3-12: Statuszeilen für Bildschirme in der Welt (bereits übersetzt). Keine Schrittliste:
+## je Schritt eine Anlage mit Zustand, der Startcode erscheint erst nach dem Lesen.
+func get_status_text() -> String:
+	if route == null:
+		return ""
+	var lines: PackedStringArray = PackedStringArray([tr(route.display_name).to_upper()])
+	for i: int in route.steps.size():
+		var s: EscapeStep = route.steps[i]
+		var label: String = tr(s.status_key if s.status_key != &"" else StringName(s.description))
+		var value: String
+		match s.condition:
+			EscapeStep.Condition.POWER_ON:
+				value = tr(&"STATUS_OK") if is_step_done(i) else tr(&"STATUS_NO_POWER")
+			EscapeStep.Condition.READ_DOCUMENT:
+				value = str(launch_code) if is_step_done(i) else "----"
+			_:
+				if i < current_step:
+					value = tr(&"STATUS_OK")
+				elif i == current_step and countdown_left >= 0.0:
+					value = tr(&"STATUS_RUNNING")
+				else:
+					value = tr(&"STATUS_LOCKED") if i > current_step else tr(&"STATUS_STANDBY")
+		lines.append("%s: %s" % [label, value])
+	if countdown_left >= 0.0 and not completed:
+		lines.append(tr(&"ESCAPE_COUNTDOWN") % ceili(countdown_left))
+	return "\n".join(lines)
+
+
+func _in_survive_area(pos: Vector3) -> bool:
+	var room: String = level.room_at(pos)
+	if survive_section != &"" and level.has_method(&"section_of"):
+		return level.call(&"section_of", room) == survive_section
+	return room == survive_room
 
 
 ## Ersetzt den Platzhalter für den Startcode in Dokumenttexten.

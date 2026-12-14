@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SectionDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/section_definition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/hangar_a.tscn" id="2_var_a"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/hangar_b.tscn" id="2_var_b"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/hangar_c.tscn" id="2_var_c"]
+
+[ext_resource type="Script" path="res://scripts/resources/hiding_spot_data.gd" id="h_res"]
+[ext_resource type="Resource" path="res://resources/hiding/crate.tres" id="h_crate"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hangar"
+room_key = "ROOM_HANGAR"
+deck = 2
+position = 0
+variants = Array[PackedScene]([ExtResource("2_var_a"), ExtResource("2_var_b"), ExtResource("2_var_c")])
+placeholder_sizes = Array[Vector2i]([Vector2i(26, 18), Vector2i(28, 16), Vector2i(24, 20)])
+keycard_item = &"keycard_hangar"
+can_be_wedged = false
+hiding_spots = Array[ExtResource("h_res")]([ExtResource("h_crate"), ExtResource("h_crate")])

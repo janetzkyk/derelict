@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dme1fx1lq8lyx"
 path.s3tc="res://.godot/imported/Television_01_nor_gl_1k.jpg-6b4aac897d3edbf627a4a840aaa56d04.s3tc.ctex"
+path.etc2="res://.godot/imported/Television_01_nor_gl_1k.jpg-6b4aac897d3edbf627a4a840aaa56d04.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/television_01/textures/Television_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/Television_01_nor_gl_1k.jpg-6b4aac897d3edbf627a4a840aaa56d04.s3tc.ctex"]
+dest_files=["res://.godot/imported/Television_01_nor_gl_1k.jpg-6b4aac897d3edbf627a4a840aaa56d04.s3tc.ctex", "res://.godot/imported/Television_01_nor_gl_1k.jpg-6b4aac897d3edbf627a4a840aaa56d04.etc2.ctex"]
 
 [params]
 
@@ -38,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

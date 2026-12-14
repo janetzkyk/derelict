@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SectionDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/section_definition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/hydroponics_a.tscn" id="2_var_a"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/hydroponics_b.tscn" id="2_var_b"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/hydroponics_c.tscn" id="2_var_c"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hydroponics"
+room_key = "ROOM_HYDROPONICS"
+deck = 0
+position = 0
+variants = Array[PackedScene]([ExtResource("2_var_a"), ExtResource("2_var_b"), ExtResource("2_var_c")])
+placeholder_sizes = Array[Vector2i]([Vector2i(18, 14), Vector2i(20, 12), Vector2i(16, 16)])

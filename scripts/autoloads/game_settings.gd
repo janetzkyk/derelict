@@ -88,6 +88,8 @@ var effect_vignette: float = DEFAULT_EFFECT_STRENGTH
 var camera_shake: CameraShake = CameraShake.FULL
 ## Dezente bernsteinfarbene Kontur um benutzbare Objekte in Reichweite.
 var interaction_highlight: bool = false
+## P3-07 (Barrierefreiheit): Ausdauer, Akku und Gesundheit zusätzlich als Zahl im HUD.
+var show_values: bool = false
 ## Hinweis auf Blitzeffekte wurde beim ersten Start gezeigt.
 var flash_warning_seen: bool = false
 var last_input_gamepad: bool = false
@@ -239,6 +241,11 @@ func set_interaction_highlight(value: bool) -> void:
 	save_settings()
 
 
+func set_show_values(value: bool) -> void:
+	show_values = value
+	save_settings()
+
+
 ## Faktor für jedes Kamera-Wackeln (0 = aus).
 func get_camera_shake_factor() -> float:
 	return CAMERA_SHAKE_FACTORS[camera_shake]
@@ -301,6 +308,7 @@ func load_settings() -> void:
 	effect_vignette = float(cfg.get_value(SECTION_VIDEO, "effect_vignette", DEFAULT_EFFECT_STRENGTH))
 	camera_shake = int(cfg.get_value(SECTION_GAME, "camera_shake", CameraShake.FULL)) as CameraShake
 	interaction_highlight = bool(cfg.get_value(SECTION_GAME, "interaction_highlight", false))
+	show_values = bool(cfg.get_value(SECTION_GAME, "show_values", false))
 
 
 func save_settings() -> void:
@@ -327,6 +335,7 @@ func save_settings() -> void:
 		cfg.set_value(SECTION_VIDEO, "effect_vignette", effect_vignette)
 		cfg.set_value(SECTION_GAME, "camera_shake", int(camera_shake))
 		cfg.set_value(SECTION_GAME, "interaction_highlight", interaction_highlight)
+		cfg.set_value(SECTION_GAME, "show_values", show_values)
 		cfg.save(SETTINGS_PATH)
 	settings_changed.emit()
 

@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_t2fcb"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_bjwek"]
+[ext_resource type="PackedScene" path="res://scenes/escape/escape_pod.tscn" id="3_63caq"]
+[ext_resource type="PackedScene" path="res://scenes/escape/pod_console.tscn" id="4_jx85g"]
+
+[node name="PodDeckC" type="Node3D" unique_id=186930059]
+script = ExtResource("1_t2fcb")
+module_id = &"pod_deck_c"
+section = &"pod_deck"
+rows = PackedStringArray("#############", "#E........f.#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#..........L#", "#...........#", "#####DD######", "#L.........L#", "D...........#", "D....E......#", "#L.........L#", "#############")
+rooms = {
+"ROOM_POD_DECK": Rect2i(1, 1, 11, 8),
+"ROOM_POD_LOCKERS": Rect2i(1, 10, 11, 4)
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=1724196310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 12)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=608812317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 6.5)
+script = ExtResource("2_bjwek")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=1433272623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 11.5)
+script = ExtResource("2_bjwek")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=1000580161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 2.5)
+script = ExtResource("2_bjwek")
+kind = 1
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=496212117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 12.5)
+script = ExtResource("2_bjwek")
+kind = 1
+
+[node name="EscapePod" parent="." unique_id=1669576750 instance=ExtResource("3_63caq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 5)
+
+[node name="PodConsole" parent="." unique_id=1745941625 instance=ExtResource("4_jx85g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 1.35)

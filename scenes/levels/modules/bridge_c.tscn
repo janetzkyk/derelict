@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_0nshb"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_a4o4k"]
+[ext_resource type="PackedScene" path="res://scenes/props/set_piece.tscn" id="3_fld1f"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/desk.tres" id="4_hvetr"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/ship_map_terminal.tscn" id="5_2vhi3"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/computer.tres" id="6_26mey"]
+
+[node name="BridgeC" type="Node3D" unique_id=433153413]
+script = ExtResource("1_0nshb")
+module_id = &"bridge_c"
+section = &"bridge"
+rows = PackedStringArray("##################", "#......E.....#..L#", "#............#...#", "#............D...#", "D............D...#", "D............#..L#", "#............#####", "#............#...#", "#............D...#", "#............D...#", "#L..........L#..L#", "##################")
+rooms = {
+"ROOM_BRIDGE": Rect2i(1, 1, 12, 10),
+"ROOM_BRIDGE_CAPTAIN": Rect2i(14, 1, 3, 5),
+"ROOM_BRIDGE_COMMS": Rect2i(14, 7, 3, 4)
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=1273796170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 5)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=1245130778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 6.5)
+script = ExtResource("2_a4o4k")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=795335473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 8.5)
+script = ExtResource("2_a4o4k")
+
+[node name="ItemSpawn2" type="Marker3D" parent="." unique_id=787507533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 8.5)
+script = ExtResource("2_a4o4k")
+
+[node name="ItemSpawn3" type="Marker3D" parent="." unique_id=1478454477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 9)
+script = ExtResource("2_a4o4k")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=1694214157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 2.5)
+script = ExtResource("2_a4o4k")
+kind = 1
+tag = &"startcode"
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=1606208332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 3.5)
+script = ExtResource("2_a4o4k")
+kind = 1
+
+[node name="DocSpawn2" type="Marker3D" parent="." unique_id=1666592220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 9.5)
+script = ExtResource("2_a4o4k")
+kind = 1
+
+[node name="HelmDesk1" parent="." unique_id=998738607 instance=ExtResource("3_fld1f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 1.5)
+prop = ExtResource("4_hvetr")
+
+[node name="HelmDesk2" parent="." unique_id=1280610869 instance=ExtResource("3_fld1f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 1.5)
+prop = ExtResource("4_hvetr")
+
+[node name="ShipMapTerminal" parent="." unique_id=724093498 instance=ExtResource("5_2vhi3")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.3, 0, 8)
+own_section = &"bridge"
+interactable_id = &"ship_map_bridge"
+
+[node name="StartcodeTerminal" parent="." unique_id=1196039136 instance=ExtResource("3_fld1f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 15, 0, 5.7)
+prop = ExtResource("6_26mey")
+screen_color = Color(1, 0.72, 0.3, 1)
+
+[node name="DistressConsole" parent="." unique_id=499535144 instance=ExtResource("3_fld1f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 15, 0, 10.7)
+prop = ExtResource("6_26mey")
+screen_color = Color(1, 0.2, 0.15, 1)

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://db3et2a6xsaog"
 path.s3tc="res://.godot/imported/PaintedMetal004_1K-JPG_Opacity.jpg-e3cc15ba3536f825eb98924b1a2ec26c.s3tc.ctex"
+path.etc2="res://.godot/imported/PaintedMetal004_1K-JPG_Opacity.jpg-e3cc15ba3536f825eb98924b1a2ec26c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_Opacity.jpg"
-dest_files=["res://.godot/imported/PaintedMetal004_1K-JPG_Opacity.jpg-e3cc15ba3536f825eb98924b1a2ec26c.s3tc.ctex"]
+dest_files=["res://.godot/imported/PaintedMetal004_1K-JPG_Opacity.jpg-e3cc15ba3536f825eb98924b1a2ec26c.s3tc.ctex", "res://.godot/imported/PaintedMetal004_1K-JPG_Opacity.jpg-e3cc15ba3536f825eb98924b1a2ec26c.etc2.ctex"]
 
 [params]
 

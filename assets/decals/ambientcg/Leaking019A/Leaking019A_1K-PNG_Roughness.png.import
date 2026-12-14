@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://eyod58l5nocv"
 path.s3tc="res://.godot/imported/Leaking019A_1K-PNG_Roughness.png-d3516e9af19853791d85e6d8067314b2.s3tc.ctex"
+path.etc2="res://.godot/imported/Leaking019A_1K-PNG_Roughness.png-d3516e9af19853791d85e6d8067314b2.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/decals/ambientcg/Leaking019A/Leaking019A_1K-PNG_Roughness.png"
-dest_files=["res://.godot/imported/Leaking019A_1K-PNG_Roughness.png-d3516e9af19853791d85e6d8067314b2.s3tc.ctex"]
+dest_files=["res://.godot/imported/Leaking019A_1K-PNG_Roughness.png-d3516e9af19853791d85e6d8067314b2.s3tc.ctex", "res://.godot/imported/Leaking019A_1K-PNG_Roughness.png-d3516e9af19853791d85e6d8067314b2.etc2.ctex"]
 
 [params]
 

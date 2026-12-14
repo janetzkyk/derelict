@@ -20,11 +20,19 @@ const MARCH_STEP: float = 0.1
 ## Anzahl der Reize, die für die Debug-Ansicht gemerkt werden.
 const MAX_RECENT: int = 8
 
+## Decks (P3-02): Jede Deckdecke zwischen Quelle und Hörer multipliziert die Stärke mit diesem
+## Faktor (Vorschlag 0,35). Liegt Quelle oder Hörer in einem Treppen- oder Aufzugsschacht,
+## leitet der Schacht besser (Vorschlag 0,7).
+var deck_damping: float = 0.35
+var shaft_damping: float = 0.7
+
 var recent: Array[Stimulus] = []
 
 ## Lärmzonen (laute Maschinen): id -> [Rect2 in x/z, Faktor für Spielergeräusche].
 var _noise_zones: Dictionary = {}
 var _next_zone_id: int = 1
+## Schächte zwischen Decks: id -> AABB in Weltkoordinaten.
+var _shaft_zones: Dictionary = {}
 
 
 ## Spielergeräusche in `rect` (Welt-x/z) werden mit `factor` multipliziert (P2-05).
@@ -37,6 +45,34 @@ func register_noise_zone(rect: Rect2, factor: float) -> int:
 
 func unregister_noise_zone(id: int) -> void:
 	_noise_zones.erase(id)
+
+
+## Treppen- oder Aufzugsschacht (Welt-AABB über beide Decks): leitet Schall zwischen Decks besser.
+func register_shaft_zone(box: AABB) -> int:
+	var id: int = _next_zone_id
+	_next_zone_id += 1
+	_shaft_zones[id] = box
+	return id
+
+
+func unregister_shaft_zone(id: int) -> void:
+	_shaft_zones.erase(id)
+
+
+func is_in_shaft(pos: Vector3) -> bool:
+	for id: Variant in _shaft_zones:
+		if (_shaft_zones[id] as AABB).has_point(pos):
+			return true
+	return false
+
+
+## Dämpfung durch Deckdecken zwischen rom und 	o (1,0 auf demselben Deck).
+func deck_factor(from: Vector3, to: Vector3) -> float:
+	var decks: int = Decks.deck_distance(from, to)
+	if decks == 0:
+		return 1.0
+	var per_deck: float = shaft_damping if is_in_shaft(from) or is_in_shaft(to) else deck_damping
+	return pow(per_deck, decks)
 
 
 ## Faktor der Lärmzone an `pos` (1,0 außerhalb jeder Zone).
@@ -79,20 +115,25 @@ static func audible_radius(strength: float, threshold: float) -> float:
 	return FALLOFF_REFERENCE_DISTANCE * sqrt(strength / threshold - 1.0)
 
 
-## Wahrgenommene Stärke am Hörer: Stärke x Abfall x 0,5 pro Wand.
+## Wahrgenommene Stärke am Hörer: Stärke x Abfall x 0,5 pro Wand x Deck-Faktor.
 func perceived_strength(stimulus: Stimulus, listener_position: Vector3, world: World3D) -> Dictionary:
 	var distance: float = stimulus.position.distance_to(listener_position)
 	var walls: int = count_walls(world, stimulus.position, listener_position)
-	var value: float = stimulus.strength * distance_falloff(distance) * pow(WALL_FACTOR, walls)
-	return {"value": value, "walls": walls, "distance": distance}
+	var deck: float = deck_factor(stimulus.position, listener_position)
+	var value: float = stimulus.strength * distance_falloff(distance) * pow(WALL_FACTOR, walls) * deck
+	return {"value": value, "walls": walls, "distance": distance, "deck_factor": deck,
+		"decks": Decks.deck_distance(stimulus.position, listener_position)}
 
 
 ## Zählt massive Wandblöcke auf der Ebene SoundOcclusion zwischen zwei Punkten.
-## Sich berührende Blöcke (Teile derselben Wand) zählen als eine Wand.
+## Sich berührende Blöcke (Teile derselben Wand) zählen als eine Wand. Gemessen wird in Ohrhöhe
+## über dem Boden des Hörer-Decks (auf einem Deck wie bisher, über Decks hinweg dämpfen zusätzlich
+## die Deckdecken, siehe deck_factor).
 func count_walls(world: World3D, from: Vector3, to: Vector3) -> int:
 	var space: PhysicsDirectSpaceState3D = world.direct_space_state
-	var a: Vector3 = Vector3(from.x, EAR_HEIGHT, from.z)
-	var b: Vector3 = Vector3(to.x, EAR_HEIGHT, to.z)
+	var ear: float = Decks.floor_y(Decks.index_at(to)) + EAR_HEIGHT
+	var a: Vector3 = Vector3(from.x, ear, from.z)
+	var b: Vector3 = Vector3(to.x, ear, to.z)
 	var dir: Vector3 = (b - a).normalized()
 	var walls: int = 0
 	var start: Vector3 = a

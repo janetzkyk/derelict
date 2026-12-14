@@ -92,6 +92,7 @@ func _build() -> void:
 	_slider(&"SETTINGS_ABERRATION", 0.0, GameSettings.MAX_EFFECT_STRENGTH, VOLUME_STEP, func() -> float: return GameSettings.effect_aberration, GameSettings.set_effect_aberration)
 	_slider(&"SETTINGS_VIGNETTE", 0.0, GameSettings.MAX_EFFECT_STRENGTH, VOLUME_STEP, func() -> float: return GameSettings.effect_vignette, GameSettings.set_effect_vignette)
 	_check(&"SETTINGS_INTERACTION_HIGHLIGHT", func() -> bool: return GameSettings.interaction_highlight, GameSettings.set_interaction_highlight)
+	_check(&"SETTINGS_SHOW_VALUES", func() -> bool: return GameSettings.show_values, GameSettings.set_show_values)
 	var back: Button = Button.new()
 	back.text = tr(&"MENU_BACK")
 	back.custom_minimum_size = Vector2(0.0, ROW_HEIGHT + 8.0)

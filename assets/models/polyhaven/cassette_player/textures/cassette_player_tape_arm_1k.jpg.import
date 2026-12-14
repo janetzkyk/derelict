@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://h2y0uo04y8kx"
 path.s3tc="res://.godot/imported/cassette_player_tape_arm_1k.jpg-90205d0c3aee71e8ded7297a01911d72.s3tc.ctex"
+path.etc2="res://.godot/imported/cassette_player_tape_arm_1k.jpg-90205d0c3aee71e8ded7297a01911d72.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/cassette_player/textures/cassette_player_tape_arm_1k.jpg"
-dest_files=["res://.godot/imported/cassette_player_tape_arm_1k.jpg-90205d0c3aee71e8ded7297a01911d72.s3tc.ctex"]
+dest_files=["res://.godot/imported/cassette_player_tape_arm_1k.jpg-90205d0c3aee71e8ded7297a01911d72.s3tc.ctex", "res://.godot/imported/cassette_player_tape_arm_1k.jpg-90205d0c3aee71e8ded7297a01911d72.etc2.ctex"]
 
 [params]
 

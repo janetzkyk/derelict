@@ -61,3 +61,21 @@ extends Resource
 ## Name des Attack-Clips im AnimationPlayer des Modells. Leer = Vorstoß per Code.
 @export var jumpscare_animation: StringName = &""
 @export var jumpscare_fov: float = 75.0
+@export_group("Türen (P3-05)")
+## Lärm beim Aufbrechen verkeilter/verschweißter Türen (breaks_doors).
+@export var break_noise: float = 0.9
+@export_group("Sinne (P3-08)")
+## Riecht der Spieler (Geruchsspur kommt mit P3-20). Gehör und Sicht ergeben sich aus hearing_radius/sight_range.
+@export var smells: bool = false
+
+
+## Sinne des Aliens für Verstecke (HidingSpotData.effective_against).
+func get_senses() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if hearing_radius > 0.0:
+		out.append(HidingSpotData.SENSE_HEARING)
+	if sight_range > 0.0:
+		out.append(HidingSpotData.SENSE_SIGHT)
+	if smells:
+		out.append(HidingSpotData.SENSE_SMELL)
+	return out

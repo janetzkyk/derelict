@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://jlqnph87uwmg"
 path.s3tc="res://.godot/imported/cassette_player_tape_orangeblue_diff_1k.jpg-888ada0b6033943d42bc8d0946e12be0.s3tc.ctex"
+path.etc2="res://.godot/imported/cassette_player_tape_orangeblue_diff_1k.jpg-888ada0b6033943d42bc8d0946e12be0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/cassette_player/textures/cassette_player_tape_orangeblue_diff_1k.jpg"
-dest_files=["res://.godot/imported/cassette_player_tape_orangeblue_diff_1k.jpg-888ada0b6033943d42bc8d0946e12be0.s3tc.ctex"]
+dest_files=["res://.godot/imported/cassette_player_tape_orangeblue_diff_1k.jpg-888ada0b6033943d42bc8d0946e12be0.s3tc.ctex", "res://.godot/imported/cassette_player_tape_orangeblue_diff_1k.jpg-888ada0b6033943d42bc8d0946e12be0.etc2.ctex"]
 
 [params]
 

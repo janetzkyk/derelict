@@ -27,3 +27,4 @@ color = Color(0.9, 0.25, 0.25, 1)
 quest = false
 use_time = 3.0
 description = "ITEM_MEDKIT_DESC"
+heal_amount = 50.0

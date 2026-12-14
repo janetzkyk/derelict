@@ -177,3 +177,138 @@ CREDITS_SOURCE,Quelle,Source
 CREDITS_LICENSE,Lizenz,License
 CREDITS_ATTRIBUTION,Namensnennung erforderlich,Attribution required
 CREDITS_EMPTY,Keine Credits-Daten gefunden.,No credits data found.
+LOADING_STATUS_RESOURCES,Systeme starten,Starting systems
+LOADING_STATUS_BUILD,Schiff wird kartiert,Mapping the ship
+LOADING_STATUS_WARMUP,Notbeleuchtung aktiv,Emergency lighting online
+LOADING_TIP_1,Der Lauscher ist blind – aber er hört jeden Schritt.,The Listener is blind – but it hears every step.
+LOADING_TIP_2,Schleichen ist leise. Sprinten nicht.,Sneaking is quiet. Sprinting is not.
+LOADING_TIP_3,Eine geworfene Flasche lockt ihn weg.,A thrown bottle lures it away.
+LOADING_TIP_4,Das Funkgerät kannst du ablegen und aus der Ferne auslösen.,Place the radio and trigger it from afar.
+LOADING_TIP_5,Die Rettungskapsel ist dein einziger Weg nach draußen.,The escape pod is your only way out.
+PROMPT_ELEVATOR_UP,Aufzug nach oben,Elevator up
+PROMPT_ELEVATOR_DOWN,Aufzug nach unten,Elevator down
+PROMPT_ELEVATOR_NO_POWER,Aufzug ohne Strom,Elevator has no power
+PROMPT_LADDER_UP,Leiter hinaufklettern,Climb up ladder
+PROMPT_LADDER_DOWN,Leiter hinabklettern,Climb down ladder
+ROOM_BRIDGE,Brücke,Bridge
+ROOM_CREW_QUARTERS,Crew-Quartiere,Crew quarters
+ROOM_RESEARCH_LAB,Forschungslabor,Research lab
+ROOM_HYDROPONICS,Hydroponik,Hydroponics
+ROOM_MEDBAY,Medbay,Medbay
+ROOM_LIFE_SUPPORT,Lebenserhaltung,Life support
+ROOM_REACTOR_CORE,Reaktorkern,Reactor core
+ROOM_HANGAR,Frachtraum/Hangar,Cargo bay/hangar
+ROOM_AIRLOCK,Luftschleuse,Airlock
+ROOM_LIFT,Aufzug,Elevator
+ROOM_LADDER,Leiterschacht,Ladder shaft
+ROOM_CORRIDOR_STAIRS,Treppenhaus,Stairwell
+DECK_1,Deck 1 (oben),Deck 1 (upper)
+DECK_2,Deck 2 (Mitte),Deck 2 (middle)
+DECK_3,Deck 3 (unten),Deck 3 (lower)
+ITEM_CROWBAR,Brecheisen,Crowbar
+ITEM_CROWBAR_DESC,Hebelt verkeilte Türen auf. Laut.,Pries open jammed doors. Loud.
+ITEM_WELDER,Schweißbrenner,Welding torch
+ITEM_WELDER_DESC,Schweißt Türen zu (ausgewählt) und schneidet sie wieder auf. Laut.,Welds doors shut (when selected) and cuts them open again. Loud.
+ITEM_KEYCARD_BRIDGE,Keycard Brücke,Bridge keycard
+ITEM_KEYCARD_BRIDGE_DESC,Öffnet die Tür zur Brücke.,Opens the door to the bridge.
+ITEM_KEYCARD_HANGAR,Keycard Hangar,Hangar keycard
+ITEM_KEYCARD_HANGAR_DESC,Öffnet die Tür zum Hangar.,Opens the door to the hangar.
+ITEM_KEYCARD_LAB,Keycard Labor,Lab keycard
+ITEM_KEYCARD_LAB_DESC,Öffnet die Tür zum Forschungslabor.,Opens the door to the research lab.
+ITEM_KEYCARD_REACTOR,Keycard Reaktor,Reactor keycard
+ITEM_KEYCARD_REACTOR_DESC,Öffnet die Tür zum Reaktorkern.,Opens the door to the reactor core.
+PROMPT_DOOR_WEDGED,Verkeilt – Brecheisen nötig,Jammed – crowbar required
+PROMPT_DOOR_PRY,Tür aufhebeln (halten),Pry door open (hold)
+PROMPT_DOOR_WELDED,Zugeschweißt – Schweißbrenner nötig,Welded shut – welding torch required
+PROMPT_DOOR_CUT,Schweißnaht aufschneiden (halten),Cut the weld open (hold)
+PROMPT_DOOR_WELD,Tür zuschweißen (halten),Weld door shut (hold)
+PROMPT_DOOR_SEALED,Abgeschottet,Sealed off
+PROMPT_DOOR_KEYCARD,Verschlossen – %s nötig,Locked – %s required
+ACTION_PRY,Hebele auf …,Prying …
+ACTION_CUT,Schneide auf …,Cutting …
+ACTION_WELD,Schweiße …,Welding …
+ACTION_FUSE,Sicherung einsetzen …,Inserting fuse …
+ACTION_SEAL,Schotten schließen …,Closing bulkheads …
+PROMPT_FUSE_INSERT,Sicherung einsetzen (halten),Insert fuse (hold)
+PROMPT_FUSE_NEEDED,Sicherung durchgebrannt – Sicherung nötig,Fuse blown – fuse required
+PROMPT_FUSE_OK,Sicherung in Ordnung,Fuse intact
+PROMPT_POWER_REROUTE_TO,Strom umleiten: %s (halten),Reroute power: %s (hold)
+PROMPT_POWER_DONE_TO,%s hat Strom,%s is powered
+PROMPT_SEAL_TARGET,Ziel wählen: %s,Select target: %s
+PROMPT_SEAL_START,%s abschotten (halten),Seal off %s (hold)
+PROMPT_SEAL_ACTIVE,%s abgeschottet (%d s),%s sealed (%d s)
+PROMPT_SEAL_COOLDOWN,Lüftung kühlt ab (%d s),Ventilation cooling down (%d s)
+SECTION_BRIDGE,Brücke,Bridge
+SECTION_CREW_QUARTERS,Crew-Quartiere,Crew quarters
+SECTION_RESEARCH_LAB,Forschungslabor,Research lab
+SECTION_HYDROPONICS,Hydroponik,Hydroponics
+SECTION_LIFE_SUPPORT,Life Support,Life support
+SECTION_REACTOR_CORE,Reaktorkern,Reactor core
+SECTION_HANGAR,Hangar,Hangar
+SECTION_AIRLOCK,Luftschleuse,Airlock
+SECTION_ELEVATOR,Aufzüge,Elevators
+DEATH_ENVIRONMENT,Todesursache: %s,Cause of death: %s
+DEATH_CAUSE_RADIATION,Strahlung,Radiation
+DEATH_CAUSE_HEAT,Hitze,Heat
+DEATH_CAUSE_VACUUM,Vakuum,Vacuum
+ACTION_SUIT,Anzug anziehen …,Putting on suit …
+ITEM_RADIATION_SUIT,Strahlenanzug,Radiation suit
+ITEM_RADIATION_SUIT_DESC,"Schützt vor Strahlung. Langsamer, lauter Atem, kein Sprint. Benutzen = anziehen, Benutzen auf leerem Slot = ausziehen.","Protects against radiation. Slower, louder breathing, no sprinting. Use = put on, use on an empty slot = take off."
+ITEM_SPACE_SUIT,Raumanzug,Space suit
+ITEM_SPACE_SUIT_DESC,"Schützt vor Vakuum und Kälte. Langsamer, lauter Atem, kein Sprint. Benutzen = anziehen, Benutzen auf leerem Slot = ausziehen.","Protects against vacuum and cold. Slower, louder breathing, no sprinting. Use = put on, use on an empty slot = take off."
+SETTINGS_SHOW_VALUES,Werte als Zahl anzeigen,Show values as numbers
+HUD_HEALTH,Gesundheit,Health
+HUD_VALUES,"Ausdauer %d  ·  Lampe %d %%  ·  Gesundheit %d","Stamina %d  ·  Light %d %%  ·  Health %d"
+PROMPT_HIDE_BED,Unters Bett kriechen,Crawl under the bed
+PROMPT_LEAVE_HIDE_BED,Unter dem Bett hervorkriechen,Crawl out
+PROMPT_HIDE_CRATE,In der Kiste verstecken,Hide in the crate
+PROMPT_LEAVE_HIDE_CRATE,Kiste verlassen,Leave crate
+PROMPT_HIDE_CRYO,In die Kryo-Röhre steigen,Get into the cryo tube
+PROMPT_LEAVE_HIDE_CRYO,Kryo-Röhre verlassen,Leave cryo tube
+ROOM_ISOLATION,Isolierstation,Isolation ward
+ROOM_ENG_WORKSHOP,Werkstatt,Workshop
+ROOM_ENG_CONTROL,Leitstand,Control room
+ROOM_ENG_STORAGE,Ersatzteillager,Spare parts store
+ROOM_POD_PREP,Startvorbereitung,Launch prep
+ROOM_POD_LOCKERS,Spindgang,Locker hall
+ROOM_BRIDGE_CAPTAIN,Kapitänskajüte,Captain's cabin
+ROOM_BRIDGE_NAV,Navigation,Navigation
+ROOM_BRIDGE_COMMS,Funkraum,Comms room
+ROOM_REACTOR_CONTROL,Reaktor-Leitstand,Reactor control
+ROOM_REACTOR_FUEL,Brennstab-Kammer,Fuel rod chamber
+ROOM_RESEARCH_OFFICE,Laborbüro,Lab office
+ROOM_RESEARCH_SPECIMENS,Probenraum,Specimen room
+ROOM_CREW_CABIN_1,Kabine 1,Cabin 1
+ROOM_CREW_CABIN_2,Kabine 2,Cabin 2
+ROOM_CREW_CABIN_3,Kabine 3,Cabin 3
+ROOM_HANGAR_STORAGE,Hangarlager,Hangar storage
+ROOM_HANGAR_CONTROL,Hangar-Leitstand,Hangar control
+ROOM_HANGAR_SPARES,Ersatzteillager,Spare parts
+ROOM_HYDRO_PUMPS,Pumpenraum,Pump room
+ROOM_HYDRO_TANKS,Wassertanks,Water tanks
+ROOM_HYDRO_OFFICE,Hydroponik-Büro,Hydroponics office
+ROOM_HYDRO_SEEDS,Saatgutlager,Seed storage
+ROOM_LIFE_SUPPORT_CONTROL,Lebenserhaltung Steuerung,Life support control
+ROOM_AIRLOCK_PREP,Schleusenvorraum,Suit-up room
+ROOM_AIRLOCK_STORE,Schleusenlager,Airlock storage
+ROOM_EVA,Außenhülle,Outer hull
+POD_STATUS_POWER,STROM,POWER
+POD_STATUS_CODE,STARTCODE,LAUNCH CODE
+POD_STATUS_HULL,KAPSEL,POD
+POD_STATUS_LAUNCH,START,LAUNCH
+STATUS_OK,OK,OK
+STATUS_NO_POWER,KEIN STROM,NO POWER
+STATUS_RUNNING,LÄUFT,RUNNING
+STATUS_LOCKED,GESPERRT,LOCKED
+STATUS_STANDBY,BEREIT,STANDBY
+STATUS_SEALED,ABGESCHOTTET,SEALED
+STATUS_WELDED,TÜR VERSCHWEISST,DOOR WELDED
+STATUS_WEDGED,TÜR VERKEILT,DOOR JAMMED
+STATUS_KEYCARD,ZUGANG NUR MIT KEYCARD,KEYCARD REQUIRED
+STATUS_HAZARD_RADIATION,STRAHLUNG,RADIATION
+STATUS_HAZARD_HEAT,HITZE,HEAT
+STATUS_HAZARD_VACUUM,VAKUUM,VACUUM
+STATUS_ALL_NOMINAL,ALLE SYSTEME NORMAL,ALL SYSTEMS NOMINAL
+SHIP_MAP_TITLE,SCHIFFSPLAN – DECK %d / %d,SHIP PLAN – DECK %d / %d
+SHIP_MAP_HINT,◀ ▶ Deck wechseln · Zurück schließen,◀ ▶ change deck · Back to close
+PROMPT_SHIP_MAP,Schiffsplan,Ship plan

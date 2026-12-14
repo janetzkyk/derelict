@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hazard_data.gd" id="1_h"]
+
+[resource]
+script = ExtResource("1_h")kind = &"radiation"
+damage_per_second = 4.0
+protection_items = Array[StringName]([&"radiation_suit"])
+geiger = true
+debug_color = Color(0.3, 1, 0.3, 0.25)

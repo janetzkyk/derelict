@@ -3,6 +3,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . -- --test=p2
 ## Screenshot der Slice-Karte:
 ##   godot --path . -- --shot=bild.png [--room=ROOM_ENGINEERING] [--ui=doc|confirm|pause|end] [--fx=0..2]
+##   Spielerfigur in einem Clip: --ui=player_close --anim=Walk@0.4
 ## FPS-Messung pro Raum (P2-15), Ergebnis auch in user://playtest/bench.csv:
 ##   godot --path . -- --bench [--quality=low|medium|high] [--resolution 1280x800]
 ## Main setzt `main` vor dem Einhängen (call down).
@@ -18,6 +19,41 @@ const RANGE_MAX: float = 16.0
 ## Demo-Ausbau: Mindestzahl gebauter Wandmodule und Möbel.
 const DEMO_MIN_MODULES: int = 60
 const DEMO_MIN_PROPS: int = 12
+## Schritt-Test: Untergrund je Raum (Raumschlüssel -> FootstepSurface.id) und Messdauern.
+const FOOTSTEP_EXPECTED: Dictionary = {"ROOM_TREATMENT": &"tile", "ROOM_ENGINEERING": &"plate",
+	"ROOM_CORRIDOR_A": &"panel", "ROOM_POD_DECK": &"panel"}
+const FOOTSTEP_SHAFT_ID: StringName = &"grate"
+const FOOTSTEP_IDLE_SECONDS: float = 1.0
+const FOOTSTEP_MOVE_SECONDS: float = 1.5
+const FOOTSTEP_EPSILON: float = 0.001
+## Hänger-Test: Prüfkapsel für Navmesh-Löcher (kleiner als die Alien-Kapsel r 0,42, weil die
+## Rasterung an Türrahmen ein paar Zentimeter zulässt), Szenario-Dauer und erlaubter Stillstand.
+const STUCK_PROBE_RADIUS: float = 0.3
+const STUCK_PROBE_HEIGHT: float = 1.6
+const STUCK_PROBE_LIFT: float = 0.05
+const STUCK_FLOOR_NAV_MAX_Y: float = 1.0
+const STUCK_BLOCKER_SIZE: Vector3 = Vector3(2.0, 2.0, 2.0)
+const STUCK_SCENARIO_SECONDS: float = 14.0
+const STUCK_FREE_RUN_SECONDS: float = 60.0
+const STUCK_LONG_RUN_SECONDS: float = 600.0
+const STUCK_MAX_STALL: float = 6.0
+const STUCK_GOAL_DISTANCE: float = 2.0
+const STUCK_STILL_STEP: float = 0.01
+## Navmesh-Prüfung über viele Seeds (Möbel/Deko werden je Seed anders verteilt).
+const STUCK_NAV_SEED_COUNT: int = 30
+const STUCK_NAV_SEED_OFFSET: float = -50.0
+## Spielerfigur: erlaubte Abweichung der Arm-Ruhepose von der Waagrechten (Anteil der Armlänge).
+const ARM_TPOSE_TOLERANCE: float = 0.1
+## Beine/Hände: erlaubte Abweichung der Knochenrichtung von der Ruhehaltung der Clips (Grad).
+const SILHOUETTE_TOLERANCE_DEG: float = 3.0
+## Erlaubter Unterschied Fußtempo des Clips zu Spielergeschwindigkeit (m/s).
+const FOOT_SLIDE_TOLERANCE: float = 0.3
+## Spielerfigur-Beine: Hüftgelenke gleich tief (m), Fußrichtung (Grad), Knöchel über der Sohle (m).
+const LEG_SYMMETRY_TOLERANCE: float = 0.01
+const FOOT_YAW_TOLERANCE_DEG: float = 12.0
+const MIN_ANKLE_HEIGHT: float = 0.05
+## Höchstes Abspieltempo des Geh-Clips beim normalen Gehen (darüber wirkt es gehetzt).
+const WALK_MAX_SPEED_SCALE: float = 1.8
 
 var main: Main
 var player: Player
@@ -26,6 +62,10 @@ var level: SliceLevel
 var escape: EscapeManager
 var results: Array[String] = []
 var failures: int = 0
+## Hänger-Test: kleinster Abstand zum beobachteten Ziel im letzten _longest_stall().
+var _stall_min_distance: float = INF
+## Gezielte Auswahl (TestCatalog, --test=unit:…/impact:…); leer = volle Suite.
+var _only: Array[String] = []
 
 
 func _ready() -> void:
@@ -47,6 +87,9 @@ func _ready() -> void:
 		if arg == "--test=menu":
 			_run_menu.call_deferred()
 			return
+		if arg == "--test=stuck":
+			_run_stuck.call_deferred()
+			return
 	_run.call_deferred()
 
 
@@ -64,6 +107,11 @@ func check(name: String, ok: bool, detail: String = "") -> void:
 	print(line)
 	if not ok:
 		failures += 1
+
+
+## True, wenn die Testfunktion in diesem Lauf dran ist (siehe TestCatalog).
+func _want(fn: String) -> bool:
+	return _only.is_empty() or _only.has(fn)
 
 
 func frames(seconds: float) -> void:
@@ -105,20 +153,40 @@ func _run() -> void:
 	await frames(0.5)
 	alien.ai_enabled = false
 	LoreArchive.clear_for_tests()
-	await _test_layout()
-	await _test_seed_distribution()
-	await _test_reachability()
-	await _test_machine_noise()
-	await _test_items()
-	await _test_documents()
-	await _test_escape_and_power()
-	await _test_director()
-	await _test_settings_and_menus()
-	await _test_credits()
-	await _test_jumpscare()
-	await _test_procedural_rig()
-	await _test_demo_pass()
-	await _test_back_to_menu()
+	_only = TestCatalog.selected_functions("p2")
+	if _want("_test_layout"):
+		await _test_layout()
+	if _want("_test_seed_distribution"):
+		await _test_seed_distribution()
+	if _want("_test_reachability"):
+		await _test_reachability()
+	if _want("_test_machine_noise"):
+		await _test_machine_noise()
+	if _want("_test_footsteps"):
+		await _test_footsteps()
+	if _want("_test_items"):
+		await _test_items()
+	if _want("_test_documents"):
+		await _test_documents()
+	if _want("_test_escape_and_power"):
+		await _test_escape_and_power()
+	if _want("_test_director"):
+		await _test_director()
+	if _want("_test_settings_and_menus"):
+		await _test_settings_and_menus()
+	if _want("_test_credits"):
+		await _test_credits()
+	if _want("_test_jumpscare"):
+		await _test_jumpscare()
+	if _want("_test_procedural_rig"):
+		await _test_procedural_rig()
+	if _want("_test_alien_unstuck"):
+		await _test_alien_unstuck()
+	if _want("_test_demo_pass"):
+		await _test_demo_pass()
+	# Muss zuletzt laufen: lädt das Hauptmenü und startet das Spiel neu.
+	if _want("_test_back_to_menu"):
+		await _test_back_to_menu()
 	print("\n==== P2: %d checks, %d failed ====" % [results.size(), failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -148,6 +216,24 @@ func _test_demo_pass() -> void:
 		if not Sfx.is_recorded(key):
 			synthetic.append(String(key))
 	check("DEMO Sounds: Spieler- und Lauscher-Klänge aus Aufnahmen", synthetic.is_empty(), str(synthetic))
+	# Eigene Modelle statt Platzhalter: Kryokammern niedrig (Sicht geht darüber, Weg nicht).
+	var pods: Array[Node] = level.find_children("*", "CryoPod", true, false)
+	var over: int = 0
+	var blocked_low: int = 0
+	for pod: Node in pods:
+		var p: Vector3 = (pod as Node3D).global_position
+		for h: float in [main.vision.ray_height, 0.5]:
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(-1.2, h, 0.0), p + Vector3(1.2, h, 0.0), VisionCone.VISION_MASK)
+			var hit: bool = not space.intersect_ray(q).is_empty()
+			if h > 0.5 and not hit:
+				over += 1
+			elif h <= 0.5 and hit:
+				blocked_low += 1
+	check("DEMO Kryokammern: Sicht geht darüber, Kollision bleibt", pods.size() == 3 and over == 3 and blocked_low == 3,
+		"Kammern %d, frei auf Sichthöhe %d, unten blockiert %d" % [pods.size(), over, blocked_low])
+	var machine_models: int = get_tree().get_nodes_in_group(&"machine_models").filter(func(n: Node) -> bool: return level.is_ancestor_of(n)).size()
+	var strips: int = get_tree().get_nodes_in_group(&"machine_strips").filter(func(n: Node) -> bool: return level.is_ancestor_of(n)).size()
+	check("DEMO Maschinen: Modelle statt Kisten", machine_models == 2 and strips == 0, "Modelle %d, Leisten %d" % [machine_models, strips])
 	# Eigene Figur (die des Spielers liegt nach den Todes-Tests im Death-Clip fest).
 	var avatar := PlayerAvatar.new()
 	add_child(avatar)
@@ -155,6 +241,91 @@ func _test_demo_pass() -> void:
 	check("DEMO Spielerfigur: Anzug, Rucksack, Wurf-Animation",
 		avatar.model_instance.get_node_or_null(^"Backpack") != null and avatar.is_acting()
 		and avatar.animation_player.current_animation == PlayerAvatar.CLIP_THROW)
+	var sk: Skeleton3D = avatar.skeleton
+	check("DEMO Spielerfigur: SpaceSuit retargetet (Profilknochen, Füße an den Unterschenkeln)",
+		sk.name == &"GeneralSkeleton" and sk.find_bone("Hips") >= 0
+		and sk.get_bone_parent(sk.find_bone("LeftFoot")) == sk.find_bone("LeftLowerLeg")
+		and avatar.animation_player.get_animation(PlayerAvatar.CLIP_WALK).track_get_path(0).get_concatenated_names().begins_with("%GeneralSkeleton"))
+	# Arme: Die Clips (UAL) haben eine T-Pose als Ruhepose; liegt die Ruhepose des Anzugs anders
+	# (Arme hängend), drehen die Clips die Arme in den Rumpf. Silhouetten-Fix beim Import muss
+	# die Arme waagrecht legen (Hand auf Schulterhöhe, seitlich).
+	var arms_ok: bool = true
+	var arm_info: String = ""
+	for side: String in ["Left", "Right"]:
+		var upper: Vector3 = sk.get_bone_global_rest(sk.find_bone(side + "UpperArm")).origin
+		var hand: Vector3 = sk.get_bone_global_rest(sk.find_bone(side + "Hand")).origin
+		var arm: Vector3 = hand - upper
+		arms_ok = arms_ok and absf(arm.y) < ARM_TPOSE_TOLERANCE * arm.length() and absf(arm.x) > (1.0 - ARM_TPOSE_TOLERANCE) * arm.length()
+		arm_info += "%s dy=%.3f len=%.3f " % [side, arm.y, arm.length()]
+	check("DEMO Spielerfigur: Arme in T-Ruhepose (passend zu den Clips)", arms_ok, arm_info)
+	# Beine/Hände: Die Ruhehaltung des Anzugs muss der des Animationsmodells folgen, sonst trägt jede
+	# Pose die Abweichung mit (Unterschenkel schleift nach, Hand knickt ab).
+	var source: Node = PlayerAvatar.ANIMATION_SCENE.instantiate()
+	var src_sk: Skeleton3D = source.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var worst: float = 0.0
+	var worst_bone: String = ""
+	for bone_name: StringName in PlayerAvatar.SILHOUETTE_CHAIN:
+		var child_name: String = String(PlayerAvatar.SILHOUETTE_CHAIN[bone_name])
+		var mine: Vector3 = sk.get_bone_global_rest(sk.find_bone(child_name)).origin - sk.get_bone_global_rest(sk.find_bone(bone_name)).origin
+		var theirs: Vector3 = src_sk.get_bone_global_rest(src_sk.find_bone(child_name)).origin - src_sk.get_bone_global_rest(src_sk.find_bone(bone_name)).origin
+		var angle: float = rad_to_deg(mine.angle_to(theirs))
+		if angle > worst:
+			worst = angle
+			worst_bone = bone_name
+	source.free()
+	check("DEMO Spielerfigur: Beine/Hände in der Ruhehaltung der Clips", worst < SILHOUETTE_TOLERANCE_DEG,
+		"größte Abweichung %.1f° (%s)" % [worst, worst_bone])
+	# Beine symmetrisch (Becken des Anzugs ist in der Ruhe verdreht), Füße zeigen nach vorn (der linke
+	# stand ~65° nach außen), Fußgelenk auf Knöchelhöhe statt an der Ferse am Boden. Sonst schleift
+	# ein Fuß beim Gehen.
+	var scan: Dictionary = PlayerAvatar._scan_rest(sk)
+	var leg_info: String = ""
+	var legs_ok: bool = true
+	var hip_dz: float = absf(sk.get_bone_global_rest(sk.find_bone("LeftUpperLeg")).origin.z - sk.get_bone_global_rest(sk.find_bone("RightUpperLeg")).origin.z)
+	legs_ok = hip_dz < LEG_SYMMETRY_TOLERANCE
+	leg_info += "Hüfte dz=%.3f " % hip_dz
+	for foot_name: String in ["LeftFoot", "RightFoot"]:
+		var foot: int = sk.find_bone(foot_name)
+		var ankle: Vector3 = sk.get_bone_global_rest(foot).origin
+		var toe_dir: Vector3 = (scan["centroids"][foot] as Vector3) - ankle
+		var yaw: float = rad_to_deg(atan2(toe_dir.x, toe_dir.z))
+		var ankle_h: float = ankle.y - float(scan["low"])
+		legs_ok = legs_ok and absf(yaw) < FOOT_YAW_TOLERANCE_DEG and ankle_h > MIN_ANKLE_HEIGHT
+		leg_info += "%s %.0f° Knöchel %.2f m " % [foot_name, yaw, ankle_h]
+	check("DEMO Spielerfigur: Beine symmetrisch, Füße nach vorn, Knöchel über dem Boden", legs_ok, leg_info)
+	# Gehen ist ein Geh-Clip (kein Joggen) mit natürlicher Kadenz.
+	avatar._action_left = 0.0
+	avatar.set_locomotion(player.walk_speed, false, false, false)
+	check("DEMO Spielerfigur: normales Gehen zeigt den Geh-Clip",
+		avatar.animation_player.current_animation == PlayerAvatar.CLIP_WALK and avatar.animation_player.speed_scale <= WALK_MAX_SPEED_SCALE,
+		"%s x%.2f" % [avatar.animation_player.current_animation, avatar.animation_player.speed_scale])
+	# Füße rutschen nicht: Clip-Tempo passt zur Spielergeschwindigkeit (keine Kappung).
+	var slide_info: String = ""
+	var slide_ok: bool = true
+	for gait: Array in [[player.sneak_speed, true, false], [player.walk_speed, false, false], [player.sprint_speed, false, true]]:
+		avatar._action_left = 0.0
+		avatar.set_locomotion(gait[0], gait[1], gait[2], false)
+		var clip: StringName = StringName(avatar.animation_player.current_animation)
+		var nominal: float = {PlayerAvatar.CLIP_SNEAK: avatar.sneak_clip_speed, PlayerAvatar.CLIP_WALK: avatar.walk_clip_speed,
+			PlayerAvatar.CLIP_SPRINT: avatar.sprint_clip_speed}.get(clip, 0.0)
+		var foot_speed: float = nominal * avatar.animation_player.speed_scale
+		slide_ok = slide_ok and absf(foot_speed - gait[0]) < FOOT_SLIDE_TOLERANCE
+		slide_info += "%s %.1f->%.1f " % [clip, gait[0], foot_speed]
+	check("DEMO Spielerfigur: Clip-Tempo passt zur Geschwindigkeit (Füße rutschen nicht)", slide_ok, slide_info)
+	# Wurf: Hand gerade statt abgeknickter Zauber-Handfläche (eine feste Drehung auf dem Handgelenk).
+	var throw_anim: Animation = avatar.animation_player.get_animation(PlayerAvatar.CLIP_THROW)
+	var wrist: int = throw_anim.find_track(NodePath("%GeneralSkeleton:RightHand"), Animation.TYPE_ROTATION_3D)
+	check("DEMO Spielerfigur: Wurf mit gerader Hand", wrist >= 0 and throw_anim.track_get_key_count(wrist) == 1)
+	avatar.play_throw()
+	# Blickrichtung: Schaut die Figur wie der Player-Knoten nach -Z, liegt ihre linke Schulter
+	# bei -X (Händigkeit, unabhängig von Rig-Details); der Rucksack sitzt hinter der Brust (+Z).
+	var to_avatar: Transform3D = avatar.global_transform.affine_inverse() * sk.global_transform
+	var left: Vector3 = to_avatar * sk.get_bone_global_rest(sk.find_bone("LeftShoulder")).origin
+	var right: Vector3 = to_avatar * sk.get_bone_global_rest(sk.find_bone("RightShoulder")).origin
+	var chest: Vector3 = to_avatar * sk.get_bone_global_rest(sk.find_bone("UpperChest")).origin
+	var pack: Vector3 = (avatar.global_transform.affine_inverse() * avatar.model_instance.get_node(^"Backpack").global_transform).origin
+	check("DEMO Spielerfigur: blickt nach vorn (-Z), Rucksack hinten",
+		left.x < right.x and pack.z > chest.z, "Schultern links x=%.2f rechts x=%.2f, Rucksack dz=%.2f" % [left.x, right.x, pack.z - chest.z])
 	await frames(0.6)
 	check("DEMO Spielerfigur: nach dem Wurf wieder Fortbewegung", not avatar.is_acting())
 	avatar.queue_free()
@@ -292,6 +463,83 @@ func _test_machine_noise() -> void:
 	var in_corridor: float = await _detection_range(corr_base, Vector3.RIGHT)
 	check("P2-05 Gehen in der Maschinenhalle später gehört als im Korridor", in_hall > 0.0 and in_hall < in_corridor * 0.8,
 		"Halle %.2f m, Korridor %.2f m" % [in_hall, in_corridor])
+	park_alien()
+
+
+# --- Schrittgeräusche je Untergrund ----------------------------------------------
+
+## Zählt Schritt-Reize (Label `label`) des Spielers, während `action` gehalten wird.
+func _count_steps(action: String, seconds: float, label: String) -> int:
+	var count: Array[int] = [0]
+	var cb: Callable = func(st: Stimulus) -> void:
+		if st.label == label:
+			count[0] += 1
+	StimulusBus.stimulus_emitted.connect(cb)
+	if action != "":
+		Input.action_press(action)
+	await frames(seconds)
+	if action != "":
+		Input.action_release(action)
+	StimulusBus.stimulus_emitted.disconnect(cb)
+	return count[0]
+
+
+func _test_footsteps() -> void:
+	park_alien()
+	var wrong: Array[String] = []
+	for key: String in FOOTSTEP_EXPECTED:
+		var s: FootstepSurface = level.get_floor_surface(level.room_walk_point(key))
+		var got: StringName = s.id if s != null else &""
+		if got != FOOTSTEP_EXPECTED[key]:
+			wrong.append("%s=%s" % [key, got])
+	var grate: FootstepSurface = level.get_floor_surface(level.get_shaft_center())
+	if grate == null or grate.id != FOOTSTEP_SHAFT_ID:
+		wrong.append("SHAFT=%s" % (grate.id if grate != null else &""))
+	check("STEP Untergrund je Raum/Schacht (Fliesen, Riffelblech, Bodenplatten, Gitter)", wrong.is_empty(), str(wrong))
+	if grate == null:
+		return
+	# Klang und Reiz je Untergrund und Gangart (einzelne Schritte direkt ausgelöst).
+	var heard: Array[Stimulus] = []
+	var cb: Callable = func(st: Stimulus) -> void: heard.append(st)
+	var audio: AudioStreamPlayer3D = player.get_node(^"StepAudio") as AudioStreamPlayer3D
+	var tile: FootstepSurface = level.get_floor_surface(level.room_walk_point("ROOM_TREATMENT"))
+	StimulusBus.stimulus_emitted.connect(cb)
+	place_player(level.room_walk_point("ROOM_TREATMENT"), Vector3.RIGHT)
+	await get_tree().physics_frame
+	player.move_mode = Player.MoveMode.WALK
+	player.call(&"_emit_step")
+	var tile_stream: AudioStream = audio.stream
+	place_player(level.get_shaft_center(), Vector3.RIGHT)
+	await get_tree().physics_frame
+	player.move_mode = Player.MoveMode.SNEAK
+	player.call(&"_emit_step")
+	var grate_stream: AudioStream = audio.stream
+	StimulusBus.stimulus_emitted.disconnect(cb)
+	check("STEP Klang je Untergrund und Gangart (Fliesen gehen, Gitter schleichen)",
+		tile_stream == Sfx.get_sound(tile.step_sound) and grate_stream == Sfx.get_sound(grate.sneak_sound)
+		and tile_stream != grate_stream)
+	var ok_strength: bool = heard.size() == 2 \
+		and absf(heard[0].strength - player.walk_noise * tile.noise_factor) < FOOTSTEP_EPSILON \
+		and absf(heard[1].strength - player.sneak_noise * grate.noise_factor) < FOOTSTEP_EPSILON
+	check("STEP Reiz für den Lauscher = Gangart × Untergrund", ok_strength,
+		str(heard.map(func(st: Stimulus) -> String: return "%s=%.3f" % [st.label, st.strength])))
+	# Takt: kein Schritt im Stand, beim Laufen Schritte; Sprinten schneller als Schleichen.
+	var corridor: Rect2i = level.layout.rooms["ROOM_CORRIDOR_B"] as Rect2i
+	var start: Vector3 = level.cell_to_world(Vector2i(corridor.position.x + 1, corridor.position.y + 1))
+	place_player(start, Vector3.RIGHT)
+	var idle: int = await _count_steps("", FOOTSTEP_IDLE_SECONDS, "step_walk")
+	player.sneak_toggled = true
+	var sneak: int = await _count_steps("move_right", FOOTSTEP_MOVE_SECONDS, "step_sneak")
+	player.sneak_toggled = false
+	place_player(start, Vector3.RIGHT)
+	await frames(0.2)
+	Input.action_press("sprint")
+	player.stamina = player.max_stamina
+	var sprint: int = await _count_steps("move_right", FOOTSTEP_MOVE_SECONDS, "step_sprint")
+	Input.action_release("sprint")
+	check("STEP Takt: kein Schritt im Stand, Sprinten öfter als Schleichen", idle == 0 and sneak > 0 and sprint > sneak,
+		"Stand %d, Schleichen %d, Sprinten %d" % [idle, sneak, sprint])
+	place_player(start, Vector3.RIGHT)
 	park_alien()
 
 
@@ -464,7 +712,11 @@ func _test_escape_and_power() -> void:
 	await get_tree().physics_frame
 	check("P2-10 Schritt 2 (Startcode) erfüllt", escape.current_step == 2)
 	check("P2-10 Startcode steht im Dokument", escape.format_document_text(tr(code_doc.document.text)).contains(str(escape.launch_code)))
-	# Schritt 3: Kapsel reparieren (Sicherung + Werkzeug sind seit dem Item-Test im Inventar).
+	# Schritt 3: Kapsel reparieren. Sicherung + Werkzeug sind seit dem Item-Test im Inventar;
+	# läuft der Test einzeln, hier holen (eigene Vorbedingung).
+	for id: StringName in [&"fuse", &"tool"]:
+		if not player.inventory.has_item(id):
+			await _pickup(id)
 	await _use_target(&"escape_pod", false)
 	check("P2-10 Schritt 3 (Reparatur) erfüllt, Sicherung verbraucht", escape.current_step == 3 and not player.inventory.has_item(&"fuse"))
 	# Schritt 4: Start mit Countdown, im Kapseldeck überleben.
@@ -650,7 +902,10 @@ func _shot(path: String) -> void:
 			var pcam := Camera3D.new()
 			main.add_child(pcam)
 			var pp: Vector3 = player.global_position
-			pcam.global_position = pp + (Vector3(-2.6, 1.9, 2.2) if OS.get_cmdline_user_args().has("--back") else Vector3(3.2, 1.7, -1.2))
+			# Versatz relativ zur Blickrichtung der Figur (vorn = -Z des Modell-Knotens).
+			var facing: Basis = player.model.global_basis
+			var offset: Vector3 = Vector3(-1.2, 1.9, 2.8) if OS.get_cmdline_user_args().has("--back") else Vector3(1.4, 1.7, -3.0)
+			pcam.global_position = pp + facing * offset
 			pcam.look_at(pp + Vector3(0.0, 1.0, 0.0))
 			pcam.current = true
 			var plamp := OmniLight3D.new()
@@ -718,6 +973,15 @@ func _shot(path: String) -> void:
 			fcam.add_child(flamp)
 			main.vision.suspend(true)
 			main.hud.layer = -10
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--anim="):
+			# Spielerfigur in einem Clip einfrieren (--anim=Walk@0.4), Retargeting prüfen.
+			var spec: String = arg.get_slice("=", 1)
+			player.set_physics_process(false)
+			var anim_player: AnimationPlayer = player.avatar.animation_player
+			anim_player.play(StringName(spec.get_slice("@", 0)))
+			anim_player.seek(float(spec.get_slice("@", 1)) if spec.contains("@") else 0.0, true)
+			anim_player.speed_scale = 0.0
 	await frames(1.5)
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -963,3 +1227,155 @@ func _test_credits() -> void:
 	var back: bool = not credits.visible and (main.pause_menu.get_node("%PauseBox") as Control).visible
 	main.pause_menu.close()
 	check("Credits: Reiter im Pausenmenü öffnet und schließt", shown and back)
+
+
+
+
+# --- Lauscher bleibt nicht hängen (2026-12-13) --------------------------------------
+
+## Navmesh-Löcher: Kein begehbarer Navmesh-Punkt am Boden darf tief in einem Hindernis liegen,
+## das das Alien blockiert (früher: Generator hohl gebacken, Deko-Kollision nicht im Bake).
+## Geprüft werden Ecken und Kantenmitten aller Polygone mit einer Kapsel von
+## STUCK_PROBE_RADIUS (Rasterung erlaubt am Türrahmen ein paar Zentimeter).
+func _test_alien_unstuck() -> void:
+	var holes: Array[String] = _navmesh_holes(level, STUCK_PROBE_RADIUS)
+	check("STUCK Navmesh läuft nicht durch Hindernisse", holes.is_empty(), str(holes.slice(0, 5)))
+	# Dieselbe Prüfung für viele Seeds: Kopie der Karte tiefer bauen, prüfen, freigeben.
+	var saved: int = RunState.run_seed
+	var bad: Array[String] = []
+	for s: int in range(1, STUCK_NAV_SEED_COUNT + 1):
+		RunState.start_run(s)
+		var copy: SliceLevel = main.slice_level_scene.instantiate() as SliceLevel
+		copy.position = Vector3(0.0, STUCK_NAV_SEED_OFFSET, 0.0)
+		add_child(copy)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var found: Array[String] = _navmesh_holes(copy, STUCK_PROBE_RADIUS)
+		if not found.is_empty():
+			bad.append("seed %d: %s" % [s, found[0]])
+		copy.queue_free()
+		await get_tree().physics_frame
+	RunState.start_run(saved)
+	PowerGrid.reset(level.slice.get_start_power())
+	check("STUCK Navmesh ohne Löcher für Seeds 1–%d" % STUCK_NAV_SEED_COUNT, bad.is_empty(),
+		"%d Seeds: %s" % [bad.size(), str(bad.slice(0, 3))])
+	# Festklemmen erzwingen: Kiste (nicht im Navmesh) mitten in den Weg, KI an.
+	park_alien()
+	place_player(level.get_shaft_center())
+	var start: Vector3 = level.room_center("ROOM_STORAGE_B")
+	var goal: Vector3 = level.room_center("ROOM_CORRIDOR_B")
+	var map: RID = alien.get_world_3d().navigation_map
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, start, goal, true)
+	var block_at: Vector3 = path[mini(2, path.size() - 1)] if path.size() > 1 else goal
+	var blocker := StaticBody3D.new()
+	blocker.collision_layer = 1
+	blocker.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = STUCK_BLOCKER_SIZE
+	shape.shape = box
+	blocker.add_child(shape)
+	add_child(blocker)
+	blocker.global_position = Vector3(block_at.x, STUCK_BLOCKER_SIZE.y * 0.5, block_at.z)
+	alien.global_position = start
+	alien.ai_enabled = true
+	alien.state_machine.transition_to(&"patrol", {"destination": goal})
+	var recoveries: int = alien.stuck_recoveries
+	var give_ups: int = alien.stuck_give_ups
+	var longest: float = await _longest_stall(STUCK_SCENARIO_SECONDS, goal)
+	var reached: bool = _stall_min_distance < STUCK_GOAL_DISTANCE
+	blocker.queue_free()
+	check("STUCK Festgeklemmt: weicht aus, kommt herum oder wählt neues Ziel",
+		alien.stuck_recoveries > recoveries and (reached or alien.stuck_give_ups > give_ups),
+		"Versuche %d, aufgegeben %d, Ziel erreicht %s" % [alien.stuck_recoveries - recoveries, alien.stuck_give_ups - give_ups, reached])
+	check("STUCK Steht nie länger als %.0f s still" % STUCK_MAX_STALL, longest <= STUCK_MAX_STALL, "%.1f s" % longest)
+	# Kurzer freier Lauf: Patrouille ohne Spieler, nirgends längerer Stillstand.
+	alien.global_position = level.alien_spawn
+	alien.state_machine.transition_to(&"patrol")
+	longest = await _longest_stall(STUCK_FREE_RUN_SECONDS)
+	check("STUCK Freie Patrouille ohne Hänger", longest <= STUCK_MAX_STALL, "längster Stillstand %.1f s" % longest)
+	park_alien()
+
+
+## Längster Stillstand (s), während das Alien laufen will; merkt sich den kleinsten Abstand zu
+## `watch` in _stall_min_distance. Ein toter Spieler wird zurückgeholt.
+func _longest_stall(seconds: float, watch: Vector3 = Vector3.ZERO) -> float:
+	_stall_min_distance = INF
+	var last: Vector3 = alien.global_position
+	var still: float = 0.0
+	var longest: float = 0.0
+	for i: int in int(seconds * 60.0):
+		await get_tree().physics_frame
+		if player.is_dead:
+			revive()
+			place_player(level.get_shaft_center())
+		var moved: float = Vector2(alien.global_position.x - last.x, alien.global_position.z - last.z).length()
+		last = alien.global_position
+		_stall_min_distance = minf(_stall_min_distance, alien.flat_distance_to(watch))
+		if alien.has_move_target and not alien.nav_agent.is_navigation_finished() and moved < STUCK_STILL_STEP:
+			still += 1.0 / 60.0
+			longest = maxf(longest, still)
+		else:
+			still = 0.0
+	return longest
+
+
+## Prüft das Navmesh von `lvl` (darf verschoben sein, z. B. eine Kopie für einen anderen Seed).
+func _navmesh_holes(lvl: GrayboxLevel, probe_radius: float) -> Array[String]:
+	var nav: NavigationMesh = lvl.nav_region.navigation_mesh
+	var to_world: Transform3D = lvl.nav_region.global_transform
+	var base_y: float = lvl.global_position.y
+	var verts: PackedVector3Array = nav.get_vertices()
+	var points: PackedVector3Array = PackedVector3Array(verts)
+	for p: int in nav.get_polygon_count():
+		var poly: PackedInt32Array = nav.get_polygon(p)
+		for i: int in poly.size():
+			points.append((verts[poly[i]] + verts[poly[(i + 1) % poly.size()]]) * 0.5)
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = probe_radius
+	capsule.height = STUCK_PROBE_HEIGHT
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = capsule
+	# Türen (Interactable) öffnet das Alien selbst; es zählen nur feste Hindernisse.
+	params.collision_mask = alien.collision_mask & ~(1 << 3)
+	params.exclude = [alien.get_rid()]
+	var space: PhysicsDirectSpaceState3D = alien.get_world_3d().direct_space_state
+	var holes: Array[String] = []
+	for local: Vector3 in points:
+		var v: Vector3 = to_world * local
+		if v.y - base_y > STUCK_FLOOR_NAV_MAX_Y:
+			continue   # Inseln auf Kryokammern/Kapsel: unerreichbar, harmlos
+		params.transform = Transform3D(Basis.IDENTITY, Vector3(v.x, base_y + STUCK_PROBE_HEIGHT * 0.5 + STUCK_PROBE_LIFT, v.z))
+		var hits: Array[Dictionary] = space.intersect_shape(params, 1)
+		if not hits.is_empty():
+			var hit: Node3D = hits[0]["collider"] as Node3D
+			holes.append("%s %s %s" % [(v - Vector3(0.0, base_y, 0.0)).snapped(Vector3.ONE * 0.01),
+				lvl.room_at(v - Vector3(0.0, base_y, 0.0)), _describe_body(hit)])
+	return holes
+
+
+## Für Fehlermeldungen: Pfad, Lage, Ebene und Kistengröße eines Körpers.
+func _describe_body(body: Node3D) -> String:
+	var sizes: Array[String] = []
+	for shape: Node in body.find_children("*", "CollisionShape3D", true, false):
+		var box: BoxShape3D = (shape as CollisionShape3D).shape as BoxShape3D
+		sizes.append(str(box.size) if box != null else (shape as CollisionShape3D).shape.get_class())
+	return "%s @%s layer %d %s" % [body.get_path(), body.global_position.snapped(Vector3.ONE * 0.01),
+		(body as CollisionObject3D).collision_layer if body is CollisionObject3D else -1, ",".join(sizes)]
+
+
+## Langzeit-Simulation (nicht Teil von --test=p2): KI an, Spieler im Schacht, misst Stillstände.
+##   godot --headless --fixed-fps 60 --path . -- --test=stuck --seed=3 [--sim=600]
+func _run_stuck() -> void:
+	await frames(0.5)
+	var seconds: float = STUCK_LONG_RUN_SECONDS
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--sim="):
+			seconds = float(arg.get_slice("=", 1))
+	place_player(level.get_shaft_center())
+	alien.ai_enabled = true
+	var longest: float = await _longest_stall(seconds)
+	check("STUCK Langlauf %.0f s ohne Hänger" % seconds, longest <= STUCK_MAX_STALL,
+		"seed %d, längster Stillstand %.1f s, Ausweichen %d, aufgegeben %d" % [RunState.run_seed, longest, alien.stuck_recoveries, alien.stuck_give_ups])
+	print("\n==== STUCK: %d checks, %d failed ====" % [results.size(), failures])
+	get_tree().quit(1 if failures > 0 else 0)

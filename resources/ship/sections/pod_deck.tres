@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SectionDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/section_definition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/pod_deck.tscn" id="2_var"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/pod_deck_b.tscn" id="2_var_b"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/pod_deck_c.tscn" id="2_var_c"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pod_deck"
+room_key = "ROOM_POD_DECK"
+deck = 2
+position = 0
+variants = Array[PackedScene]([ExtResource("2_var"), ExtResource("2_var_b"), ExtResource("2_var_c")])
+placeholder_sizes = Array[Vector2i]([Vector2i(13, 13), Vector2i(14, 12)])
+powered_at_start = false

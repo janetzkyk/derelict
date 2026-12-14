@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/prop_definition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/models/derelict/generator_bank.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_def")
+scene = ExtResource("2_scene")
+size = Vector3(9,2.25,5)
+keep_aspect = false

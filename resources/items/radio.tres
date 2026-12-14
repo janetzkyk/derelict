@@ -4,14 +4,14 @@
 [ext_resource type="Script" path="res://scripts/items/radio_logic.gd" id="2_logic"]
 [ext_resource type="PackedScene" path="res://scenes/items/world_radio.tscn" id="3_scene"]
 
-[ext_resource type="PackedScene" path="res://assets/models/items/item_Prop_Mine.gltf" id="w_scene"]
+[ext_resource type="PackedScene" path="res://assets/models/derelict/radio.tscn" id="w_scene"]
 [ext_resource type="Script" path="res://scripts/resources/prop_definition.gd" id="w_def"]
 
 [sub_resource type="Resource" id="world_model"]
 script = ExtResource("w_def")
 scene = ExtResource("w_scene")
 rotation_degrees = Vector3(0,0,0)
-size = Vector3(0.3,0.3,0.3)
+size = Vector3(0.45,0.45,0.45)
 keep_aspect = true
 collision_size = Vector3(0, 0, 0)
 

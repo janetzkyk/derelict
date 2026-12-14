@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://djswhcielswdo"
 path.s3tc="res://.godot/imported/leaking012a_decal.png-63e26527035ccfa89a9ad26edd53a2b7.s3tc.ctex"
+path.etc2="res://.godot/imported/leaking012a_decal.png-63e26527035ccfa89a9ad26edd53a2b7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/decals/ambientcg/Leaking012A/leaking012a_decal.png"
-dest_files=["res://.godot/imported/leaking012a_decal.png-63e26527035ccfa89a9ad26edd53a2b7.s3tc.ctex"]
+dest_files=["res://.godot/imported/leaking012a_decal.png-63e26527035ccfa89a9ad26edd53a2b7.s3tc.ctex", "res://.godot/imported/leaking012a_decal.png-63e26527035ccfa89a9ad26edd53a2b7.etc2.ctex"]
 
 [params]
 

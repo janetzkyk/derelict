@@ -5,7 +5,7 @@ extends RigidBody3D
 signal shattered(at: Vector3)
 
 const GLOW_COLOR: Color = Color(0.8, 0.78, 0.74)
-const GLOW_ENERGY: float = 0.3
+const GLOW_ALPHA: float = 0.18
 const MAX_CONTACTS: int = 2
 
 @export var noise: float = 0.6
@@ -24,7 +24,12 @@ func _ready() -> void:
 	max_contacts_reported = MAX_CONTACTS
 	continuous_cd = true
 	body_entered.connect(_on_body_entered)
-	_mesh.material_override = GrayboxMaterials.emissive(GLOW_COLOR, GLOW_ENERGY)
+	# Glasmodell behalten, nur ein schwacher Schimmer darüber (im Dunkeln sichtbar).
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow.albedo_color = Color(GLOW_COLOR, GLOW_ALPHA)
+	_mesh.material_overlay = glow
 	_audio.stream = Sfx.shatter()
 	_audio.volume_db = shatter_volume_db
 	_audio.finished.connect(queue_free)

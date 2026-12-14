@@ -7,6 +7,8 @@ extends Interactable
 ## Sektion, in der das Pult selbst steht (ohne Strom ist es aus).
 @export var own_section: StringName = &"engineering"
 @export var hold_seconds: float = 5.0
+## P3-05: Übersetzungsschlüssel der Zielsektion im Hinweis (leer = Text aus Phase 2: Kapseldeck).
+@export var target_label: StringName = &""
 @export var power_up_noise: float = 0.8
 ## CRT-Bildschirm (Art Direction 2.1/5.4): Bernstein, solange das Pult benutzbar ist;
 ## nach dem Umleiten nur noch schwach; ohne eigenen Strom aus.
@@ -37,6 +39,8 @@ func _ready() -> void:
 func get_prompt(_player: Player) -> String:
 	if not PowerGrid.is_powered(own_section):
 		return tr(&"ESCAPE_NO_POWER")
+	if target_label != &"":
+		return tr(&"PROMPT_POWER_DONE_TO" if done else &"PROMPT_POWER_REROUTE_TO") % tr(target_label)
 	return tr(&"PROMPT_POWER_DONE") if done else tr(&"PROMPT_POWER_REROUTE")
 
 

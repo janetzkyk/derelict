@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HidingSpotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hiding_spot_data.gd" id="1_h"]
+
+[resource]
+script = ExtResource("1_h")
+kind = 1
+effective_against = Array[StringName]([&"sight"])
+enter_noise = 0.05
+enter_noise_sneak = 0.02
+breath_noise = 0.03
+prompt_key = &"PROMPT_HIDE_BED"
+leave_prompt_key = &"PROMPT_LEAVE_HIDE_BED"
+body_size = Vector3(1.9, 0.75, 0.95)
+door_size = Vector3(0, 0, 0)
+slit_count = 0
+bed_height = 0.55
+eye_height = 0.2
+fov = 78.0
+base_pitch = 2.0

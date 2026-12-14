@@ -29,3 +29,14 @@ extends Resource
 @export var use_time: float = 0.0
 ## Kurzbeschreibung (Übersetzungsschlüssel) für Hinweise im HUD.
 @export var description: String = ""
+@export_group("Gesundheit und Ausrüstung (P3-06)")
+## Heilung beim Benutzen (Medkit). 0 = heilt nicht.
+@export var heal_amount: float = 0.0
+## Ausrüstungsplatz: &"body" = Anzug am Körper statt im Schnellslot. Leer = normales Item.
+@export var equip_slot: StringName = &""
+## Anzug: Tempo-Faktor (F4: 0,8 = 20 % langsamer), Atemreiz-Faktor (Vorschlag ×2), kein Sprint.
+@export var speed_factor: float = 1.0
+@export var breath_factor: float = 1.0
+@export var blocks_sprint: bool = false
+## Gefahren, gegen die der Anzug schützt (HazardData.kind, z. B. &"radiation", &"vacuum").
+@export var protects_from: Array[StringName] = []

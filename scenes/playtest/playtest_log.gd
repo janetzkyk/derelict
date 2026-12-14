@@ -2,7 +2,8 @@ class_name PlaytestLog
 extends Node
 ## Playtest-Protokoll (P2-16): eine CSV-Zeile pro Run in user://playtest/runs.csv.
 ## Spalten: Datum, Seed, Ergebnis, Zeit, Todesraum, Todesort x/z, Zeit je Fluchtschritt,
-## Begegnungen, genutzte Items, gelesene Dokumente, Angst 1–5, Orientierung 1–5, Freitext.
+## Begegnungen, genutzte Items, gelesene Dokumente, Angst 1–5, Orientierung 1–5, Freitext,
+## Todesursache (P3-06, am Ende angehängt).
 ## Main ruft setup() (call down); das Run-Ende kommt über RunState (signal up).
 ## Der Fragebogen (Questionnaire) liefert die Antworten, danach wird die Zeile geschrieben.
 
@@ -12,6 +13,7 @@ const TEST_RUNS_FILE: String = "user://playtest/runs_test.csv"
 const HEADER: PackedStringArray = [
 	"date", "seed", "result", "run_time_s", "death_room", "death_x", "death_z",
 	"step_times_s", "encounters", "items_used", "documents_read", "fear_1_5", "orientation_1_5", "comment",
+	"death_cause",
 ]
 const NO_ANSWER: int = 0
 
@@ -74,6 +76,7 @@ func submit(fear: int, orientation: int, comment: String) -> void:
 		"" if fear == NO_ANSWER else str(fear),
 		"" if orientation == NO_ANSWER else str(orientation),
 		comment.replace("\n", " "),
+		String(RunState.death_cause),
 	]
 	_append(row)
 	run_logged.emit(row)

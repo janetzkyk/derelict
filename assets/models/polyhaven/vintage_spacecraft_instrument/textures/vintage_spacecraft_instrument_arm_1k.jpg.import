@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://xvtlbtn5llf8"
 path.s3tc="res://.godot/imported/vintage_spacecraft_instrument_arm_1k.jpg-d5af9facd955235e6ad83a07bf3cb5d9.s3tc.ctex"
+path.etc2="res://.godot/imported/vintage_spacecraft_instrument_arm_1k.jpg-d5af9facd955235e6ad83a07bf3cb5d9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/vintage_spacecraft_instrument/textures/vintage_spacecraft_instrument_arm_1k.jpg"
-dest_files=["res://.godot/imported/vintage_spacecraft_instrument_arm_1k.jpg-d5af9facd955235e6ad83a07bf3cb5d9.s3tc.ctex"]
+dest_files=["res://.godot/imported/vintage_spacecraft_instrument_arm_1k.jpg-d5af9facd955235e6ad83a07bf3cb5d9.s3tc.ctex", "res://.godot/imported/vintage_spacecraft_instrument_arm_1k.jpg-d5af9facd955235e6ad83a07bf3cb5d9.etc2.ctex"]
 
 [params]
 
@@ -38,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

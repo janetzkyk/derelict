@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dw01hbueb8j63"
 path.s3tc="res://.godot/imported/worn_metal_rack_arm_1k.jpg-982c60ac7236d0dd6228bf20e2b3055c.s3tc.ctex"
+path.etc2="res://.godot/imported/worn_metal_rack_arm_1k.jpg-982c60ac7236d0dd6228bf20e2b3055c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/worn_metal_rack/textures/worn_metal_rack_arm_1k.jpg"
-dest_files=["res://.godot/imported/worn_metal_rack_arm_1k.jpg-982c60ac7236d0dd6228bf20e2b3055c.s3tc.ctex"]
+dest_files=["res://.godot/imported/worn_metal_rack_arm_1k.jpg-982c60ac7236d0dd6228bf20e2b3055c.s3tc.ctex", "res://.godot/imported/worn_metal_rack_arm_1k.jpg-982c60ac7236d0dd6228bf20e2b3055c.etc2.ctex"]
 
 [params]
 

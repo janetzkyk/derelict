@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_g3x00"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_wgoou"]
+[ext_resource type="PackedScene" path="res://scenes/props/set_piece.tscn" id="3_uxs16"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/desk.tres" id="4_ai34x"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/specimen.tres" id="5_1jpgn"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/cocoon.tres" id="6_qwjlb"]
+
+[node name="ResearchLabB" type="Node3D" unique_id=562428126]
+script = ExtResource("1_g3x00")
+module_id = &"research_lab_b"
+section = &"research_lab"
+rows = PackedStringArray("##################", "#..........#.....#", "#..........#.....#", "#..........D.....#", "D..........D....L#", "D..........#######", "#..........#.....#", "#..........D.....#", "#..........D.....#", "#..........#.....#", "#L........L#L...L#", "##################")
+rooms = {
+"ROOM_RESEARCH_LAB": Rect2i(1, 1, 10, 10),
+"ROOM_RESEARCH_OFFICE": Rect2i(12, 1, 5, 4),
+"ROOM_RESEARCH_SPECIMENS": Rect2i(12, 6, 5, 5)
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=9058578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 5)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=1157624295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+script = ExtResource("2_wgoou")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=1210834615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 8.5)
+script = ExtResource("2_wgoou")
+
+[node name="ItemSpawn2" type="Marker3D" parent="." unique_id=823927450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 3)
+script = ExtResource("2_wgoou")
+
+[node name="ItemSpawn3" type="Marker3D" parent="." unique_id=1278634708]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 8.5)
+script = ExtResource("2_wgoou")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=731039928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 8.5)
+script = ExtResource("2_wgoou")
+kind = 1
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=886670999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 2)
+script = ExtResource("2_wgoou")
+kind = 1
+
+[node name="DocSpawn2" type="Marker3D" parent="." unique_id=1810676917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 2.5)
+script = ExtResource("2_wgoou")
+kind = 1
+
+[node name="DocSpawn3" type="Marker3D" parent="." unique_id=2052796125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 2.8)
+script = ExtResource("2_wgoou")
+kind = 1
+
+[node name="DocSpawn4" type="Marker3D" parent="." unique_id=701322058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 9.5)
+script = ExtResource("2_wgoou")
+kind = 1
+
+[node name="DocSpawn5" type="Marker3D" parent="." unique_id=990186234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 5.5)
+script = ExtResource("2_wgoou")
+kind = 1
+
+[node name="HideSpawn0" type="Marker3D" parent="." unique_id=707432963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 1.575)
+script = ExtResource("2_wgoou")
+kind = 2
+tag = &"cryo"
+
+[node name="LabBench" parent="." unique_id=413689322 instance=ExtResource("3_uxs16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3)
+prop = ExtResource("4_ai34x")
+
+[node name="SampleCage1" parent="." unique_id=1369579745 instance=ExtResource("3_uxs16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 7)
+prop = ExtResource("5_1jpgn")
+
+[node name="SampleCage2" parent="." unique_id=109970878 instance=ExtResource("3_uxs16")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 15.5, 0, 9)
+prop = ExtResource("6_qwjlb")
+
+[node name="LabDesk" parent="." unique_id=1775089275 instance=ExtResource("3_uxs16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 1.5)
+prop = ExtResource("4_ai34x")

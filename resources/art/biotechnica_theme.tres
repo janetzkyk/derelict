@@ -39,6 +39,8 @@
 [ext_resource type="Material" path="res://resources/art/materials/floor_shaft.tres" id="a_floor_shaft"]
 [ext_resource type="Material" path="res://resources/levels/scifi/blood_01.tres" id="m_blood"]
 [ext_resource type="Material" path="res://resources/levels/scifi/blood_directional_01.tres" id="m_blood_dir"]
+[ext_resource type="Resource" path="res://resources/art/props/derelict_generator_bank.tres" id="d_generator"]
+[ext_resource type="Resource" path="res://resources/art/props/derelict_transformer.tres" id="d_transformer"]
 
 [sub_resource type="Resource" id="console"]
 script = ExtResource("p_script")
@@ -335,3 +337,4 @@ section_codes = {
 frame_material = ExtResource("a_frame")
 hazard_material = ExtResource("a_hazard")
 machine_material = ExtResource("a_machine")
+machine_models = Array[ExtResource("p_script")]([ExtResource("d_generator"), ExtResource("d_transformer")])

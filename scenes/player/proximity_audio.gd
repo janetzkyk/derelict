@@ -30,6 +30,10 @@ var player: Player = null
 @export var pant_min_db: float = -26.0
 @export var pant_max_db: float = -6.0
 @export var pant_pitch: float = 1.25
+## P3-07: Atem wird mit sinkender Ausdauer schneller (Tonhöhe/Tempo von pant_pitch_min bis pant_pitch)
+## und lauter; im Anzug zusätzlich um suit_pant_db lauter (Helm).
+@export var pant_pitch_min: float = 1.0
+@export var suit_pant_db: float = 4.0
 
 ## Herzschlag-Wert 0..1 (Nähe des Aliens, auch im Spind). Läuft immer, auch wenn die
 ## Audio-Ausgabe (`enabled`) aus ist; PostFx koppelt die chromatische Aberration daran
@@ -37,6 +41,7 @@ var player: Player = null
 var pulse: float = 0.0
 ## Keuchen 0..1 (für Tests).
 var pant: float = 0.0
+
 var _pant_audio: AudioStreamPlayer = null
 
 @onready var _heartbeat: AudioStreamPlayer = $Heartbeat
@@ -99,4 +104,15 @@ func _update_pant(delta: float) -> void:
 		if player.exhausted:
 			target = 1.0
 	pant = move_toward(pant, target, pulse_rise * delta)
-	_fade(_pant_audio, pant, pant_min_db, pant_max_db, delta)
+	var suit_db: float = suit_pant_db if is_instance_valid(player) and player.worn_suit != null else 0.0
+	_fade(_pant_audio, pant, pant_min_db + suit_db, pant_max_db + suit_db, delta)
+	_pant_audio.pitch_scale = lerpf(pant_pitch_min, pant_pitch, pant)
+
+
+## Lautstärke (dB) und Tempo des Keuchens (für Tests).
+func get_pant_db() -> float:
+	return _pant_audio.volume_db if _pant_audio != null and _pant_audio.playing else silent_db
+
+
+func get_pant_pitch() -> float:
+	return _pant_audio.pitch_scale if _pant_audio != null else 1.0

@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_am5tw"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_1xuv7"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/power_console.tscn" id="3_syx2m"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/fuse_box.tscn" id="4_wukx4"]
+[ext_resource type="PackedScene" path="res://scenes/props/machine_hum.tscn" id="5_ogvlj"]
+
+[node name="EngineeringB" type="Node3D" unique_id=315314730]
+script = ExtResource("1_am5tw")
+module_id = &"engineering_b"
+section = &"engineering"
+rows = PackedStringArray("###################", "#.E..............L#", "#.................#", "#...MMM.....MMM...#", "D...MMM.....MMM...#", "D...MMM.....MMM...#", "#.................#", "#........E........#", "#L................#", "#................L#", "########DD#########", "#.................#", "#.c...........c...#", "#......MM.........#", "#L.E.............L#", "#.................#", "#############DD####")
+rooms = {
+"ROOM_ENGINEERING": Rect2i(1, 1, 17, 9),
+"ROOM_ENG_WORKSHOP": Rect2i(1, 11, 17, 5)
+}
+noise_factors = {
+"ROOM_ENGINEERING": 0.5
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=1292705447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 5)
+
+[node name="door_south" type="Marker3D" parent="." unique_id=377747366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 16.5)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=1626967449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 2.5)
+script = ExtResource("2_1xuv7")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=2110773189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 7.5)
+script = ExtResource("2_1xuv7")
+
+[node name="ItemSpawn2" type="Marker3D" parent="." unique_id=482476359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 12.5)
+script = ExtResource("2_1xuv7")
+
+[node name="ItemSpawn3" type="Marker3D" parent="." unique_id=1445031697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 14.5)
+script = ExtResource("2_1xuv7")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=2038946707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 6.5)
+script = ExtResource("2_1xuv7")
+kind = 1
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=1692734573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 11.5)
+script = ExtResource("2_1xuv7")
+kind = 1
+
+[node name="DocSpawn2" type="Marker3D" parent="." unique_id=1872953188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 15.5)
+script = ExtResource("2_1xuv7")
+kind = 1
+
+[node name="HideSpawn0" type="Marker3D" parent="." unique_id=1028972504]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.35, 0, 12.5)
+script = ExtResource("2_1xuv7")
+kind = 2
+tag = &"crate"
+
+[node name="PowerConsole" parent="." unique_id=205908980 instance=ExtResource("3_syx2m")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17.4, 0, 6.5)
+
+[node name="FuseBox" parent="." unique_id=251577380 instance=ExtResource("4_wukx4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 1.15)
+
+[node name="MachineHum" parent="." unique_id=1372774415 instance=ExtResource("5_ogvlj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.5, 4.5)

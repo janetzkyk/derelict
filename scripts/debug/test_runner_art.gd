@@ -17,6 +17,13 @@ const BEAM_MIN_DEG: float = 30.0
 const BEAM_MAX_DEG: float = 35.0
 const POWER_SECTION: StringName = &"pod_deck"
 const POWER_ROOM: String = "ROOM_POD_DECK"
+const KIT_PATH: String = "res://resources/art/kit/kit_library.tres"
+const KIT_TEST_LEVEL: String = "res://scenes/levels/slice/slice_level.tscn"
+## Mindestumfang des Baukastens (Art Direction 2.3: ca. 25 Teile).
+const KIT_MIN_PARTS: int = 25
+const KIT_REQUIRED_DECALS: PackedStringArray = ["hazard", "oil", "scratches", "blood", "slime", "sign_warning", "logo", "arrows"]
+const KIT_SECTIONS: PackedStringArray = ["medbay", "engineering", "pod_deck", "bridge", "reactor_core", "research_lab",
+	"crew_quarters", "hangar", "hydroponics", "life_support", "airlock", "corridor"]
 
 var main: Main
 var player: Player
@@ -24,6 +31,8 @@ var alien: Alien
 var level: SliceLevel
 var results: Array[String] = []
 var failures: int = 0
+## Gezielte Auswahl (TestCatalog, --test=unit:…/impact:…); leer = volle Suite.
+var _only: Array[String] = []
 
 
 func _ready() -> void:
@@ -41,6 +50,11 @@ func check(name: String, ok: bool, detail: String = "") -> void:
 		failures += 1
 
 
+## True, wenn die Testfunktion in diesem Lauf dran ist (siehe TestCatalog).
+func _want(fn: String) -> bool:
+	return _only.is_empty() or _only.has(fn)
+
+
 func frames(seconds: float) -> void:
 	for i: int in int(seconds * 60.0):
 		await get_tree().physics_frame
@@ -49,18 +63,33 @@ func frames(seconds: float) -> void:
 func _run() -> void:
 	await frames(0.5)
 	alien.ai_enabled = false
-	_test_art_check()
-	await _test_palette()
-	_test_flashlight()
-	await _test_quality()
-	await _test_flicker()
-	await _test_post_fx()
-	await _test_power_lights()
-	_test_shadow_proxies()
-	_test_colors()
-	_test_room_materials()
-	await _test_listener()
-	await _test_highlight()
+	_only = TestCatalog.selected_functions("art")
+	if _want("_test_art_check"):
+		_test_art_check()
+	if _want("_test_palette"):
+		await _test_palette()
+	if _want("_test_flashlight"):
+		_test_flashlight()
+	if _want("_test_quality"):
+		await _test_quality()
+	if _want("_test_flicker"):
+		await _test_flicker()
+	if _want("_test_post_fx"):
+		await _test_post_fx()
+	if _want("_test_power_lights"):
+		await _test_power_lights()
+	if _want("_test_shadow_proxies"):
+		_test_shadow_proxies()
+	if _want("_test_colors"):
+		_test_colors()
+	if _want("_test_room_materials"):
+		_test_room_materials()
+	if _want("_test_listener"):
+		await _test_listener()
+	if _want("_test_highlight"):
+		await _test_highlight()
+	if _want("_test_kit"):
+		await _test_kit()
 	print("\n==== ART: %d checks, %d failed ====" % [results.size(), failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -369,3 +398,155 @@ func _test_highlight() -> void:
 	GameSettings.set_interaction_highlight(old)
 	check("AP-06 Interaktions-Hervorhebung (Option) legt Kontur um benutzbare Objekte", on > 0 and off == 0,
 		"an: %d Meshes, aus: %d, Ziel %s" % [on, off, player.current_interactable])
+
+
+# --- P3-01 Baukasten -----------------------------------------------------------
+
+func _test_kit() -> void:
+	var kit: KitLibrary = load(KIT_PATH) as KitLibrary
+	var budgets: ArtBudgets = ArtBudgets.current()
+	check("P3-01 Baukasten geladen", kit != null)
+	if kit == null:
+		return
+	# Teile: Umfang, Kategorien, Budget je Teil.
+	var by_cat: Dictionary = {}
+	var over: Array[String] = []
+	var broken: Array[String] = []
+	for part: KitPart in kit.parts:
+		if part == null or (part.scene == null and part.mesh == null):
+			broken.append(str(part.id if part != null else "null"))
+			continue
+		by_cat[part.category] = int(by_cat.get(part.category, 0)) + 1
+		var tris: int = 0
+		for piece: Array in KitBuilder._pieces(part, Color(0, 0, 0, 0), false):
+			tris += ArtCheck.triangle_count(piece[0] as Mesh)
+		if tris > budgets.tris_kit_part:
+			over.append("%s %d" % [part.id, tris])
+	var C := KitPart.Category
+	var needed: Dictionary = {C.WALL: 5, C.CORNER_INNER: 1, C.CORNER_OUTER: 1, C.WALL_END: 1, C.BULKHEAD_FRAME: 1,
+		C.FLOOR: 3, C.FLOOR_EDGE: 1, C.PIPE: 4, C.CABLE_DUCT: 1, C.LAMP: 1, C.EMERGENCY_LIGHT: 1, C.TERMINAL_NICHE: 1}
+	var missing: Array[String] = []
+	for cat: Variant in needed:
+		if int(by_cat.get(cat, 0)) < int(needed[cat]):
+			missing.append(C.keys()[cat])
+	check("P3-01 Baukasten mit mindestens %d Teilen in allen Kategorien" % KIT_MIN_PARTS,
+		kit.parts.size() >= KIT_MIN_PARTS and missing.is_empty() and broken.is_empty(),
+		"%d Teile, fehlt %s, defekt %s" % [kit.parts.size(), missing, broken])
+	check("P3-01 Kit-Teile im Dreiecks-Budget (%d)" % budgets.tris_kit_part, over.is_empty(), str(over))
+	# Sektions-Varianten: alle Sektionen, nur vorhandene Teile, Materialien je Sektion im Budget.
+	var bad_styles: Array[String] = []
+	var worst_materials: int = 0
+	var worst_mb: float = 0.0
+	for s: String in KIT_SECTIONS:
+		var style: KitStyle = kit.styles.get(s) as KitStyle
+		if style == null:
+			bad_styles.append(s + " fehlt")
+			continue
+		var ids: Array[StringName] = style.wall_parts.duplicate()
+		for extra: StringName in [style.floor_part, style.floor_edge_part, kit.corner_inner, kit.corner_outer, kit.bulkhead_frame]:
+			if extra != &"":
+				ids.append(extra)
+		if style.pipes:
+			ids.append_array([kit.pipe_straight, kit.pipe_bend, kit.pipe_valve])
+		if style.cable_duct:
+			ids.append(kit.cable_duct)
+		var mats: Dictionary = {}
+		var paths: PackedStringArray = PackedStringArray()
+		for id: StringName in ids:
+			var part: KitPart = kit.get_part(id)
+			if part == null:
+				bad_styles.append("%s: %s" % [s, id])
+				continue
+			for piece: Array in KitBuilder._pieces(part, style.tint, true):
+				var mesh: Mesh = piece[0] as Mesh
+				for i: int in mesh.get_surface_count():
+					mats[mesh.surface_get_material(i)] = true
+			paths.append(part.scene.resource_path if part.scene != null else part.mesh.resource_path)
+		worst_materials = maxi(worst_materials, mats.size())
+		worst_mb = maxf(worst_mb, _texture_mb(paths))
+	check("P3-01 Sektions-Varianten für alle %d Bereiche (nur Teil- und Materialtausch)" % KIT_SECTIONS.size(), bad_styles.is_empty(), str(bad_styles))
+	check("P3-01 Materialien je Sektion <= %d" % budgets.max_materials_per_room, worst_materials <= budgets.max_materials_per_room, "höchstens %d" % worst_materials)
+	check("P3-01 Texturspeicher je Sektion im Budget (%.0f MB)" % budgets.texture_memory_mb, worst_mb <= budgets.texture_memory_mb, "höchstens %.0f MB" % worst_mb)
+	# Decal-Atlas.
+	var atlas: DecalAtlas = kit.decal_atlas
+	var missing_decals: Array[String] = []
+	for r: String in KIT_REQUIRED_DECALS:
+		if atlas == null or not atlas.has_region(r):
+			missing_decals.append(r)
+	var size_ok: bool = atlas != null and atlas.texture != null and atlas.texture.get_width() == budgets.decal_atlas_size
+	check("P3-01 Decal-Atlas %d² mit allen Pflicht-Bereichen" % budgets.decal_atlas_size, size_ok and missing_decals.is_empty(), "fehlt %s" % str(missing_decals))
+	# Kollision und Navmesh: Kit-Fassung = prozedurale Fassung.
+	var plain: Dictionary = await _build_isolated(null)
+	var with_kit: Dictionary = await _build_isolated(kit)
+	check("P3-01 Test-Karte komplett aus Kit-Teilen (Wände, Ecken, Böden, Ränder, Rohre)", int(with_kit["kit_nodes"]) > 0 and int(with_kit["kit_parts"]) >= 8,
+		"%d Bündel, %d verschiedene Teile, %d Teile gesetzt" % [int(with_kit["kit_nodes"]), int(with_kit["kit_parts"]), int(with_kit["kit_count"])])
+	check("P3-01 Kollision identisch zur prozeduralen Fassung", plain["shapes"] == with_kit["shapes"] and int(with_kit["kit_bodies"]) == 0,
+		"%d / %d Formen, Kit-Körper %d %s" % [(plain["shapes"] as Array).size(), (with_kit["shapes"] as Array).size(), int(with_kit["kit_bodies"]), _shape_diff(plain["shapes"] as Array, with_kit["shapes"] as Array)])
+	check("P3-01 Navmesh identisch zur prozeduralen Fassung", plain["nav"] == with_kit["nav"], "%s / %s" % [plain["nav"], with_kit["nav"]])
+
+
+## Baut die Test-Karte in einer eigenen Welt (eigene Physik und Navigation) mit oder ohne Kit.
+func _build_isolated(kit: KitLibrary) -> Dictionary:
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.size = Vector2i(8, 8)
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(vp)
+	var lvl: SliceLevel = (load(KIT_TEST_LEVEL) as PackedScene).instantiate() as SliceLevel
+	lvl.kit = kit
+	vp.add_child(lvl)
+	if not lvl.is_built:
+		await lvl.build_finished
+	await frames(0.2)
+	var shapes: Array[String] = []
+	for node: Node in lvl.find_children("*", "CollisionShape3D", true, false):
+		var cs: CollisionShape3D = node as CollisionShape3D
+		if cs.shape == null:
+			continue
+		shapes.append("%s %s %s" % [cs.global_position.snapped(Vector3.ONE * 0.001), cs.shape.get_class(), cs.shape.get_debug_mesh().get_aabb().size.snapped(Vector3.ONE * 0.001)])
+	shapes.sort()
+	var nav: NavigationMesh = lvl.nav_region.navigation_mesh
+	var area: float = 0.0
+	var verts: PackedVector3Array = nav.get_vertices() if nav != null else PackedVector3Array()
+	for i: int in (nav.get_polygon_count() if nav != null else 0):
+		var poly: PackedInt32Array = nav.get_polygon(i)
+		for k: int in range(1, poly.size() - 1):
+			area += 0.5 * (verts[poly[k]] - verts[poly[0]]).cross(verts[poly[k + 1]] - verts[poly[0]]).length()
+	var kit_nodes: int = 0
+	var kit_bodies: int = 0
+	var part_ids: Dictionary = {}
+	for root_name: String in [KitBuilder.ROOT_NAME, KitBuilder.ROOT_NAME + "Floors"]:
+		var root: Node = lvl.get_node_or_null(root_name)
+		if root == null:
+			continue
+		kit_bodies += root.find_children("*", "CollisionObject3D", true, false).size()
+		for n: Node in root.find_children("*", "MultiMeshInstance3D", true, false):
+			kit_nodes += 1
+			part_ids[n.get_meta(&"kit_part", &"")] = true
+	var count: int = 0
+	for k: Variant in KitBuilder.last_stats:
+		count += int(KitBuilder.last_stats[k])
+	var out: Dictionary = {"shapes": shapes, "nav": "%d Polygone, %.1f m²" % [nav.get_polygon_count() if nav != null else 0, area],
+		"kit_nodes": kit_nodes, "kit_bodies": kit_bodies, "kit_parts": part_ids.size(), "kit_count": count}
+	vp.queue_free()
+	await get_tree().process_frame
+	return out
+
+
+## Geschätzter Texturspeicher (MB) aller Texturen, von denen die Dateien abhängen.
+func _texture_mb(paths: PackedStringArray) -> float:
+	var bytes: float = 0.0
+	for path: String in ArtCheck.collect_dependencies(paths):
+		if not ArtCheck.TEXTURE_EXTENSIONS.has(path.get_extension().to_lower()):
+			continue
+		var tex: Texture2D = load(path) as Texture2D
+		if tex != null:
+			bytes += float(tex.get_width() * tex.get_height()) * ArtCheck.BYTES_VRAM * ArtCheck.MIPMAP_FACTOR
+	return bytes / ArtCheck.BYTES_PER_MB
+
+
+## Erste Unterschiede zweier Formlisten (Diagnose).
+func _shape_diff(a: Array, b: Array) -> String:
+	var only_a: Array = a.filter(func(s: Variant) -> bool: return not b.has(s))
+	var only_b: Array = b.filter(func(s: Variant) -> bool: return not a.has(s))
+	return "nur prozedural %s, nur Kit %s" % [str(only_a.slice(0, 3)), str(only_b.slice(0, 3))] if not only_a.is_empty() or not only_b.is_empty() else ""

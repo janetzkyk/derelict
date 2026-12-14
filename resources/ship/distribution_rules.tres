@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="DistributionRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/distribution_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://scripts/resources/escape_requirement.gd" id="2_req"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="3_item"]
+[ext_resource type="Script" path="res://scripts/resources/lore_document.gd" id="4_doc"]
+[ext_resource type="Resource" path="res://resources/items/battery.tres" id="i_battery"]
+[ext_resource type="Resource" path="res://resources/items/medkit.tres" id="i_medkit"]
+[ext_resource type="Resource" path="res://resources/items/bottle.tres" id="i_bottle"]
+[ext_resource type="Resource" path="res://resources/items/radio.tres" id="i_radio"]
+[ext_resource type="Resource" path="res://resources/items/fuse.tres" id="i_fuse"]
+[ext_resource type="Resource" path="res://resources/items/tool.tres" id="i_tool"]
+[ext_resource type="Resource" path="res://resources/items/keycard.tres" id="i_keycard"]
+[ext_resource type="Resource" path="res://resources/items/crowbar.tres" id="i_crowbar"]
+[ext_resource type="Resource" path="res://resources/items/welder.tres" id="i_welder"]
+[ext_resource type="Resource" path="res://resources/items/keycard_bridge.tres" id="i_keycard_bridge"]
+[ext_resource type="Resource" path="res://resources/items/keycard_hangar.tres" id="i_keycard_hangar"]
+[ext_resource type="Resource" path="res://resources/items/keycard_lab.tres" id="i_keycard_lab"]
+[ext_resource type="Resource" path="res://resources/items/keycard_reactor.tres" id="i_keycard_reactor"]
+[ext_resource type="Resource" path="res://resources/items/radiation_suit.tres" id="i_radiation_suit"]
+[ext_resource type="Resource" path="res://resources/items/space_suit.tres" id="i_space_suit"]
+[ext_resource type="Resource" path="res://resources/lore/story_departure.tres" id="d_story_departure"]
+[ext_resource type="Resource" path="res://resources/lore/story_breach.tres" id="d_story_breach"]
+[ext_resource type="Resource" path="res://resources/lore/story_cryo.tres" id="d_story_cryo"]
+[ext_resource type="Resource" path="res://resources/lore/alien_listener_1.tres" id="d_alien_listener_1"]
+[ext_resource type="Resource" path="res://resources/lore/alien_listener_2.tres" id="d_alien_listener_2"]
+[ext_resource type="Resource" path="res://resources/lore/escape_startcode.tres" id="d_escape_startcode"]
+[ext_resource type="Resource" path="res://resources/lore/escape_repair.tres" id="d_escape_repair"]
+[ext_resource type="Resource" path="res://resources/lore/crew_mila.tres" id="d_crew_mila"]
+
+[sub_resource type="Resource" id="esc_escape_pod"]
+script = ExtResource("2_req")
+id = &"escape_pod"
+sections = Array[StringName]([&"pod_deck", &"bridge"])
+items = Array[StringName]([&"fuse", &"tool"])
+document_tags = Array[StringName]([&"startcode"])
+powered_sections = Array[StringName]([&"pod_deck"])
+
+[sub_resource type="Resource" id="esc_shuttle"]
+script = ExtResource("2_req")
+id = &"shuttle"
+sections = Array[StringName]([&"hangar", &"bridge"])
+items = Array[StringName]([&"tool"])
+powered_sections = Array[StringName]([&"hangar"])
+
+[sub_resource type="Resource" id="esc_cryo_signal"]
+script = ExtResource("2_req")
+id = &"cryo_signal"
+sections = Array[StringName]([&"bridge", &"medbay"])
+powered_sections = Array[StringName]([&"bridge"])
+
+[sub_resource type="Resource" id="esc_reactor"]
+script = ExtResource("2_req")
+id = &"reactor"
+sections = Array[StringName]([&"reactor_core", &"engineering"])
+items = Array[StringName]([&"radiation_suit"])
+powered_sections = Array[StringName]([&"reactor_core"])
+
+[sub_resource type="Resource" id="esc_airlock_kill"]
+script = ExtResource("2_req")
+id = &"airlock_kill"
+sections = Array[StringName]([&"airlock", &"life_support"])
+items = Array[StringName]([&"space_suit"])
+powered_sections = Array[StringName]([&"airlock", &"life_support"])
+
+[resource]
+script = ExtResource("1_rules")
+items = Array[ExtResource("3_item")]([ExtResource("i_battery"), ExtResource("i_battery"), ExtResource("i_battery"), ExtResource("i_medkit"), ExtResource("i_medkit"), ExtResource("i_bottle"), ExtResource("i_bottle"), ExtResource("i_bottle"), ExtResource("i_bottle"), ExtResource("i_radio"), ExtResource("i_radio"), ExtResource("i_fuse"), ExtResource("i_fuse"), ExtResource("i_welder")])
+min_per_deck = {&"battery": 1, &"medkit": 1}
+escape_parts = Array[ExtResource("3_item")]([ExtResource("i_fuse"), ExtResource("i_tool")])
+escape_part_min_distance = 20.0
+deck_distance = 20.0
+escape_part_min_decks = 2
+keycards = Array[ExtResource("3_item")]([ExtResource("i_keycard_bridge"), ExtResource("i_keycard_hangar"), ExtResource("i_keycard_lab"), ExtResource("i_keycard_reactor")])
+lock_items = Array[ExtResource("3_item")]([ExtResource("i_crowbar"), ExtResource("i_keycard"), ExtResource("i_radiation_suit"), ExtResource("i_space_suit")])
+documents = Array[ExtResource("4_doc")]([ExtResource("d_story_departure"), ExtResource("d_story_breach"), ExtResource("d_story_cryo"), ExtResource("d_alien_listener_1"), ExtResource("d_alien_listener_2"), ExtResource("d_escape_startcode"), ExtResource("d_escape_repair"), ExtResource("d_crew_mila")])
+document_sections = {&"startcode": &"bridge"}
+start_section = &"medbay"
+escapes = Array[ExtResource("2_req")]([SubResource("esc_escape_pod"), SubResource("esc_shuttle"), SubResource("esc_cryo_signal"), SubResource("esc_reactor"), SubResource("esc_airlock_kill")])
+auto_slots_per_room = 4

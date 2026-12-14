@@ -19,6 +19,8 @@ const CODE_HEIGHT: float = 0.02
 const WALKWAY_HEIGHT: float = 0.004
 ## Sektionscode liegt so weit (Zellen) vor dem Raumrand Richtung Kamera (Süden).
 const CODE_EDGE_OFFSET: float = 2.2
+## Breite des Kit-Schottpfostens in Ursprungsgröße (tools/kit_build.gd).
+const KIT_POST_WIDTH: float = 0.26
 
 static var _proxy_material: StandardMaterial3D = null
 static var _walkway_material: StandardMaterial3D = null
@@ -175,7 +177,17 @@ static func _build_bulkhead(level: SliceLevel, door: Door) -> void:
 	level.add_child(frame)
 	frame.global_transform = door.global_transform
 	if theme.frame_material != null:
+		var kit_post: Mesh = KitBuilder.cut_mesh(level.kit, level.kit.bulkhead_frame) if level.kit != null else null
 		for side: float in [-1.0, 1.0]:
+			if kit_post != null:
+				# Kit-Pfosten (1 x 1 m, Ursprung am Boden) auf Rahmenmaß gestreckt.
+				var kp := MeshInstance3D.new()
+				kp.name = "KitPost"
+				kp.mesh = kit_post
+				frame.add_child(kp)
+				kp.scale = Vector3(level.frame_post_width / KIT_POST_WIDTH, wall_h + 0.02, depth)
+				kp.position = Vector3(side * (door.width + level.frame_post_width) * 0.5, 0.0, 0.0)
+				continue
 			var post: MeshInstance3D = _box(Vector3(level.frame_post_width, wall_h + 0.02, depth), theme.frame_material)
 			frame.add_child(post)
 			post.position = Vector3(side * (door.width + level.frame_post_width) * 0.5, (wall_h + 0.02) * 0.5, 0.0)

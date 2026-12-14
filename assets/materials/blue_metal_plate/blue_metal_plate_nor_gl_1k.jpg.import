@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://g4ykd23l04me"
 path.s3tc="res://.godot/imported/blue_metal_plate_nor_gl_1k.jpg-8d1e38a85129c976ee1257c4afc0d72f.s3tc.ctex"
+path.etc2="res://.godot/imported/blue_metal_plate_nor_gl_1k.jpg-8d1e38a85129c976ee1257c4afc0d72f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/materials/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/blue_metal_plate_nor_gl_1k.jpg-8d1e38a85129c976ee1257c4afc0d72f.s3tc.ctex"]
+dest_files=["res://.godot/imported/blue_metal_plate_nor_gl_1k.jpg-8d1e38a85129c976ee1257c4afc0d72f.s3tc.ctex", "res://.godot/imported/blue_metal_plate_nor_gl_1k.jpg-8d1e38a85129c976ee1257c4afc0d72f.etc2.ctex"]
 
 [params]
 
@@ -38,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

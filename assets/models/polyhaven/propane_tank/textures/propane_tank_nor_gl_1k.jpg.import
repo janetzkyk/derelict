@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6iw23hyb0q88"
 path.s3tc="res://.godot/imported/propane_tank_nor_gl_1k.jpg-7224bc5ce478569298825a457377e039.s3tc.ctex"
+path.etc2="res://.godot/imported/propane_tank_nor_gl_1k.jpg-7224bc5ce478569298825a457377e039.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/propane_tank/textures/propane_tank_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/propane_tank_nor_gl_1k.jpg-7224bc5ce478569298825a457377e039.s3tc.ctex"]
+dest_files=["res://.godot/imported/propane_tank_nor_gl_1k.jpg-7224bc5ce478569298825a457377e039.s3tc.ctex", "res://.godot/imported/propane_tank_nor_gl_1k.jpg-7224bc5ce478569298825a457377e039.etc2.ctex"]
 
 [params]
 

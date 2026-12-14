@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1068j10a75m5"
 path.s3tc="res://.godot/imported/oil_tin_nor_gl_1k.jpg-de57ea7d6b5c5f95bb5c9f572917328c.s3tc.ctex"
+path.etc2="res://.godot/imported/oil_tin_nor_gl_1k.jpg-de57ea7d6b5c5f95bb5c9f572917328c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/oil_tin/textures/oil_tin_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/oil_tin_nor_gl_1k.jpg-de57ea7d6b5c5f95bb5c9f572917328c.s3tc.ctex"]
+dest_files=["res://.godot/imported/oil_tin_nor_gl_1k.jpg-de57ea7d6b5c5f95bb5c9f572917328c.s3tc.ctex", "res://.godot/imported/oil_tin_nor_gl_1k.jpg-de57ea7d6b5c5f95bb5c9f572917328c.etc2.ctex"]
 
 [params]
 

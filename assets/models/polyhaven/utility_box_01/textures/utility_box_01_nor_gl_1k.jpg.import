@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2og55c2hnn65"
 path.s3tc="res://.godot/imported/utility_box_01_nor_gl_1k.jpg-850d5515b80ac2a38ae4e9ec84968781.s3tc.ctex"
+path.etc2="res://.godot/imported/utility_box_01_nor_gl_1k.jpg-850d5515b80ac2a38ae4e9ec84968781.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/utility_box_01/textures/utility_box_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/utility_box_01_nor_gl_1k.jpg-850d5515b80ac2a38ae4e9ec84968781.s3tc.ctex"]
+dest_files=["res://.godot/imported/utility_box_01_nor_gl_1k.jpg-850d5515b80ac2a38ae4e9ec84968781.s3tc.ctex", "res://.godot/imported/utility_box_01_nor_gl_1k.jpg-850d5515b80ac2a38ae4e9ec84968781.etc2.ctex"]
 
 [params]
 
@@ -38,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

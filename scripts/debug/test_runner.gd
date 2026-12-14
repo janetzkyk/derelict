@@ -24,6 +24,8 @@ var level: GrayboxLevel
 var results: PackedStringArray = PackedStringArray()
 var failures: int = 0
 var _args: Dictionary = {}
+## Gezielte Auswahl (TestCatalog, --test=unit:…/impact:…); leer = volle Suite.
+var _only: Array[String] = []
 
 
 func _ready() -> void:
@@ -49,6 +51,11 @@ func check(name: String, ok: bool, detail: String = "") -> void:
 	print(line)
 	if not ok:
 		failures += 1
+
+
+## True, wenn die Testfunktion in diesem Lauf dran ist (siehe TestCatalog).
+func _want(fn: String) -> bool:
+	return _only.is_empty() or _only.has(fn)
 
 
 func frames(seconds: float) -> void:
@@ -97,20 +104,32 @@ func release_all() -> void:
 func _run_all() -> void:
 	await frames(0.5)
 	alien.ai_enabled = false
-	await _test_seed()
-	await _test_movement()
-	await _test_vision()
-	await _test_door_walk()
-	await _test_navigation()
-	await _test_stimulus()
-	await _test_listener()
+	_only = TestCatalog.selected_functions("p1")
+	if _want("_test_seed"):
+		await _test_seed()
+	if _want("_test_movement"):
+		await _test_movement()
+	if _want("_test_vision"):
+		await _test_vision()
+	if _want("_test_door_walk"):
+		await _test_door_walk()
+	if _want("_test_navigation"):
+		await _test_navigation()
+	if _want("_test_stimulus"):
+		await _test_stimulus()
+	if _want("_test_listener"):
+		await _test_listener()
 	revive()
-	await _test_radio()
-	await _test_bottle()
+	if _want("_test_radio"):
+		await _test_radio()
+	if _want("_test_bottle"):
+		await _test_bottle()
 	revive()
-	await _test_locker()
+	if _want("_test_locker"):
+		await _test_locker()
 	revive()
-	await _test_catch()
+	if _want("_test_catch"):
+		await _test_catch()
 	print("\n==== %d checks, %d failed ====" % [results.size(), failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -171,7 +190,7 @@ func _test_movement() -> void:
 	var stamina_after: float = player.stamina
 	Input.action_release("sprint")
 	check("P1-02 Schleichen 1,5 m/s", absf(sneak - 1.5) < 0.15, "%.2f" % sneak)
-	check("P1-02 Gehen 3 m/s", absf(walk - 3.0) < 0.2, "%.2f" % walk)
+	check("P1-02 Gehen 2 m/s (bis 2026-12-14: 3 m/s)", absf(walk - 2.0) < 0.2, "%.2f" % walk)
 	check("P1-02 Sprinten 5,5 m/s", absf(sprint - 5.5) < 0.3, "%.2f" % sprint)
 	check("P1-02 Sprint kostet 20/s", stamina_after < 100.0 - 20.0 * 1.5 and stamina_after > 100.0 - 20.0 * 2.2, "%.1f" % stamina_after)
 	# Leerlaufen: Sprint muss bei 0 enden.
@@ -416,6 +435,8 @@ func _test_listener() -> void:
 
 
 func _test_radio() -> void:
+	# Eigene Vorbedingung (Test läuft auch einzeln): Lauscher-KI an.
+	alien.ai_enabled = true
 	var ok_runs: int = 0
 	var details: PackedStringArray = PackedStringArray()
 	var starts: Array[Vector3] = [cell(27, 12), cell(28, 20), cell(30, 12)]
@@ -473,6 +494,8 @@ func _test_bottle() -> void:
 
 
 func _test_locker() -> void:
+	# Eigene Vorbedingung (Test läuft auch einzeln): Lauscher-KI an.
+	alien.ai_enabled = true
 	var spot: HidingSpot = null
 	for n: Node in get_tree().get_nodes_in_group(&"hiding_spots"):
 		var h: HidingSpot = n as HidingSpot
@@ -578,6 +601,8 @@ func _test_locker() -> void:
 
 
 func _test_catch() -> void:
+	# Eigene Vorbedingung (Test läuft auch einzeln): Lauscher-KI an.
+	alien.ai_enabled = true
 	place_player(cell(12, 12), Vector3.RIGHT)
 	reset_alien(cell(16, 12))
 	alien.state_machine.transition_to(&"hunt", {"position": cell(12, 12)})

@@ -21,8 +21,28 @@ const CONE_SEGMENTS: int = 24
 ## Länge und Material des Lichtkegel-Meshes (Stufe „Niedrig").
 @export var beam_length: float = 7.0
 @export var beam_material: Material
+@export_group("Schwacher Akku (P3-07)")
+## Unter diesem Akkuanteil wird das Licht gelblicher und flackert.
+@export var low_share: float = 0.2
+## Farbe bei leerem Akku (warm, gelblich).
+@export var low_color: Color = Color(1.0, 0.78, 0.42)
+## Helligkeit bei leerem Akku (Anteil der normalen).
+@export var low_energy_factor: float = 0.6
+## Flackern: Helligkeit während eines Aussetzers, Dauer und Pausen (Sekunden).
+@export var flicker_dip: float = 0.25
+@export var flicker_duration: float = 0.07
+@export var flicker_gap_min: float = 0.4
+@export var flicker_gap_max: float = 2.2
 
+## Akkuanteil 0..1 (setzt der Spieler, "call down").
+var battery_share: float = 1.0
+## Zählt Aussetzer (für Tests).
+var flicker_events: int = 0
 var _beam: MeshInstance3D = null
+var _base_color: Color = Color.WHITE
+var _base_energy: float = 1.0
+var _flicker_left: float = 0.0
+var _flicker_gap: float = 1.0
 
 
 func _ready() -> void:
@@ -47,6 +67,8 @@ func _exit_tree() -> void:
 func apply_style() -> void:
 	var palette: ArtPalette = ArtPalette.current()
 	var preset: QualityPreset = GameSettings.get_quality_preset()
+	_base_color = palette.flashlight
+	_base_energy = palette.flashlight_energy
 	light.light_color = palette.flashlight
 	light.light_energy = palette.flashlight_energy
 	light.spot_angle = half_angle_deg
@@ -58,6 +80,34 @@ func apply_style() -> void:
 		afterglow.light_energy = palette.flashlight_spill_energy
 	if _beam != null:
 		_beam.visible = preset.beam_mesh
+
+
+## Schwacher Akku: gelblicher, dunkler und mit Aussetzern (höchstens FlickerLight.MAX_FLASHES_PER_SECOND;
+## mit „Lichtblitze aus" kein Flackern, nur die Farbe).
+func _process(delta: float) -> void:
+	if light == null:
+		return
+	var weak: float = get_weakness()
+	var energy: float = _base_energy * lerpf(1.0, low_energy_factor, weak)
+	light.light_color = _base_color.lerp(low_color, weak)
+	if weak > 0.0 and light.visible and not GameSettings.flashes_off:
+		_flicker_gap -= delta
+		if _flicker_gap <= 0.0:
+			_flicker_left = flicker_duration
+			flicker_events += 1
+			var gap: float = lerpf(flicker_gap_max, flicker_gap_min, weak)
+			_flicker_gap = maxf(randf_range(gap * 0.6, gap * 1.4), 1.0 / FlickerLight.MAX_FLASHES_PER_SECOND)
+	else:
+		_flicker_left = 0.0
+	if _flicker_left > 0.0:
+		_flicker_left -= delta
+		energy *= flicker_dip
+	light.light_energy = energy
+
+
+## 0 = Akku über der Schwelle, 1 = leer.
+func get_weakness() -> float:
+	return clampf(1.0 - battery_share / low_share, 0.0, 1.0) if low_share > 0.0 else 0.0
 
 
 ## Lichtkegel-Mesh entlang -Z des Lichts, Spitze in der Lampe.

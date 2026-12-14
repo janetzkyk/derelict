@@ -35,6 +35,7 @@
 [ext_resource type="Texture2D" path="res://assets/decals/ambientcg/Leaking016A/leaking016a_decal.png" id="t_leak16"]
 [ext_resource type="Texture2D" path="res://assets/decals/ambientcg/Leaking019A/leaking019a_decal.png" id="t_leak19"]
 [ext_resource type="Resource" path="res://resources/levels/slice_dressing.tres" id="d_dress"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/slice_footsteps.tres" id="f_steps"]
 
 [node name="SliceLevel" type="Node3D" node_paths=PackedStringArray("slice")]
 script = ExtResource("1_level")
@@ -44,6 +45,7 @@ spawn_documents = Array[ExtResource("6_docdata")]([ExtResource("d_story_departur
 document_scene = ExtResource("7_docscene")
 theme = ExtResource("3_theme")
 dressing = ExtResource("d_dress")
+footstep_surfaces = ExtResource("f_steps")
 always_lit_rooms = PackedStringArray("ROOM_CRYO", "ROOM_POD_DECK")
 decal_textures = Array[Texture2D]([ExtResource("t_grime"), ExtResource("t_leak12"), ExtResource("t_leak16"), ExtResource("t_leak19")])
 bottle_data = ExtResource("4_bottle")

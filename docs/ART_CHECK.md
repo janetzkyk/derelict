@@ -2,18 +2,18 @@
 
 Automatisch erzeugt von `--test=art` (ArtCheck, Budgets: `res://resources/art/budgets.tres`).
 
-- Texturen geprüft: 84
-- Modelle geprüft: 33
-- Geschätzter Texturspeicher: 164 MB
+- Texturen geprüft: 81
+- Modelle geprüft: 44
+- Geschätzter Texturspeicher: 148 MB
 - Verstöße: 5
 
 ## Verstöße
 
+- Modell über Budget: res://assets/models/biotech/ess_Prop_Barrel2_Closed.gltf 4180 Dreiecke (Kategorie small_prop, max 1500)
 - Modell über Budget: res://assets/models/biotech/mega_Column_Pipes.gltf 6480 Dreiecke (Kategorie medium_prop, max 6000)
 - Modell über Budget: res://assets/models/items/item_Prop_Ammo_Closed.gltf 2316 Dreiecke (Kategorie small_prop, max 1500)
 - Modell über Budget: res://assets/models/items/item_Prop_Grenade.gltf 1712 Dreiecke (Kategorie small_prop, max 1500)
 - Modell über Budget: res://assets/models/items/item_Prop_HealthPack.gltf 2380 Dreiecke (Kategorie small_prop, max 1500)
-- Modell über Budget: res://assets/models/items/item_Prop_Mine.gltf 2001 Dreiecke (Kategorie small_prop, max 1500)
 
 ## Alle geprüften Dateien
 
@@ -68,6 +68,9 @@ Automatisch erzeugt von `--test=art` (ArtCheck, Budgets: `res://resources/art/bu
 - res://assets/materials/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg  1024x1024  [tileable, max 1024]
 - res://assets/materials/blue_metal_plate/blue_metal_plate_palette_albedo.jpg  1024x1024  [tileable, max 1024]
 - res://assets/materials/blue_metal_plate/blue_metal_plate_rough_1k.jpg  1024x1024  [tileable, max 1024]
+- res://assets/models/biotech/ess_Prop_Barrel2_Closed.gltf  4180 Dreiecke  [small_prop, max 1500]
+- res://assets/models/biotech/ess_Prop_Chair.gltf  1134 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/ess_Prop_Desk_L.gltf  686 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/ess_Prop_Desk_Medium.gltf  504 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/ess_Prop_HealthPack_Tube.gltf  340 Dreiecke  [small_prop, max 1500]
 - res://assets/models/biotech/ess_Prop_Locker.gltf  424 Dreiecke  [medium_prop, max 6000]
@@ -75,12 +78,22 @@ Automatisch erzeugt von `--test=art` (ArtCheck, Budgets: `res://resources/art/bu
 - res://assets/models/biotech/ess_Prop_Shelves_WideTall.gltf  4360 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Column_Pipes.gltf  6480 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Column_Round.gltf  572 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_Decal_Dashes.gltf  2 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_Decal_X.gltf  2 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Prop_AccessPoint.gltf  738 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Prop_Barrel_Large.gltf  502 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_Prop_Cable_1.gltf  2632 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_Prop_Cable_3.gltf  5264 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Prop_Chest.gltf  324 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Prop_Computer.gltf  519 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Prop_Crate3.gltf  204 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_Prop_Crate4.gltf  972 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_Prop_PipeHolder.gltf  4390 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_Prop_Vent_Big.gltf  328 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/mega_Prop_Vent_Wide.gltf  208 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_WallAstra_Straight.gltf  355 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_WallAstra_Straight_Divided.gltf  328 Dreiecke  [medium_prop, max 6000]
+- res://assets/models/biotech/mega_WallBand_Straight.gltf  10 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/biotech/textures/T_Decals.png  2000x2000  [decal, max 2048]
 - res://assets/models/biotech/textures/T_PaddedWall_BaseColor.png  1024x1024  [tileable, max 1024]
 - res://assets/models/biotech/textures/T_PaddedWall_Normal.png  1024x1024  [tileable, max 1024]
@@ -101,8 +114,6 @@ Automatisch erzeugt von `--test=art` (ArtCheck, Budgets: `res://resources/art/bu
 - res://assets/models/items/item_Prop_Grenade.gltf  1712 Dreiecke  [small_prop, max 1500]
 - res://assets/models/items/item_Prop_HealthPack.gltf  2380 Dreiecke  [small_prop, max 1500]
 - res://assets/models/items/item_Prop_KeyCard.gltf  722 Dreiecke  [small_prop, max 1500]
-- res://assets/models/items/item_Prop_Mine.gltf  2001 Dreiecke  [small_prop, max 1500]
-- res://assets/models/items/item_Prop_Mug.gltf  552 Dreiecke  [small_prop, max 1500]
 - res://assets/models/items/textures/T_Guns_Batch1_BaseColor.png  1024x1024  [prop, max 1024]
 - res://assets/models/items/textures/T_Guns_Batch1_Normal.png  1024x1024  [prop, max 1024]
 - res://assets/models/items/textures/T_Guns_Batch1_ORM.png  1024x1024  [prop, max 1024]
@@ -112,9 +123,6 @@ Automatisch erzeugt von `--test=art` (ArtCheck, Budgets: `res://resources/art/bu
 - res://assets/models/items/textures/T_Props_Batch2_BaseColor.png  1024x1024  [prop, max 1024]
 - res://assets/models/items/textures/T_Props_Batch2_Normal.png  1024x1024  [prop, max 1024]
 - res://assets/models/items/textures/T_Props_Batch2_ORM.png  1024x1024  [prop, max 1024]
-- res://assets/models/items/textures/T_Trim_03_BaseColor.png  2048x2048  [trim, max 2048]
-- res://assets/models/items/textures/T_Trim_03_Normal.png  2048x2048  [trim, max 2048]
-- res://assets/models/items/textures/T_Trim_03_ORM.png  2048x2048  [trim, max 2048]
 - res://assets/models/lauscher/spider.fbx  2712 Dreiecke  [alien, max 25000]
 - res://assets/models/polyhaven/steel_frame_shelves_01/steel_frame_shelves_01_1k.gltf  4348 Dreiecke  [medium_prop, max 6000]
 - res://assets/models/polyhaven/steel_frame_shelves_01/textures/steel_frame_shelves_01_arm_1k.jpg  1024x1024  [prop, max 1024]
@@ -132,5 +140,5 @@ Automatisch erzeugt von `--test=art` (ArtCheck, Budgets: `res://resources/art/bu
 - res://assets/models/polyhaven/vintage_spacecraft_instrument/textures/vintage_spacecraft_instrument_diff_1k.jpg  1024x1024  [prop, max 1024]
 - res://assets/models/polyhaven/vintage_spacecraft_instrument/textures/vintage_spacecraft_instrument_nor_gl_1k.jpg  1024x1024  [prop, max 1024]
 - res://assets/models/polyhaven/vintage_spacecraft_instrument/vintage_spacecraft_instrument_1k.gltf  13279 Dreiecke  [hero, max 20000]
-- res://scenes/escape/escape_pod.tscn  3496 Dreiecke  [hero, max 20000]
-- res://scenes/props/cryo_pod.tscn  3468 Dreiecke  [hero, max 20000]
+- res://scenes/escape/escape_pod.tscn  3440 Dreiecke  [hero, max 20000]
+- res://scenes/props/cryo_pod.tscn  2864 Dreiecke  [hero, max 20000]

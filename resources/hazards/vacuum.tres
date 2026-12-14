@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hazard_data.gd" id="1_h"]
+
+[resource]
+script = ExtResource("1_h")
+kind = &"vacuum"
+damage_per_second = 25.0
+protection_items = Array[StringName]([&"space_suit"])
+debug_color = Color(0.4, 0.6, 1, 0.25)

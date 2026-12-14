@@ -215,7 +215,7 @@ Jeder Fluchtweg ist eine Kette aus 3–5 Schritten quer über das Schiff. Pro Ru
 
 Regeln:
 
-- Fortschritt eines entdeckten Fluchtwegs ist am Schiffsplan-Terminal sichtbar.
+- Fortschritt eines entdeckten Fluchtwegs ist am Schiffsplan-Terminal sichtbar. **Ab Phase 3 ersetzt:** alle Fluchtwege sind ab Start spielbar, der Spieler wird nur über Hinweise in der Welt aufmerksam, Fortschritt zeigt nur der Zustand der Objekte; kein Questlog (siehe `docs/DERELICT_Phase3.md`, F5).
 - Teile mehrerer Wege dürfen überlappen (z. B. Brücken-Keycard).
 - Laute Schritte werden vorher angekündigt („Das wird laut. Fortfahren?“).
 
@@ -415,6 +415,7 @@ Jede Phase endet an einem Gate. Wird es nicht erreicht, wird an der Phase weiter
    - Gate: Ein Run von Start bis Flucht ist spielbar und von Fremden getestet; Art-Gate (AP-10) bestanden.
 3. **Phase 3 – Inhalte:** alle Sektionen aus dem `RoomModule`-Baukasten und den Trim-Sheets der Art Direction, ShipGenerator mit Seeds; 3 Aliens nach den Alien-Design-Richtlinien, alle 5 Fluchtwege, volle Itemliste; Lore-Dokumente.
    - Gate: feature-complete, jede Kombination aus Alien und Fluchtweg getestet.
+   - Arbeitspakete P3-01 bis P3-26 in drei Teilphasen (3a Schiff, 3b Aliens, 3c Fluchtwege/Items/Lore) mit eigenem Gate: `docs/DERELICT_Phase3.md`. Phase-2-Plan: `docs/DERELICT_Phase2.md`.
 4. **Phase 4 – Polish und Beta:** Balancing, Performance und erneute Prüfung der Art-Budgets, Steam-Deck-Verifizierung; Steam-Seite und Demo; Playtests.
    - Gate: keine Blocker-Bugs, Demo-Feedback eingearbeitet.
 5. **Phase 5 – Release und Updates:** Launch auf Steam; erstes großes Update: Koop bis 4 Spieler; danach Mimik, Koloss und weitere Fluchtwege.
@@ -449,7 +450,7 @@ Zehn Aufgaben in fester Reihenfolge, alles in Graubox-Optik (einfache Formen, ke
 ### P1-02 Spielerbewegung
 
 - `player.tscn`: `CharacterBody3D`, Kapsel-Kollision, Platzhalter-Modell.
-- Tempo: schleichen 1,5 m/s, gehen 3 m/s, sprinten 5,5 m/s. Ausdauer 100, Sprint verbraucht 20/s, Regeneration 15/s nach 1 s Pause.
+- Tempo: schleichen 1,5 m/s, gehen 2 m/s (bis 2026-12-14: 3 m/s, sah nach Joggen aus), sprinten 5,5 m/s. Ausdauer 100, Sprint verbraucht 20/s, Regeneration 15/s nach 1 s Pause.
 - Blickrichtung folgt der Maus (Raycast auf die Bodenebene) oder dem rechten Stick, unabhängig von der Laufrichtung.
 - **Prüfung:** Alle drei Tempi funktionieren mit Tastatur und Controller; Sprint stoppt bei Ausdauer 0.
 

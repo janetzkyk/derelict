@@ -4,24 +4,10 @@
 [ext_resource type="Material" path="res://resources/art/materials/hazard_stripes.tres" id="2_hazard"]
 [ext_resource type="Material" path="res://resources/art/materials/brushed_steel.tres" id="3_steel"]
 [ext_resource type="Script" path="res://scripts/art/status_lamp.gd" id="4_lamp"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_pod"]
-radius = 1.0
-height = 4.2
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/meshes/escape_pod.res" id="5_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_pod"]
 size = Vector3(2.0, 2.0, 4.2)
-
-[sub_resource type="StandardMaterial3D" id="Mat_pod"]
-albedo_color = Color(0.29, 0.333, 0.376, 1)
-roughness = 0.5
-
-[sub_resource type="BoxMesh" id="BoxMesh_hatch"]
-size = Vector3(0.08, 0.9, 1.2)
-
-[sub_resource type="StandardMaterial3D" id="Mat_hatch"]
-albedo_color = Color(0.1686, 0.1765, 0.1882, 1)
-roughness = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_rail"]
 size = Vector3(0.18, 0.08, 5.6)
@@ -44,14 +30,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape_pod")
 
 [node name="Mesh" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1, 0)
-mesh = SubResource("CapsuleMesh_pod")
-surface_material_override/0 = SubResource("Mat_pod")
-
-[node name="Hatch" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.0, 0)
-mesh = SubResource("BoxMesh_hatch")
-surface_material_override/0 = SubResource("Mat_hatch")
+mesh = ExtResource("5_model")
 
 [node name="RailLeft" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.04, 0)
@@ -74,6 +53,6 @@ mesh = SubResource("PlaneMesh_hazard")
 surface_material_override/0 = ExtResource("2_hazard")
 
 [node name="StatusLamp" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.06, 1.62, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.45, 0.82)
 script = ExtResource("4_lamp")
 power_section = &"pod_deck"

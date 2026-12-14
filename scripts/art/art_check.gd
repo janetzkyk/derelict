@@ -14,6 +14,9 @@ const ROOTS: PackedStringArray = [
 	"res://scenes/ui/hud.tscn",
 	"res://scenes/fx/jumpscare.tscn",
 	"res://scenes/ui/main_menu.tscn",
+	# Phase 3a: Raum-Baukasten und Deck-Karte (P3-01)
+	"res://resources/art/kit/kit_library.tres",
+	"res://scenes/levels/ship/deck_level.tscn",
 ]
 const TEXTURE_EXTENSIONS: PackedStringArray = ["png", "jpg", "jpeg", "tga", "webp", "exr", "hdr", "bmp", "svg"]
 const MODEL_EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "blend"]

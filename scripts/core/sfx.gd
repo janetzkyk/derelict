@@ -21,6 +21,19 @@ const BANK: Dictionary = {
 		"player_step_metal_12"], "pitch": 1.06, "db": 1.5},
 	&"step_soft": {"files": ["player_step_soft_01", "player_step_soft_02", "player_step_soft_03",
 		"player_step_soft_04"], "pitch": 1.05, "db": 1.0},
+	# Untergründe (abgeleitet aus den Metall-/Soft-Aufnahmen, tools/footstep_render.py).
+	&"step_tile": {"files": ["player_step_tile_01", "player_step_tile_02", "player_step_tile_03",
+		"player_step_tile_04", "player_step_tile_05", "player_step_tile_06"], "pitch": 1.06, "db": 1.5},
+	&"step_tile_soft": {"files": ["player_step_tile_soft_01", "player_step_tile_soft_02",
+		"player_step_tile_soft_03", "player_step_tile_soft_04"], "pitch": 1.05, "db": 1.0},
+	&"step_plate": {"files": ["player_step_plate_01", "player_step_plate_02", "player_step_plate_03",
+		"player_step_plate_04", "player_step_plate_05", "player_step_plate_06"], "pitch": 1.05, "db": 1.5},
+	&"step_plate_soft": {"files": ["player_step_plate_soft_01", "player_step_plate_soft_02",
+		"player_step_plate_soft_03", "player_step_plate_soft_04"], "pitch": 1.05, "db": 1.0},
+	&"step_grate": {"files": ["player_step_grate_01", "player_step_grate_02", "player_step_grate_03",
+		"player_step_grate_04", "player_step_grate_05", "player_step_grate_06"], "pitch": 1.07, "db": 1.5},
+	&"step_grate_soft": {"files": ["player_step_grate_soft_01", "player_step_grate_soft_02",
+		"player_step_grate_soft_03", "player_step_grate_soft_04"], "pitch": 1.06, "db": 1.0},
 	&"flashlight": {"files": ["player_flashlight_click"], "pitch": 1.04, "db": 0.5},
 	&"throw": {"files": ["player_throw_whoosh"], "pitch": 1.08, "db": 1.0},
 	&"locker": {"files": ["locker_open"], "pitch": 1.03, "db": 0.5},
@@ -40,6 +53,7 @@ const BANK: Dictionary = {
 const FALLBACK: Dictionary = {
 	&"step_soft": &"step", &"flashlight": &"click", &"throw": &"door", &"locker_close": &"locker",
 	&"growl": &"thump", &"hunt_scream": &"scream",
+	&"step_tile_soft": &"step_tile", &"step_plate_soft": &"step_plate", &"step_grate_soft": &"step_grate",
 }
 ## Dauer der synthetischen Klänge in Sekunden.
 const CLICK_LENGTH: float = 0.012
@@ -47,6 +61,15 @@ const CLICK_GAP: float = 0.05
 const CLICK_COUNT: int = 3
 const THUMP_LENGTH: float = 0.18
 const STEP_LENGTH: float = 0.07
+## Synthetische Untergrund-Schritte (Rückfall): Länge, Resonanzen (Hz) und Abklingraten.
+const STEP_TILE_LENGTH: float = 0.06
+const STEP_TILE_RING_HZ: float = 2650.0
+const STEP_PLATE_LENGTH: float = 0.25
+const STEP_PLATE_MODES_HZ: Array[float] = [212.0, 468.0, 731.0, 1186.0]
+const STEP_GRATE_LENGTH: float = 0.28
+const STEP_GRATE_RATTLES: int = 4
+const STEP_GRATE_RATTLE_GAP: float = 0.025
+const STEP_GRATE_BODY_HZ: float = 112.0
 const STATIC_LENGTH: float = 1.0
 const SHATTER_LENGTH: float = 0.5
 const DOOR_LENGTH: float = 0.45
@@ -75,7 +98,7 @@ static func thump() -> AudioStream:
 	return _sound(&"thump")
 
 
-## Spielerschritt auf Metall (Gehen/Sprinten).
+## Spielerschritt auf Metall-Bodenplatten (Gehen/Sprinten). Untergründe: get_sound().
 static func step() -> AudioStream:
 	return _sound(&"step")
 
@@ -83,6 +106,11 @@ static func step() -> AudioStream:
 ## Leiser Spielerschritt (Schleichen).
 static func step_soft() -> AudioStream:
 	return _sound(&"step_soft")
+
+
+## Beliebiger Klang der Bank per Name (z. B. aus FootstepSurface.step_sound).
+static func get_sound(sound_name: StringName) -> AudioStream:
+	return _sound(sound_name)
 
 
 static func flashlight_click() -> AudioStream:
@@ -237,6 +265,32 @@ static func _build(sound_name: StringName) -> AudioStreamWAV:
 			for i: int in _samples(STEP_LENGTH):
 				var t: float = float(i) / MIX_RATE
 				samples.append((noise.randf() * 2.0 - 1.0) * exp(-t * 70.0) * 0.35)
+		&"step_tile":
+			# Harter, kurzer Klick auf Fliesen.
+			for i: int in _samples(STEP_TILE_LENGTH):
+				var t: float = float(i) / MIX_RATE
+				var env: float = exp(-t * 110.0)
+				samples.append(((noise.randf() * 2.0 - 1.0) * 0.4 + sin(TAU * STEP_TILE_RING_HZ * t) * 0.15) * env)
+		&"step_plate":
+			# Schwerer Schlag auf Riffelblech mit Plattenresonanz.
+			for i: int in _samples(STEP_PLATE_LENGTH):
+				var t: float = float(i) / MIX_RATE
+				var ring: float = 0.0
+				for m: int in STEP_PLATE_MODES_HZ.size():
+					ring += sin(TAU * STEP_PLATE_MODES_HZ[m] * t) * exp(-t * (14.0 + 8.0 * m)) * 0.12
+				samples.append((noise.randf() * 2.0 - 1.0) * exp(-t * 60.0) * 0.35 + ring)
+		&"step_grate":
+			# Gitterrost: Aufsetzen, klappernde Stäbe, hohler Schacht.
+			var n: int = _samples(STEP_GRATE_LENGTH)
+			for i: int in n:
+				var t: float = float(i) / MIX_RATE
+				var hit: float = (noise.randf() * 2.0 - 1.0) * exp(-t * 70.0) * 0.3
+				var rattle: float = 0.0
+				for r: int in STEP_GRATE_RATTLES:
+					var rt: float = t - STEP_GRATE_RATTLE_GAP * (r + 1)
+					if rt >= 0.0:
+						rattle += (noise.randf() * 2.0 - 1.0) * exp(-rt * 400.0) * 0.25
+				samples.append(hit + rattle + sin(TAU * STEP_GRATE_BODY_HZ * t) * exp(-t * 14.0) * 0.2)
 		&"static":
 			# Gefiltertes, leicht wabberndes Rauschen mit Pfeifton (Funkrauschen).
 			var lp: float = 0.0

@@ -1,0 +1,429 @@
+[gd_resource type="Resource" script_class="KitLibrary" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/decal_atlas.gd" id="1_5n85p"]
+[ext_resource type="Texture2D" path="res://assets/decals/decal_atlas.png" id="2_6jvvu"]
+[ext_resource type="Script" path="res://scripts/resources/kit_style.gd" id="3_mdbgs"]
+[ext_resource type="Script" path="res://scripts/resources/kit_part.gd" id="4_q6c7k"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallAstra_Straight_Flat.gltf" id="5_fntpc"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallAstra_Straight.gltf" id="6_umrk0"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallBand_Straight.gltf" id="7_toqcv"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallAstra_Straight_Divided.gltf" id="8_jdguc"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallAstra_Straight_Window.gltf" id="9_sjwj1"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallWindow_Straight.gltf" id="10_oej76"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_WallBand_Straight_Broken.gltf" id="11_tvydh"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Column_Simple.gltf" id="12_c8dkf"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Column_Astra.gltf" id="13_1bis7"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Column_Round.gltf" id="14_c5ndr"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/bulkhead_frame.res" id="15_q5b3o"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Door_Frame_Square.gltf" id="16_t6wft"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Platform_Simple.gltf" id="17_tdxnu"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Platform_Metal.gltf" id="18_w8pgq"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Platform_Squares.gltf" id="19_0knim"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Platform_3Plates.gltf" id="20_cp1p2"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Platform_DarkPlates.gltf" id="21_t57gr"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_BottomMetal_Straight.gltf" id="22_rrfxw"]
+[ext_resource type="PackedScene" path="res://assets/models/biotech/mega_Prop_Vent_Big.gltf" id="23_y5wiw"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/pipe_straight.res" id="24_vn3yo"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/pipe_bend.res" id="25_msy4f"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/pipe_t.res" id="26_24wmk"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/pipe_valve.res" id="27_u4oou"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/cable_duct.res" id="28_uhmhb"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/cage_lamp.res" id="29_23fjk"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/emergency_light.res" id="30_r3h4o"]
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/kit/terminal_niche.res" id="31_ws30k"]
+[ext_resource type="Script" path="res://scripts/resources/kit_library.gd" id="32_khvlt"]
+
+[sub_resource type="Resource" id="Resource_reodh"]
+script = ExtResource("1_5n85p")
+texture = ExtResource("2_6jvvu")
+regions = {
+"arrows": Rect2(0.51708984, 0.1875, 0.09082031, 0.0625),
+"blood": Rect2(0.5, 0.25, 0.25, 0.25),
+"cross": Rect2(0.6875, 0.18945313, 0.0625, 0.05859375),
+"digits": Rect2(0.013183594, 0.75, 0.47314453, 0.0625),
+"drag_marks": Rect2(0.5, 0.5, 0.5, 0.25),
+"grime": Rect2(0.25, 0.5, 0.25, 0.25),
+"hazard": Rect2(0, 0.1875, 0.5, 0.0625),
+"letters": Rect2(0.5, 0.75097656, 0.25, 0.060058594),
+"logo": Rect2(0, 0.30029297, 0.25, 0.14892578),
+"oil": Rect2(0.25, 0.25, 0.25, 0.25),
+"scratches": Rect2(0, 0.5, 0.25, 0.25),
+"sign_authorized": Rect2(0.0053710938, 0.125, 0.48876953, 0.0625),
+"sign_caution": Rect2(0.083984375, 0, 0.33154297, 0.125),
+"sign_unlock": Rect2(0.5136719, 0.125, 0.22216797, 0.0625),
+"sign_warning": Rect2(0.5839844, 0, 0.33154297, 0.125),
+"slime": Rect2(0.75, 0.25, 0.25, 0.25),
+"stripes_white": Rect2(0.75878906, 0.125, 0.23242188, 0.06201172),
+"warning_icon": Rect2(0.625, 0.18847656, 0.06201172, 0.060058594)
+}
+tints = {
+"sign_caution": Color(0.95, 0.85, 0.55, 1),
+"sign_warning": Color(0.95, 0.55, 0.45, 1)
+}
+
+[sub_resource type="Resource" id="Resource_rwham"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_panel", &"wall_plain"])
+wall_weights = PackedFloat32Array(1, 1)
+protrusion = 0.3
+decals = PackedStringArray("grime")
+
+[sub_resource type="Resource" id="Resource_xtt1t"]
+script = ExtResource("4_q6c7k")
+id = &"wall_plain"
+scene = ExtResource("5_fntpc")
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_evt8l"]
+script = ExtResource("4_q6c7k")
+id = &"wall_panel"
+scene = ExtResource("6_umrk0")
+native_height = 3.03
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_xdupr"]
+script = ExtResource("4_q6c7k")
+id = &"wall_pipes"
+scene = ExtResource("7_toqcv")
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_3gdcs"]
+script = ExtResource("4_q6c7k")
+id = &"wall_vent"
+scene = ExtResource("8_jdguc")
+native_height = 3.03
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_56bv6"]
+script = ExtResource("4_q6c7k")
+id = &"wall_window"
+scene = ExtResource("9_sjwj1")
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_ntvih"]
+script = ExtResource("4_q6c7k")
+id = &"wall_window_frame"
+scene = ExtResource("10_oej76")
+native_height = 3.19
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_q3pnj"]
+script = ExtResource("4_q6c7k")
+id = &"wall_damaged"
+scene = ExtResource("11_tvydh")
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_3viy5"]
+script = ExtResource("4_q6c7k")
+id = &"corner_inner"
+category = 1
+scene = ExtResource("12_c8dkf")
+native_length = 1.0
+native_height = 5.0
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_uhs1f"]
+script = ExtResource("4_q6c7k")
+id = &"corner_outer"
+category = 2
+scene = ExtResource("13_1bis7")
+native_length = 1.0
+native_height = 3.03
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_722ep"]
+script = ExtResource("4_q6c7k")
+id = &"wall_end"
+category = 3
+scene = ExtResource("14_c5ndr")
+native_length = 1.0
+native_height = 5.0
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_bs2qv"]
+script = ExtResource("4_q6c7k")
+id = &"bulkhead_frame"
+category = 4
+mesh = ExtResource("15_q5b3o")
+native_length = 1.0
+native_height = 1.0
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_h6t3h"]
+script = ExtResource("4_q6c7k")
+id = &"bulkhead_frame_large"
+category = 4
+scene = ExtResource("16_t6wft")
+native_length = 4.85
+native_height = 5.0
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_t3ua3"]
+script = ExtResource("4_q6c7k")
+id = &"floor_plain"
+category = 6
+scene = ExtResource("17_tdxnu")
+native_height = 0.0
+stretch_height = false
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_24tvv"]
+script = ExtResource("4_q6c7k")
+id = &"floor_checker"
+category = 6
+scene = ExtResource("18_w8pgq")
+native_height = 0.0
+stretch_height = false
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_56a1y"]
+script = ExtResource("4_q6c7k")
+id = &"floor_grate"
+category = 6
+scene = ExtResource("19_0knim")
+native_height = 0.0
+stretch_height = false
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_yukn4"]
+script = ExtResource("4_q6c7k")
+id = &"floor_plates"
+category = 6
+scene = ExtResource("20_cp1p2")
+native_height = 0.0
+stretch_height = false
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_6td7x"]
+script = ExtResource("4_q6c7k")
+id = &"floor_dark"
+category = 6
+scene = ExtResource("21_t57gr")
+native_height = 0.0
+stretch_height = false
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_2cdtb"]
+script = ExtResource("4_q6c7k")
+id = &"floor_edge"
+category = 7
+scene = ExtResource("22_rrfxw")
+native_height = 0.0
+stretch_height = false
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_lftp0"]
+script = ExtResource("4_q6c7k")
+id = &"floor_vent"
+category = 13
+scene = ExtResource("23_y5wiw")
+native_length = 2.0
+native_height = 0.0
+stretch_height = false
+source = "Quaternius Modular SciFi MegaKit, CC0"
+
+[sub_resource type="Resource" id="Resource_0ev33"]
+script = ExtResource("4_q6c7k")
+id = &"pipe_straight"
+category = 8
+mesh = ExtResource("24_vn3yo")
+native_length = 1.0
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_ddf0t"]
+script = ExtResource("4_q6c7k")
+id = &"pipe_bend"
+category = 8
+mesh = ExtResource("25_msy4f")
+native_length = 1.0
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_vyiwy"]
+script = ExtResource("4_q6c7k")
+id = &"pipe_t"
+category = 8
+mesh = ExtResource("26_24wmk")
+native_length = 1.0
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_3somf"]
+script = ExtResource("4_q6c7k")
+id = &"pipe_valve"
+category = 8
+mesh = ExtResource("27_u4oou")
+native_length = 1.0
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_oi4ff"]
+script = ExtResource("4_q6c7k")
+id = &"cable_duct"
+category = 9
+mesh = ExtResource("28_uhmhb")
+native_length = 1.0
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_uworv"]
+script = ExtResource("4_q6c7k")
+id = &"cage_lamp"
+category = 10
+mesh = ExtResource("29_23fjk")
+native_length = 0.3
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_g5olj"]
+script = ExtResource("4_q6c7k")
+id = &"emergency_light"
+category = 11
+mesh = ExtResource("30_r3h4o")
+native_length = 0.2
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_bdnm0"]
+script = ExtResource("4_q6c7k")
+id = &"terminal_niche"
+category = 12
+mesh = ExtResource("31_ws30k")
+native_length = 1.0
+native_height = 0.0
+stretch_height = false
+source = "eigen (tools/kit_build.gd)"
+
+[sub_resource type="Resource" id="Resource_3o27j"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_vent", &"wall_plain", &"wall_window"])
+wall_weights = PackedFloat32Array(3, 2, 1)
+tint = Color(0.70980394, 0.69411767, 0.6509804, 1)
+protrusion = 0.44
+decals = PackedStringArray("sign_caution", "scratches")
+
+[sub_resource type="Resource" id="Resource_aach5"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_panel", &"wall_pipes", &"wall_damaged"])
+wall_weights = PackedFloat32Array(3, 3, 1)
+floor_part = &"floor_checker"
+protrusion = 0.44
+pipes = true
+cable_duct = true
+decals = PackedStringArray("oil", "oil", "hazard", "sign_warning")
+
+[sub_resource type="Resource" id="Resource_afo7a"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_panel", &"wall_plain"])
+wall_weights = PackedFloat32Array(2, 1)
+floor_part = &"floor_plates"
+protrusion = 0.44
+cable_duct = true
+decals = PackedStringArray("hazard", "arrows", "sign_warning")
+
+[sub_resource type="Resource" id="Resource_ju517"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_window", &"wall_panel", &"wall_plain"])
+wall_weights = PackedFloat32Array(2, 2, 1)
+floor_part = &"floor_dark"
+protrusion = 0.3
+cable_duct = true
+decals = PackedStringArray("logo", "sign_authorized")
+
+[sub_resource type="Resource" id="Resource_uvleu"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_pipes", &"wall_panel", &"wall_damaged"])
+wall_weights = PackedFloat32Array(3, 2, 1)
+floor_part = &"floor_grate"
+protrusion = 0.44
+pipes = true
+cable_duct = true
+decals = PackedStringArray("hazard", "sign_warning", "warning_icon", "oil")
+
+[sub_resource type="Resource" id="Resource_6sho1"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_vent", &"wall_window_frame", &"wall_plain"])
+wall_weights = PackedFloat32Array(2, 1, 2)
+floor_part = &"floor_plain"
+tint = Color(0.70980394, 0.69411767, 0.6509804, 1)
+protrusion = 0.3
+decals = PackedStringArray("sign_caution", "slime")
+
+[sub_resource type="Resource" id="Resource_pvwbg"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_plain", &"wall_panel"])
+wall_weights = PackedFloat32Array(3, 1)
+floor_part = &"floor_plain"
+protrusion = 0.3
+decals = PackedStringArray("scratches", "grime")
+
+[sub_resource type="Resource" id="Resource_rg3ao"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_panel", &"wall_damaged", &"wall_pipes"])
+wall_weights = PackedFloat32Array(3, 1, 1)
+floor_part = &"floor_checker"
+protrusion = 0.44
+pipes = true
+decals = PackedStringArray("hazard", "arrows", "oil", "digits")
+
+[sub_resource type="Resource" id="Resource_ko643"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_window_frame", &"wall_vent"])
+wall_weights = PackedFloat32Array(1, 2)
+floor_part = &"floor_grate"
+protrusion = 0.3
+pipes = true
+decals = PackedStringArray("slime", "grime")
+
+[sub_resource type="Resource" id="Resource_sqgaw"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_pipes", &"wall_vent"])
+wall_weights = PackedFloat32Array(2, 2)
+floor_part = &"floor_grate"
+protrusion = 0.44
+pipes = true
+cable_duct = true
+decals = PackedStringArray("sign_warning", "grime")
+
+[sub_resource type="Resource" id="Resource_t76iu"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_panel", &"wall_plain"])
+wall_weights = PackedFloat32Array(1, 1)
+floor_part = &"floor_checker"
+protrusion = 0.3
+decals = PackedStringArray("hazard", "sign_warning", "sign_unlock")
+
+[sub_resource type="Resource" id="Resource_6idbo"]
+script = ExtResource("3_mdbgs")
+wall_parts = Array[StringName]([&"wall_pipes", &"wall_panel", &"wall_plain"])
+wall_weights = PackedFloat32Array(2, 2, 1)
+cable_duct = true
+decals = PackedStringArray("arrows", "stripes_white", "scratches")
+
+[resource]
+script = ExtResource("32_khvlt")
+parts = Array[ExtResource("4_q6c7k")]([SubResource("Resource_xtt1t"), SubResource("Resource_evt8l"), SubResource("Resource_xdupr"), SubResource("Resource_3gdcs"), SubResource("Resource_56bv6"), SubResource("Resource_ntvih"), SubResource("Resource_q3pnj"), SubResource("Resource_3viy5"), SubResource("Resource_uhs1f"), SubResource("Resource_722ep"), SubResource("Resource_bs2qv"), SubResource("Resource_h6t3h"), SubResource("Resource_t3ua3"), SubResource("Resource_24tvv"), SubResource("Resource_56a1y"), SubResource("Resource_yukn4"), SubResource("Resource_6td7x"), SubResource("Resource_2cdtb"), SubResource("Resource_lftp0"), SubResource("Resource_0ev33"), SubResource("Resource_ddf0t"), SubResource("Resource_vyiwy"), SubResource("Resource_3somf"), SubResource("Resource_oi4ff"), SubResource("Resource_uworv"), SubResource("Resource_g5olj"), SubResource("Resource_bdnm0")])
+styles = {
+"airlock": SubResource("Resource_t76iu"),
+"bridge": SubResource("Resource_ju517"),
+"corridor": SubResource("Resource_6idbo"),
+"crew_quarters": SubResource("Resource_pvwbg"),
+"engineering": SubResource("Resource_aach5"),
+"hangar": SubResource("Resource_rg3ao"),
+"hydroponics": SubResource("Resource_ko643"),
+"life_support": SubResource("Resource_sqgaw"),
+"medbay": SubResource("Resource_3o27j"),
+"pod_deck": SubResource("Resource_afo7a"),
+"reactor_core": SubResource("Resource_uvleu"),
+"research_lab": SubResource("Resource_6sho1")
+}
+default_style = SubResource("Resource_rwham")
+decal_atlas = SubResource("Resource_reodh")

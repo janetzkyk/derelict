@@ -20,6 +20,9 @@ const FLOOR_CELL: String = "."
 @export var document_scene: PackedScene
 ## Demo-Ausbau: Kit-Wandverkleidung, Möbel und Bodenkram (leer = Art-Pass-Optik).
 @export var dressing: LevelDressing
+## Raum-Baukasten (P3-01): Wände, Ecken, Bodenplatten, Rohre, Decals aus Kit-Teilen statt
+## Kästen und Wandmodulen. Leer = bisherige Optik. Rein visuell (Kollision/Navmesh gleich).
+@export var kit: KitLibrary
 
 @export_group("Look (P2-02)")
 ## Eine ReflectionProbe pro Raum (wird nur einmal gerendert; auf „Niedrig" aus).
@@ -64,6 +67,8 @@ func _prepare_layout() -> void:
 ## Deko des Themes, dann der Demo-Ausbau (vor dem Navmesh-Bake, Möbel blockieren Wege).
 func _build_decor() -> void:
 	super._build_decor()
+	if kit != null and theme != null:
+		KitBuilder.build(self, kit)
 	if dressing != null and theme != null:
 		SliceDressing.build(self, dressing)
 
@@ -262,11 +267,12 @@ func _build_floors() -> void:
 		_add_box(r, -FLOOR_THICKNESS, 0.0, WORLD_LAYER, null, "CorridorFloor", false)
 	for r: Rect2i in shaft:
 		_add_box(r, -FLOOR_THICKNESS, 0.0, WORLD_LAYER, null, "ShaftFloor", false)
+	var covered: Dictionary = KitBuilder.build_floors(self, kit) if kit != null else {}
 	var by_cell: Dictionary = {}
 	for y: int in layout.get_height():
 		for x: int in layout.get_width():
 			var c := Vector2i(x, y)
-			if _is_floor_char(layout.get_cell(c)):
+			if _is_floor_char(layout.get_cell(c)) and not covered.has(c):
 				by_cell[c] = SliceArt.floor_material_at(self, c)
 	for m: Material in _unique_values(by_cell):
 		for r: Rect2i in _merge_cells(func(_ch: String, c: Vector2i) -> bool: return by_cell.get(c) == m):

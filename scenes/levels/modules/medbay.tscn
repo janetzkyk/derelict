@@ -73,6 +73,8 @@ kind = 1
 
 [node name="CryoPodStart" parent="." instance=ExtResource("s0")]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 5.5, 0, 3.4)
+lid_open = true
+occupied = false
 
 [node name="CryoPod2" parent="." instance=ExtResource("s0")]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 8.5, 0, 3.4)

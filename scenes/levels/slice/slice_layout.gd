@@ -23,8 +23,15 @@ const ANCHOR_EPSILON: float = 0.01
 @export var closures: PackedStringArray = PackedStringArray()
 ## Sektionen, die beim Start keinen Strom haben.
 @export var unpowered_at_start: Array[StringName] = []
+## Feste Lage einzelner Module (Schiffskarte, P3-02): "modul:drehungen:x:z" in Zellen. Solche
+## Module werden vor dem Andockplan gesetzt; das erste Modul ist dann nicht automatisch die Wurzel.
+@export var places: PackedStringArray = PackedStringArray()
 @export var wall_height: float = 2.6
 
+## Zelle, die nach dem Zusammensetzen zur Ecke (0, 0) des Layouts wurde (Rohkoordinaten der
+## Platzierung). Die Schiffskarte verschiebt ihre Decks um diesen Wert, damit alle Decks
+## dieselben Weltkoordinaten haben (Treppen übereinander).
+var origin_cell: Vector2i = Vector2i.ZERO
 ## module_id -> Placement
 var _placements: Dictionary = {}
 
@@ -42,7 +49,14 @@ func compose() -> LevelLayout:
 	if modules.is_empty():
 		push_error("SliceLayout ohne Module")
 		return null
-	place_root(modules[0])
+	for line: String in places:
+		var f: PackedStringArray = line.strip_edges().split(NAME_SEPARATOR)
+		if f.size() != 4:
+			push_error("Platzierung ungültig: %s" % line)
+			return null
+		place_module(find_module(StringName(f[0])), int(f[1]), Vector2i(int(f[2]), int(f[3])))
+	if places.is_empty():
+		place_root(modules[0])
 	for line: String in docks:
 		var parts: PackedStringArray = line.split(DOCK_SEPARATOR)
 		var a: PackedStringArray = parts[0].strip_edges().split(NAME_SEPARATOR)
@@ -73,8 +87,17 @@ func find_module(id: StringName) -> RoomModule:
 
 
 func place_root(module: RoomModule) -> void:
+	place_module(module, 0, Vector2i.ZERO)
+
+
+## Setzt ein Modul fest: gedreht um 	urns Vierteldrehungen, Ecke an Zelle offset (Rohkoordinaten).
+func place_module(module: RoomModule, turns: int, offset: Vector2i) -> void:
+	if module == null:
+		return
 	var p := Placement.new()
 	p.module = module
+	p.turns = posmod(turns, TURNS)
+	p.offset = offset
 	_placements[module.module_id] = p
 
 
@@ -196,6 +219,7 @@ func _build_layout() -> LevelLayout:
 		lo = Vector2i(mini(lo.x, p.offset.x), mini(lo.y, p.offset.y))
 		hi = Vector2i(maxi(hi.x, p.offset.x + rotated_size.x), maxi(hi.y, p.offset.y + rotated_size.y))
 	var dims: Vector2i = hi - lo
+	origin_cell = lo
 	var grid: Array[PackedStringArray] = []
 	for y: int in dims.y:
 		var row := PackedStringArray()

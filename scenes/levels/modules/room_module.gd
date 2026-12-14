@@ -21,6 +21,11 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEF
 @export var noise_factors: Dictionary = {}
 ## Rechteck des Wartungsschachts (nur im Schacht-Modul).
 @export var shaft_rect: Rect2i = Rect2i()
+## Deck des Moduls (P3-02, Index 0 = oberstes Deck). Die Slice-Karte hat nur Deck 0.
+@export var deck: int = 0
+## Kennung des Deck-Verbinders (Treppenhaus, Aufzug, Leiter): Module mit gleicher `link_id`
+## auf benachbarten Decks gehören zusammen. Leer = `module_id`.
+@export var link_id: StringName = &""
 
 
 func get_size() -> Vector2i:
@@ -41,7 +46,7 @@ func get_anchors() -> Array[Marker3D]:
 	var out: Array[Marker3D] = []
 	for child: Node in get_children():
 		var m: Marker3D = child as Marker3D
-		if m == null or m is SpawnPoint:
+		if m == null or m is SpawnPoint or m is DeckConnector:
 			continue
 		for prefix: String in ANCHOR_PREFIXES:
 			if String(m.name).begins_with(prefix):
@@ -70,4 +75,13 @@ func get_spawn_points() -> Array[SpawnPoint]:
 	for child: Node in get_children():
 		if child is SpawnPoint:
 			out.append(child as SpawnPoint)
+	return out
+
+
+## Deck-Anschlüsse (Treppe, Aufzug, Leiter) dieses Moduls.
+func get_connectors() -> Array[DeckConnector]:
+	var out: Array[DeckConnector] = []
+	for child: Node in get_children():
+		if child is DeckConnector:
+			out.append(child as DeckConnector)
 	return out

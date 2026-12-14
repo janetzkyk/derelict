@@ -7,6 +7,8 @@ extends Node3D
 ## resources/levels/) und wird beim Laden zu Geometrie; das Navmesh wird danach gebacken.
 
 signal navigation_ready
+## Alle Bauschritte erledigt (bei build_in_steps erst nach mehreren Frames).
+signal build_finished
 
 const DOOR_SCENE: PackedScene = preload("res://scenes/interactables/door.tscn")
 const LOCKER_SCENE: PackedScene = preload("res://scenes/interactables/hiding_spot.tscn")
@@ -30,8 +32,10 @@ const TEST_OBJECT_COLOR: Color = Color(0.2, 0.9, 1.0)
 const TEST_OBJECT_GLOW: float = 1.5
 const NAV_FILTER_MARGIN: float = 10.0
 const NAV_FILTER_BOTTOM: float = -1.0
-## Nur bis zu dieser Höhe wird gebacken, damit keine Navmesh-Inseln auf Wandkronen entstehen.
-const NAV_FILTER_HEIGHT: float = 3.0
+## Gebacken wird bis knapp unter die Wandkrone (keine Navmesh-Inseln auf Wänden). Hindernisse
+## müssen mit ihrer Oberseite darunter liegen: Geschnittene Kisten (früher 3 m Filter = 2 m Höhe,
+## Maschinen 2,2 m) sind für den Bake hohl, das Navmesh lief mitten durch den Generator.
+const NAV_FILTER_BELOW_WALL_TOP: float = 0.15
 ## Bodenmarkierungen und Blut liegen knapp über dem Boden (gegen Z-Fighting).
 const SIGN_HEIGHT: float = 0.01
 const BLOOD_HEIGHT: float = 0.015
@@ -114,20 +118,34 @@ const KEYCARD_ITEM: StringName = &"keycard"
 ## Raumfläche (m²), ab der der Hall maximal ist.
 @export var reverb_full_area: float = 250.0
 @export var reverb_height: float = 3.0
+## Untergrund je Raum/Sektion/Schacht für Schrittgeräusche (leer = überall Metallboden).
+@export var footstep_surfaces: FootstepSurfaceMap
 @export_group("Maintenance shaft")
 ## Seitenplatten verengen den Schacht auf ~0,76 m: breit genug für den Spieler (r = 0,3),
-## zu eng für das Alien (r = 0,5) und für das Navmesh.
+## zu eng für das Alien (Kapsel r = 0,42, Navmesh-Radius 0,5).
 @export var shaft_panel_thickness: float = 0.12
 @export_group("Navigation")
 @export var agent_radius: float = 0.5
 @export var agent_height: float = 2.0
 @export var agent_max_climb: float = 0.25
 @export var nav_cell_size: float = 0.25
+## Wie weit die vereinfachte Navmesh-Kante von der Voxelgrenze abweichen darf (in Zellen).
+## Standard 1,3 schneidet an Möbelnischen bis 0,33 m zu nah an Hindernisse.
+@export var nav_edge_max_error: float = 0.6
 
+## Vor add_child setzen: Aufbau auf mehrere Frames verteilen (Ladebildschirm, SceneLoader).
+## Aus = alles in _ready() wie bisher (Tests, Screenshots).
+var build_in_steps: bool = false
+## Fertig gebaut (danach kommt build_finished) und Anteil der erledigten Bauschritte.
+var is_built: bool = false
+var build_progress: float = 0.0
 var player_spawn: Vector3 = Vector3.ZERO
 var alien_spawn: Vector3 = Vector3.ZERO
 var vision_test_object: Node3D = null
 var shaft_cells: Array[Vector2i] = []
+## Zellen, die Theme-Deko belegt (Wand-/Eckmöbel). Der Demo-Ausbau stellt dort
+## nichts hin, sonst überlappen Möbel und lassen schmale Taschen, in die das Navmesh ragt.
+var decor_cells: Dictionary = {}
 
 var _decor_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Raumschlüssel -> Lichtzustand (LIGHT_DEAD / LIGHT_ON / LIGHT_FLICKER).
@@ -143,26 +161,44 @@ var _locked_rooms: Array[String] = []
 var _noise_zone_ids: Array[int] = []
 ## Notlichter mit ihrem Raumschlüssel: [OmniLight3D, String].
 var _emergency_lights: Array[Array] = []
+var _rebake_pending: bool = false
 
 @onready var nav_region: NavigationRegion3D = $NavigationRegion3D
 
 
 func _ready() -> void:
 	_decor_rng.seed = hash(RunState.run_seed + DECOR_SEED_SALT)
-	_prepare_layout()
-	_build_floors()
-	_build_walls()
-	_build_machines()
-	_build_shaft_panels()
-	_build_room_lights()
-	_build_features()
-	_build_decor()
-	_register_noise_zones()
-	_build_reverb_zones()
-	_bake_navigation()
-	_apply_power_state()
-	PowerGrid.power_changed.connect(_on_power_changed)
-	_after_build()
+	# Reihenfolge wie bisher; jeder Schritt ist eine Zeile [Name für die Zeitmessung, Aufruf].
+	var steps: Array[Array] = [
+		["Level: Layout", _prepare_layout],
+		["Level: Böden", _build_floors],
+		["Level: Wände", _build_walls],
+		["Level: Maschinen", _build_machines],
+		["Level: Lichter", func() -> void:
+			_build_shaft_panels()
+			_build_room_lights()],
+		["Level: Türen/Spinde/Items", _build_features],
+		["Level: Deko + Ausbau", _build_decor],
+		["Level: Navmesh-Bake", func() -> void:
+			_register_noise_zones()
+			_build_reverb_zones()
+			_bake_navigation()],
+		["Level: Probes/Art/Items", func() -> void:
+			_apply_power_state()
+			PowerGrid.power_changed.connect(_on_power_changed)
+			_after_build()],
+	]
+	for i: int in steps.size():
+		(steps[i][1] as Callable).call()
+		LoadTimer.mark(steps[i][0] as String)
+		build_progress = float(i + 1) / steps.size()
+		# Hinter dem Ladebildschirm: ein Frame Pause je Schritt, damit er animiert bleibt.
+		if build_in_steps and i < steps.size() - 1:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+	is_built = true
+	build_finished.emit()
 
 
 func _exit_tree() -> void:
@@ -188,6 +224,15 @@ func section_of(room_key: String) -> StringName:
 
 func section_at(pos: Vector3) -> StringName:
 	return section_of(room_at(pos))
+
+
+## Untergrund an `pos` für Schrittgeräusche (null = Standard des Spielers).
+func get_floor_surface(pos: Vector3) -> FootstepSurface:
+	if footstep_surfaces == null or layout == null:
+		return null
+	var key: String = room_at(pos)
+	var in_shaft: bool = layout.get_cell(world_to_cell(pos)) == "v"
+	return footstep_surfaces.resolve(key, section_of(key), in_shaft)
 
 
 func cell_to_world(cell: Vector2i) -> Vector3:
@@ -254,7 +299,13 @@ func get_shaft_center() -> Vector3:
 func _build_machines() -> void:
 	# ASSET: Maschinenmodelle (Generatoren, Pumpen) ersetzen die Blöcke; Kollision bleibt.
 	var body_material: Material = machine_material if machine_material != null else GrayboxMaterials.emissive(MACHINE_COLOR, 0.0)
+	var models: Array[PropDefinition] = theme.machine_models if theme != null else ([] as Array[PropDefinition])
 	for r: Rect2i in _merge_cells(func(ch: String, _c: Vector2i) -> bool: return ch == "M"):
+		if not models.is_empty():
+			# Eigenes Modell statt Kiste; die Kollision (Weg, Sicht) bleibt dieselbe Kiste.
+			_add_box(r, 0.0, MACHINE_HEIGHT, WORLD_LAYER, null, "Machine", false)
+			_place_machine_model(r, models)
+			continue
 		_add_box(r, 0.0, MACHINE_HEIGHT, WORLD_LAYER, body_material, "Machine")
 		# Schmale Anzeigeleiste an der Vorderkante statt einer leuchtenden Fläche.
 		var strip := MeshInstance3D.new()
@@ -267,6 +318,51 @@ func _build_machines() -> void:
 		add_child(strip)
 		strip.position = Vector3((r.position.x + r.size.x * 0.5) * layout.cell_size, MACHINE_HEIGHT * 0.75,
 			r.end.y * layout.cell_size + MACHINE_STRIP_SIZE * 0.5)
+
+
+## Wählt das Maschinenmodell, dessen Grundfläche (ggf. um 90° gedreht) am besten zum Block
+## passt, und streckt es auf Blockgröße. Das Modell wirft keinen eigenen Schatten (geschnittene
+## Flächen hätten Löcher); eine unsichtbare Kiste in Blockgröße übernimmt das.
+func _place_machine_model(r: Rect2i, models: Array[PropDefinition]) -> void:
+	var cs: float = layout.cell_size
+	var w: float = r.size.x * cs
+	var d: float = r.size.y * cs
+	var best: PropDefinition = null
+	var best_error: float = INF
+	var rotated: bool = false
+	for def: PropDefinition in models:
+		for rot: bool in [false, true]:
+			var fx: float = def.size.z if rot else def.size.x
+			var fz: float = def.size.x if rot else def.size.z
+			var error: float = absf(log(fx / w)) + absf(log(fz / d))
+			if error < best_error:
+				best_error = error
+				best = def
+				rotated = rot
+	var fitted: PropDefinition = best.duplicate() as PropDefinition
+	fitted.keep_aspect = false
+	fitted.size = Vector3(d if rotated else w, MACHINE_HEIGHT, w if rotated else d)
+	var prop: Node3D = PropFitter.build(fitted)
+	prop.name = "MachineModel"
+	prop.add_to_group(&"machine_models")
+	add_child(prop)
+	var center := Vector3((r.position.x + r.size.x * 0.5) * cs, 0.0, (r.position.y + r.size.y * 0.5) * cs)
+	prop.position = center
+	if rotated:
+		prop.rotation.y = PI * 0.5
+	for node: Node in prop.find_children("*", "GeometryInstance3D", true, false):
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var proxy := MeshInstance3D.new()
+	proxy.name = "MachineShadow"
+	var box := BoxMesh.new()
+	box.size = Vector3(w, MACHINE_HEIGHT, d)
+	proxy.mesh = box
+	var proxy_material := StandardMaterial3D.new()
+	proxy_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	proxy.material_override = proxy_material
+	proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_child(proxy)
+	proxy.position = center + Vector3(0.0, MACHINE_HEIGHT * 0.5, 0.0)
 
 
 ## Je Raum eine Hall-Zone: Geräusche darin bekommen Raumhall, große Hallen mehr.
@@ -336,6 +432,14 @@ func has_working_room_light(room_key: String) -> bool:
 	return _room_light_state.has(room_key) and int(_room_light_state[room_key]) != LIGHT_DEAD
 
 
+## Sichtbare (bestromte) Raumlichter eines Raums (P3-05, Tests).
+func powered_room_lights(room_key: String) -> int:
+	var n: int = 0
+	for light: OmniLight3D in _room_power_lights.get(room_key, []):
+		if light.visible:
+			n += 1
+	return n
+
 ## Notlichter mit Raumschlüssel (für Tests und die Palette).
 func get_emergency_lights() -> Array[Array]:
 	return _emergency_lights
@@ -352,8 +456,10 @@ func _track_power(key: String, light: OmniLight3D, glow: StandardMaterial3D) -> 
 		(_room_power_glows[key] as Array).append([glow, glow.emission_energy_multiplier])
 
 
+## Rampenzellen ('S', Treppenhaus unten) und Deckenöffnungen ('o', Treppenhaus oben) haben keinen
+## Boden: Die Rampe baut die Schiffskarte, über der Öffnung liegt nichts (P3-02).
 func _is_floor_char(ch: String) -> bool:
-	return ch != "#" and ch != " "
+	return ch != "#" and ch != " " and ch != "S" and ch != "o"
 
 
 func _build_floors() -> void:
@@ -565,13 +671,17 @@ func _place_door(cell: Vector2i, done: Dictionary) -> void:
 		# Platte liegt unter der Navigationsregion und wird als Hindernis gebacken.
 		door.required_item = keycard_item
 		door.unlocked.connect(_on_door_unlocked.bind(rooms_beside))
-		for key: String in rooms_beside:
-			if not key.begins_with("ROOM_CORRIDOR") and not _locked_rooms.has(key):
+	door.set_meta(&"rooms_beside", rooms_beside)
+	_configure_door(door, rooms_beside)
+	if door.is_locked():
+		for key: String in _rooms_locked_by(door):
+			if not _locked_rooms.has(key):
 				_locked_rooms.append(key)
 		nav_region.add_child(door)
 	else:
 		add_child(door)
 	door.position = (cell_to_world(cell) + cell_to_world(other)) * 0.5
+	door.lock_changed.connect(_on_door_lock_changed.bind(door))
 	if not horizontal:
 		door.rotation.y = PI * 0.5
 	_add_door_leak(door, horizontal, cell)
@@ -580,6 +690,68 @@ func _place_door(cell: Vector2i, done: Dictionary) -> void:
 func _on_door_unlocked(rooms_beside: Array[String]) -> void:
 	for key: String in rooms_beside:
 		_locked_rooms.erase(key)
+	request_nav_rebake()
+
+
+## Sperre einer Tür geändert (P3-05): Die Tür muss unter der Navigationsregion liegen, damit
+## ihre gesperrte Platte als Hindernis gebacken wird; dann neu backen (im Hintergrund).
+func _on_door_lock_changed(door: Door) -> void:
+	if door.get_parent() != nav_region:
+		door.reparent(nav_region, true)
+	for key: String in _rooms_locked_by(door):
+		if door.is_locked() and not _locked_rooms.has(key):
+			_locked_rooms.append(key)
+		elif not door.is_locked():
+			_locked_rooms.erase(key)
+	if is_built:
+		request_nav_rebake()
+
+
+## Hook (P3-05): Sperre einer neu gebauten Tür setzen (Schiffsdecks aus dem Generator).
+func _configure_door(_door: Door, _rooms_beside: Array[String]) -> void:
+	pass
+
+
+## Räume, die hinter einer gesperrten Tür liegen (keine Patrouillenziele, Tests überspringen sie).
+func _rooms_locked_by(door: Door) -> Array[String]:
+	var out: Array[String] = []
+	var rooms: Array = door.get_meta(&"rooms_beside", []) as Array
+	for key: Variant in rooms:
+		if not String(key).begins_with("ROOM_CORRIDOR"):
+			out.append(String(key))
+	# Tür zwischen zwei Räumen (z. B. Büro hinter dem Behandlungsraum): gesperrt ist nur der
+	# kleinere Raum dahinter, der größere bleibt über seine anderen Türen erreichbar.
+	if out.size() == 2 and out.size() == rooms.size():
+		var a: Rect2i = layout.rooms.get(out[0], Rect2i()) as Rect2i
+		var b: Rect2i = layout.rooms.get(out[1], Rect2i()) as Rect2i
+		var keep: String = out[0] if a.get_area() <= b.get_area() else out[1]
+		out.clear()
+		out.append(keep)
+	return out
+
+
+## Räume hinter gesperrten Türen (Keycard, verkeilt, verschweißt, abgeschottet).
+func get_locked_rooms() -> Array[String]:
+	return _locked_rooms.duplicate()
+
+
+## Backt das Navmesh neu (gebündelt: mehrere Änderungen in einem Frame = ein Bake).
+func request_nav_rebake() -> void:
+	if _rebake_pending:
+		return
+	_rebake_pending = true
+	_do_nav_rebake.call_deferred()
+
+
+## true, solange ein Neu-Bake aussteht oder läuft.
+func is_nav_rebaking() -> bool:
+	return _rebake_pending or (nav_region != null and nav_region.is_baking())
+
+
+func _do_nav_rebake() -> void:
+	if nav_region.is_baking():
+		await nav_region.bake_finished
+	_rebake_pending = false
 	nav_region.bake_navigation_mesh(true)
 
 
@@ -706,8 +878,12 @@ func _place_wall_props(room: Rect2i, defs: Array) -> void:
 		prop.position = Vector3(center_x, 0.0, row * layout.cell_size + def.size.z * 0.5)
 		if def.collision_size != Vector3.ZERO:
 			var body: StaticBody3D = _make_body(def.collision_size, DECOR_LAYER, null, "DecorBody")
-			add_child(body)
+			nav_region.add_child(body)   # im Navmesh-Bake (Quelle: Kinder der Region)
 			body.position = Vector3(center_x, def.collision_size.y * 0.5, row * layout.cell_size + def.collision_size.z * 0.5)
+		var depth: int = maxi(1, ceili(maxf(def.size.z, def.collision_size.z) / layout.cell_size))
+		for i: int in cells:
+			for k: int in depth:
+				decor_cells[Vector2i(start + i, row + k)] = true
 		x = start + cells + theme.wall_prop_spacing
 
 
@@ -770,8 +946,9 @@ func _place_corner_props(room: Rect2i, defs: Array) -> void:
 			prop.rotation.y = atan2(-dx, -dz) if def.rotation_degrees == Vector3.ZERO else 0.0
 			if def.collision_size != Vector3.ZERO:
 				var body: StaticBody3D = _make_body(def.collision_size, DECOR_LAYER, null, "DecorBody")
-				add_child(body)
+				nav_region.add_child(body)   # im Navmesh-Bake (Quelle: Kinder der Region)
 				body.position = pos + Vector3(0.0, def.collision_size.y * 0.5, 0.0)
+			decor_cells[cell] = true
 			break
 
 
@@ -890,16 +1067,18 @@ func _merge_cells(pred: Callable) -> Array[Rect2i]:
 func _bake_navigation() -> void:
 	var nav := NavigationMesh.new()
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	nav.geometry_collision_mask = WORLD_LAYER
+	# Deko-Kollision blockiert das Alien, also muss sie auch ins Navmesh (sonst Pfade durch Möbel).
+	nav.geometry_collision_mask = WORLD_LAYER | DECOR_LAYER
 	nav.agent_radius = agent_radius
 	nav.agent_height = agent_height
 	nav.agent_max_climb = agent_max_climb
 	nav.cell_size = nav_cell_size
 	nav.cell_height = nav_cell_size
+	nav.edge_max_error = nav_edge_max_error
 	var w: float = layout.get_width() * layout.cell_size
 	var h: float = layout.get_height() * layout.cell_size
 	nav.filter_baking_aabb = AABB(Vector3(-NAV_FILTER_MARGIN, NAV_FILTER_BOTTOM, -NAV_FILTER_MARGIN),
-		Vector3(w + 2.0 * NAV_FILTER_MARGIN, NAV_FILTER_HEIGHT, h + 2.0 * NAV_FILTER_MARGIN))
+		Vector3(w + 2.0 * NAV_FILTER_MARGIN, layout.wall_height - NAV_FILTER_BELOW_WALL_TOP - NAV_FILTER_BOTTOM, h + 2.0 * NAV_FILTER_MARGIN))
 	nav_region.navigation_mesh = nav
 	nav_region.bake_navigation_mesh(false)
 	navigation_ready.emit()

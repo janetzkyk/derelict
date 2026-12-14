@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://byrx48ymwotmd"
 path.s3tc="res://.godot/imported/Leaking012A_1K-PNG_Metalness.png-1b7c9cf405935c9447c2bcbeb5ea3963.s3tc.ctex"
+path.etc2="res://.godot/imported/Leaking012A_1K-PNG_Metalness.png-1b7c9cf405935c9447c2bcbeb5ea3963.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/decals/ambientcg/Leaking012A/Leaking012A_1K-PNG_Metalness.png"
-dest_files=["res://.godot/imported/Leaking012A_1K-PNG_Metalness.png-1b7c9cf405935c9447c2bcbeb5ea3963.s3tc.ctex"]
+dest_files=["res://.godot/imported/Leaking012A_1K-PNG_Metalness.png-1b7c9cf405935c9447c2bcbeb5ea3963.s3tc.ctex", "res://.godot/imported/Leaking012A_1K-PNG_Metalness.png-1b7c9cf405935c9447c2bcbeb5ea3963.etc2.ctex"]
 
 [params]
 

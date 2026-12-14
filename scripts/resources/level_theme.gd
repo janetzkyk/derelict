@@ -45,3 +45,6 @@ extends Resource
 @export var frame_material: Material
 @export var hazard_material: Material
 @export var machine_material: Material
+## Eigene Maschinenmodelle für die 'M'-Blöcke; je Block wird das am besten passende auf die
+## Blockgröße gestreckt (Kollision bleibt die Kiste). Leer = Kiste mit Anzeigeleiste.
+@export var machine_models: Array[PropDefinition] = []

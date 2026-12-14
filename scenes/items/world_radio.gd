@@ -11,7 +11,6 @@ const LED_ON_COLOR: Color = Color(1.0, 0.15, 0.1)
 const LED_OFF_COLOR: Color = Color(0.25, 0.16, 0.02)
 const LED_ON_ENERGY: float = 4.0
 const LED_OFF_ENERGY: float = 1.0
-const BODY_COLOR: Color = Color(0.17, 0.18, 0.19)
 
 @export var noise: float = 0.9
 @export var duration: float = 8.0
@@ -29,8 +28,6 @@ var _emit_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"radios")
-	($Body as MeshInstance3D).material_override = GrayboxMaterials.colored(BODY_COLOR)
-	($Antenna as MeshInstance3D).material_override = GrayboxMaterials.dark()
 	_audio.stream = Sfx.radio_static()
 	_set_led(false)
 

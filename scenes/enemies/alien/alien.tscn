@@ -15,7 +15,7 @@
 [ext_resource type="Material" path="res://resources/art/materials/listener_membrane.tres" id="13_membrane"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_a"]
-radius = 0.5
+radius = 0.42
 height = 2.2
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]

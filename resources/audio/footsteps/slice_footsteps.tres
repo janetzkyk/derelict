@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FootstepSurfaceMap" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/footstep_surface_map.gd" id="1_map"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/surface_panel.tres" id="2_panel"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/surface_tile.tres" id="3_tile"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/surface_plate.tres" id="4_plate"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/surface_grate.tres" id="5_grate"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/surface_water.tres" id="6_water"]
+
+[resource]
+script = ExtResource("1_map")
+default_surface = ExtResource("2_panel")
+shaft_surface = ExtResource("5_grate")
+section_surfaces = {
+&"medbay": ExtResource("3_tile"),
+&"engineering": ExtResource("4_plate"),
+&"pod_deck": ExtResource("2_panel"),
+&"deck_a": ExtResource("2_panel"),
+&"deck_b": ExtResource("2_panel"),
+&"hydroponics": ExtResource("6_water"),
+&"hangar": ExtResource("5_grate")
+}
+room_surfaces = {}

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqwo2sbbi8ywb"
 path.s3tc="res://.godot/imported/utility_box_02_diff_1k.jpg-c28770627c29d1d11aea42c1a1ed8572.s3tc.ctex"
+path.etc2="res://.godot/imported/utility_box_02_diff_1k.jpg-c28770627c29d1d11aea42c1a1ed8572.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/utility_box_02/textures/utility_box_02_diff_1k.jpg"
-dest_files=["res://.godot/imported/utility_box_02_diff_1k.jpg-c28770627c29d1d11aea42c1a1ed8572.s3tc.ctex"]
+dest_files=["res://.godot/imported/utility_box_02_diff_1k.jpg-c28770627c29d1d11aea42c1a1ed8572.s3tc.ctex", "res://.godot/imported/utility_box_02_diff_1k.jpg-c28770627c29d1d11aea42c1a1ed8572.etc2.ctex"]
 
 [params]
 

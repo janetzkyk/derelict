@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ShipBlueprint" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ship_blueprint.gd" id="1_bp"]
+[ext_resource type="Script" path="res://scripts/resources/section_definition.gd" id="2_def"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/stairs_lower.tscn" id="c_sl"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/stairs_upper.tscn" id="c_su"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/elevator.tscn" id="c_el"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/corridor_straight_5.tscn" id="g_s5"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/corridor_straight_10.tscn" id="g_s10"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/corridor_corner.tscn" id="g_corner"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/corridor_t.tscn" id="g_t"]
+[ext_resource type="PackedScene" path="res://scenes/levels/modules/connectors/corridor_cross.tscn" id="g_cross"]
+[ext_resource type="Resource" path="res://resources/ship/sections/bridge.tres" id="s0"]
+[ext_resource type="Resource" path="res://resources/ship/sections/crew_quarters.tres" id="s1"]
+[ext_resource type="Resource" path="res://resources/ship/sections/research_lab.tres" id="s2"]
+[ext_resource type="Resource" path="res://resources/ship/sections/hydroponics.tres" id="s3"]
+[ext_resource type="Resource" path="res://resources/ship/sections/medbay.tres" id="s4"]
+[ext_resource type="Resource" path="res://resources/ship/sections/life_support.tres" id="s5"]
+[ext_resource type="Resource" path="res://resources/ship/sections/engineering.tres" id="s6"]
+[ext_resource type="Resource" path="res://resources/ship/sections/reactor_core.tres" id="s7"]
+[ext_resource type="Resource" path="res://resources/ship/sections/hangar.tres" id="s8"]
+[ext_resource type="Resource" path="res://resources/ship/sections/pod_deck.tres" id="s9"]
+[ext_resource type="Resource" path="res://resources/ship/sections/airlock.tres" id="s10"]
+
+[resource]
+script = ExtResource("1_bp")
+sections = Array[ExtResource("2_def")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9"), ExtResource("s10")])
+corridor_straight_short_scene = ExtResource("g_s5")
+corridor_straight_long_scene = ExtResource("g_s10")
+corridor_corner_scene = ExtResource("g_corner")
+corridor_t_scene = ExtResource("g_t")
+corridor_cross_scene = ExtResource("g_cross")
+stairs_lower_scene = ExtResource("c_sl")
+stairs_upper_scene = ExtResource("c_su")
+elevator_scene = ExtResource("c_el")

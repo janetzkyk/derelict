@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/interactables/ship_map_terminal.gd" id="1_term"]
+[ext_resource type="Script" path="res://scenes/props/set_piece.gd" id="2_piece"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/computer.tres" id="3_def"]
+[ext_resource type="Script" path="res://scripts/art/status_lamp.gd" id="4_lamp"]
+
+[node name="ShipMapTerminal" type="Node3D"]
+script = ExtResource("1_term")
+interactable_id = &"ship_map"
+interaction_range = 1.8
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2_piece")
+prop = ExtResource("3_def")
+screen_color = Color(1, 0.69, 0, 1)
+
+[node name="StatusLamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.2, 0.28)
+script = ExtResource("4_lamp")

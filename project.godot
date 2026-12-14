@@ -27,6 +27,7 @@ Director="*res://scripts/autoloads/director.gd"
 GameSettings="*res://scripts/autoloads/game_settings.gd"
 Net="*res://scripts/autoloads/net.gd"
 PowerGrid="*res://scripts/autoloads/power_grid.gd"
+SceneLoader="*res://scripts/autoloads/scene_loader.gd"
 
 [debug]
 
@@ -46,6 +47,10 @@ export/convert_text_resources_to_binary=false
 [filesystem]
 
 import/blender/enabled=false
+
+[gui]
+
+theme/custom="res://resources/ui/derelict_theme.tres"
 
 [input]
 
@@ -193,10 +198,6 @@ debug_jumpscare={
 ]
 }
 
-[gui]
-
-theme/custom="res://resources/ui/derelict_theme.tres"
-
 [internationalization]
 
 locale/translations=PackedStringArray("res://assets/localization/text.de.translation", "res://assets/localization/text.en.translation")
@@ -209,9 +210,12 @@ locale/fallback="de"
 3d_physics/layer_3="Alien"
 3d_physics/layer_4="Interactable"
 3d_physics/layer_5="SoundOcclusion"
+3d_physics/layer_6="Decor"
+3d_physics/layer_7="SightBlocker"
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1
 
 [shader_globals]

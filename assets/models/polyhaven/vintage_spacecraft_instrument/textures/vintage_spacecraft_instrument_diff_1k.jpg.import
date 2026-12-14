@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bey7d70iu1fg3"
 path.s3tc="res://.godot/imported/vintage_spacecraft_instrument_diff_1k.jpg-0a0005b250bb2443c76a6afaca052aef.s3tc.ctex"
+path.etc2="res://.godot/imported/vintage_spacecraft_instrument_diff_1k.jpg-0a0005b250bb2443c76a6afaca052aef.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/polyhaven/vintage_spacecraft_instrument/textures/vintage_spacecraft_instrument_diff_1k.jpg"
-dest_files=["res://.godot/imported/vintage_spacecraft_instrument_diff_1k.jpg-0a0005b250bb2443c76a6afaca052aef.s3tc.ctex"]
+dest_files=["res://.godot/imported/vintage_spacecraft_instrument_diff_1k.jpg-0a0005b250bb2443c76a6afaca052aef.s3tc.ctex", "res://.godot/imported/vintage_spacecraft_instrument_diff_1k.jpg-0a0005b250bb2443c76a6afaca052aef.etc2.ctex"]
 
 [params]
 
@@ -38,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

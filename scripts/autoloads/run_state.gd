@@ -26,6 +26,10 @@ var steps_completed: int = 0
 var steps_total: int = 0
 var encounters: int = 0
 var escaped: bool = false
+## P3-06: Todesursache des Runs (&"alien", &"radiation", &"heat", &"vacuum"; leer = lebt).
+var death_cause: StringName = &""
+## P3-12: besuchte Räume dieses Runs (Raumschlüssel -> true) für das Schiffsplan-Terminal.
+var visited_rooms: Dictionary = {}
 ## Name des Aliens in diesem Run (Übersetzungsschlüssel).
 var alien_name: String = ""
 ## Über alle Sitzungen gespeicherte Werte.
@@ -65,9 +69,11 @@ func start_run(p_seed: int = -1) -> void:
 	is_dead = false
 	escaped = false
 	documents_read.clear()
+	visited_rooms.clear()
 	steps_completed = 0
 	steps_total = 0
 	encounters = 0
+	death_cause = &""
 	runs_started += 1
 	run_started.emit(run_seed)
 
@@ -77,6 +83,8 @@ func report_death(alien_name: String) -> void:
 	if is_dead:
 		return
 	is_dead = true
+	if death_cause == &"":
+		death_cause = &"alien"
 	total_runs += 1
 	best_time = maxf(best_time, run_time)
 	_save_stats()
@@ -87,6 +95,15 @@ func note_document_read(id: StringName) -> void:
 	if not documents_read.has(id):
 		documents_read.append(id)
 	document_read.emit(id)
+
+
+func mark_room_visited(room_key: String) -> void:
+	if room_key != "":
+		visited_rooms[room_key] = true
+
+
+func has_visited_room(room_key: String) -> bool:
+	return visited_rooms.has(room_key)
 
 
 func has_read_document(id: StringName) -> bool:
@@ -109,10 +126,13 @@ func format_time(seconds: float) -> String:
 	return "%d:%02d" % [total / SECONDS_PER_MINUTE, total % SECONDS_PER_MINUTE]
 
 
-## Startet einen neuen Run mit neuem Seed und lädt die Spielszene neu.
+## Startet einen neuen Run mit neuem Seed und lädt die Spielszene neu (hinter dem
+## Ladebildschirm; in Testläufen direkt).
 func restart_with_new_seed() -> void:
+	if SceneLoader.is_loading:
+		return
 	start_run(-1)
-	get_tree().reload_current_scene()
+	SceneLoader.restart_game()
 
 
 ## Eigene Zufallsquelle für einen Teilbereich (z. B. Item-Verteilung), abgeleitet aus dem

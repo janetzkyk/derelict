@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_mod"]
+[ext_resource type="Script" path="res://scenes/levels/modules/deck_connector.gd" id="2_conn"]
+[node name="LadderUpper" type="Node3D"]
+script = ExtResource("1_mod")
+module_id = &"ladder_upper"
+section = &"stairs"
+rows = PackedStringArray("####", "D..#", "D..#", "####")
+rooms = {"ROOM_LADDER": Rect2i(1, 1, 2, 2)}
+
+[node name="door_west" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 2.0)
+
+[node name="LadderHatch" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, 1.6)
+script = ExtResource("2_conn")
+kind = 2
+end = 1

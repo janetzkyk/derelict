@@ -10,6 +10,9 @@ uniform float aberration_px = 0.0;
 uniform float vignette = 0.55;
 uniform float vignette_inner = 0.3;
 uniform float vignette_outer = 1.0;
+// P3-07: Schaden als dunkelroter, entsättigter Rand (0 = aus).
+uniform float damage = 0.0;
+uniform vec3 damage_color : source_color = vec3(0.35, 0.0, 0.0);
 // Grain-Intensität (0.07 = 7 %).
 uniform float grain = 0.07;
 // Grundanteil des Grains, unabhängig von der Helligkeit (sichtbar auch im Dunkeln).
@@ -41,6 +44,12 @@ void fragment() {
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float r = length(c * vec2(aspect, 1.0)) * 2.0 / max(aspect, 1.0);
 	col *= 1.0 - vignette * smoothstep(vignette_inner, vignette_outer, r);
+	if (damage > 0.001) {
+		float rim = smoothstep(0.15, 1.0, r) * damage;
+		float grey = dot(col, vec3(0.299, 0.587, 0.114));
+		col = mix(col, vec3(grey), rim);
+		col = mix(col, damage_color * (0.4 + grey), rim * 0.8);
+	}
 	float frame = floor(TIME * grain_fps);
 	float n = hash13(vec3(FRAGCOORD.xy, frame)) - 0.5;
 	col += n * grain * (grain_floor + col);

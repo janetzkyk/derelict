@@ -6,7 +6,8 @@ extends Resource
 ## Legende: '#' Wand, ' ' leer, '.' Boden, 'D' Tür (2 Zellen), 'v' Wartungsschacht,
 ## 'L' Spind, 'c' Kiste, 'E' Notlicht, 'f' flackerndes Notlicht,
 ## 'P' Spielerstart, 'A' Alienstart, 'b' Flasche zum Aufheben, 'T' Sicht-Testobjekt,
-## 'K' Tür mit Keycard (2 Zellen), 'M' Maschinenblock (hoch, blockiert Weg, nicht Schall).
+## 'K' Tür mit Keycard (2 Zellen), 'M' Maschinenblock (hoch, blockiert Weg, nicht Schall),
+## 'S' Rampe eines Treppenhauses (kein Boden, P3-02), 'o' Deckenöffnung über einer Rampe (kein Boden).
 
 @export var display_name: String = ""
 @export var rows: PackedStringArray = PackedStringArray()

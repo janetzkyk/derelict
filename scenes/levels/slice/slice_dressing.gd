@@ -36,7 +36,8 @@ static func build(level: SliceLevel, dressing: LevelDressing) -> void:
 	root.name = "Dressing"
 	level.add_child(root)
 	var blocked: Dictionary = _blocked_cells(level, dressing.keep_clear)
-	_build_cladding(level, dressing, root)
+	if level.kit == null:
+		_build_cladding(level, dressing, root)   # sonst verkleidet der KitBuilder
 	_build_edge_props(level, dressing, root, blocked, rng)
 	_build_clutter(level, dressing, root, blocked, rng)
 
@@ -262,11 +263,15 @@ static func _blocked_cells(level: SliceLevel, radius: int) -> Dictionary:
 			for n: Node in m.find_children("*", "Node3D", true, false):
 				if n.name.begins_with("door_") or n.name.begins_with("vent_"):
 					continue
-				centers.append(level.world_to_cell((n as Node3D).global_position))
+				# Lokal zum Level (auf der Schiffskarte liegt jedes Deck verschoben).
+				centers.append(level.world_to_cell(level.to_local((n as Node3D).global_position)))
 	for c: Vector2i in centers:
 		for dy: int in range(-radius, radius + 1):
 			for dx: int in range(-radius, radius + 1):
 				out[c + Vector2i(dx, dy)] = true
+	# Theme-Deko (Wand-/Eckmöbel) steht schon: nicht darauf oder hinein bauen.
+	for c: Vector2i in level.decor_cells:
+		out[c] = true
 	return out
 
 

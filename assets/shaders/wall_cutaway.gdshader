@@ -128,10 +128,12 @@ void vertex() {
 
 void fragment() {
 	bool cut = cutaway_enabled && cutaway_strength > 0.5;
-	if (cut && world_pos.y > stub_height && world_pos.z > player_position.z + stub_margin) {
+	// Höhen relativ zum Deck des Spielers (Schiff mit mehreren Decks, P3-02).
+	float rel_y = world_pos.y - player_position.y;
+	if (cut && rel_y > stub_height && world_pos.z > player_position.z + stub_margin) {
 		discard;
 	}
-	if (cut && world_pos.y > min_cut_height) {
+	if (cut && rel_y > min_cut_height) {
 		vec3 cam = CAMERA_POSITION_WORLD;
 		vec3 target = player_position + vec3(0.0, target_height, 0.0);
 		vec3 seg = target - cam;

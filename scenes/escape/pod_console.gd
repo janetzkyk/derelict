@@ -1,6 +1,6 @@
 class_name PodConsole
 extends EscapeTarget
-## Startkonsole im Kapseldeck: zeigt den Fortschritt des Fluchtwegs (nur mit Strom) und
+## Startkonsole im Kapseldeck: zeigt den Zustand der Anlagen (nur mit Strom) und
 ## startet die Kapsel. Während des Countdowns zeigt sie die Restzeit groß an.
 
 const REFRESH_INTERVAL: float = 0.25
@@ -18,6 +18,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	super._process(delta)
 	_refresh -= delta
 	if _refresh > 0.0:
 		return
@@ -25,7 +26,8 @@ func _process(delta: float) -> void:
 	if not PowerGrid.is_powered(power_section) or manager == null:
 		_screen.text = tr(&"ESCAPE_NO_POWER")
 		return
-	_screen.text = manager.get_progress_text()
+	# P3-12: Anlagenzustand statt Schrittliste (F5).
+	_screen.text = manager.get_status_text()
 	var counting: bool = manager.countdown_left >= 0.0 and not manager.completed
 	_countdown.visible = counting
 	if counting:

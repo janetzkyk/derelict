@@ -15,5 +15,7 @@ func _apply(user: Player) -> void:
 	if slot == null or slot.count <= 0:
 		return
 	user.restore_stamina()
+	# P3-06: heilt zusätzlich (ItemData.heal_amount).
+	user.heal(data.heal_amount)
 	slot.count -= 1
 	user.inventory.cleanup()

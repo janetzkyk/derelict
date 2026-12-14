@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_852ny"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_doeg2"]
+[ext_resource type="PackedScene" path="res://scenes/props/set_piece.tscn" id="3_q57p0"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/shelves_thin.tres" id="4_ux8bk"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/access_point.tres" id="5_8h3qg"]
+[ext_resource type="Script" path="res://scenes/hazards/eva_zone.gd" id="6_ilw6c"]
+[ext_resource type="Resource" path="res://resources/hazards/vacuum.tres" id="7_sn8a0"]
+
+[node name="AirlockB" type="Node3D" unique_id=446004680]
+script = ExtResource("1_852ny")
+module_id = &"airlock_b"
+section = &"airlock"
+rows = PackedStringArray("##############", "#L..........L#", "#............#", "D............#", "D............#", "#L..........L#", "#####DD#######", "####.....#####", "####.....#####", "#####DD#######", "#............#", "#............#", "#............#", "##############")
+rooms = {
+"ROOM_AIRLOCK": Rect2i(4, 7, 5, 2),
+"ROOM_AIRLOCK_PREP": Rect2i(1, 1, 12, 5),
+"ROOM_EVA": Rect2i(1, 10, 12, 3)
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=1491007978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 4)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=169342439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 3)
+script = ExtResource("2_doeg2")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=491536767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 3.5)
+script = ExtResource("2_doeg2")
+
+[node name="ItemSpawn2" type="Marker3D" parent="." unique_id=1022928879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 2)
+script = ExtResource("2_doeg2")
+
+[node name="ItemSpawn3" type="Marker3D" parent="." unique_id=1499181549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4.5)
+script = ExtResource("2_doeg2")
+
+[node name="ItemSpawn4" type="Marker3D" parent="." unique_id=286968154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 7.5)
+script = ExtResource("2_doeg2")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=368905339]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2.5)
+script = ExtResource("2_doeg2")
+kind = 1
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=1268383325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 8)
+script = ExtResource("2_doeg2")
+kind = 1
+
+[node name="DocSpawn2" type="Marker3D" parent="." unique_id=1055099852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 2)
+script = ExtResource("2_doeg2")
+kind = 1
+
+[node name="SuitLocker" parent="." unique_id=920117602 instance=ExtResource("3_q57p0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 1.25)
+prop = ExtResource("4_ux8bk")
+
+[node name="InnerLockPanel" parent="." unique_id=23781111 instance=ExtResource("3_q57p0")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.75, 0, 7.5)
+prop = ExtResource("5_8h3qg")
+screen_color = Color(1, 0.72, 0.3, 1)
+
+[node name="OuterLockSwitch" parent="." unique_id=1543453050 instance=ExtResource("3_q57p0")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12.75, 0, 11)
+prop = ExtResource("5_8h3qg")
+screen_color = Color(1, 0.2, 0.15, 1)
+
+[node name="Eva" type="Area3D" parent="." unique_id=1743686526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 11.5)
+script = ExtResource("6_ilw6c")
+data = ExtResource("7_sn8a0")
+size = Vector3(12, 2.6, 3)

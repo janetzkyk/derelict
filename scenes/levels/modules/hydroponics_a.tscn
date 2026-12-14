@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_wf6xt"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_fnc3s"]
+[ext_resource type="Script" path="res://scenes/props/vegetation_patch.gd" id="3_cmm7p"]
+[ext_resource type="PackedScene" path="res://scenes/props/set_piece.tscn" id="4_n157y"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/barrel.tres" id="5_b7on4"]
+
+[sub_resource type="FogMaterial" id="FogMaterial_hpfe6"]
+density = 0.35
+albedo = Color(0.75, 0.85, 0.72, 1)
+
+[node name="HydroponicsA" type="Node3D" unique_id=1791700250]
+script = ExtResource("1_wf6xt")
+module_id = &"hydroponics_a"
+section = &"hydroponics"
+rows = PackedStringArray("##################", "#L.......E......L#", "#................#", "#................#", "#................#", "D................#", "D................#", "#................#", "#................#", "#L..............L#", "#####DD###########", "#.......D........#", "#.......D........#", "#L......#.......L#", "##################")
+rooms = {
+"ROOM_HYDROPONICS": Rect2i(1, 1, 16, 9),
+"ROOM_HYDRO_PUMPS": Rect2i(1, 11, 7, 3),
+"ROOM_HYDRO_TANKS": Rect2i(9, 11, 8, 3)
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=1332376950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 6)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=1885606775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 5.5)
+script = ExtResource("2_fnc3s")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=1738191899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 5.5)
+script = ExtResource("2_fnc3s")
+
+[node name="ItemSpawn2" type="Marker3D" parent="." unique_id=1989206529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 12)
+script = ExtResource("2_fnc3s")
+
+[node name="ItemSpawn3" type="Marker3D" parent="." unique_id=1181220764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 11.6)
+script = ExtResource("2_fnc3s")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=973413056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 2)
+script = ExtResource("2_fnc3s")
+kind = 1
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=1216044377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 9)
+script = ExtResource("2_fnc3s")
+kind = 1
+
+[node name="DocSpawn2" type="Marker3D" parent="." unique_id=1776583384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 11.6)
+script = ExtResource("2_fnc3s")
+kind = 1
+
+[node name="Plants1" type="Node3D" parent="." unique_id=499117250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3.5)
+script = ExtResource("3_cmm7p")
+size = Vector3(5, 2, 1.4)
+pattern_seed = 11
+
+[node name="Plants2" type="Node3D" parent="." unique_id=386635178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 3.5)
+script = ExtResource("3_cmm7p")
+size = Vector3(5, 2, 1.4)
+pattern_seed = 12
+
+[node name="Plants3" type="Node3D" parent="." unique_id=1642600622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7)
+script = ExtResource("3_cmm7p")
+size = Vector3(5, 2, 1.4)
+pattern_seed = 13
+
+[node name="Plants4" type="Node3D" parent="." unique_id=1370487691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 7)
+script = ExtResource("3_cmm7p")
+size = Vector3(5, 2, 1.4)
+pattern_seed = 14
+
+[node name="Fog" type="FogVolume" parent="." unique_id=1335429259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.2, 5.5)
+size = Vector3(16, 2.4, 9)
+material = SubResource("FogMaterial_hpfe6")
+
+[node name="Pump" parent="." unique_id=1963075574 instance=ExtResource("4_n157y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 13.4)
+prop = ExtResource("5_b7on4")
+
+[node name="WaterTank1" parent="." unique_id=418916068 instance=ExtResource("4_n157y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 13.4)
+prop = ExtResource("5_b7on4")
+
+[node name="WaterTank2" parent="." unique_id=1392010135 instance=ExtResource("4_n157y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 13.4)
+prop = ExtResource("5_b7on4")

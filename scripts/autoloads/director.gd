@@ -34,6 +34,8 @@ const NEAR_PICK_ATTEMPTS: int = 8
 ## Zielgebiet beim Besuch: zufälliger Punkt in diesem Abstandsring um den Spieler.
 @export var near_radius_min: float = 5.0
 @export var near_radius_max: float = 9.0
+## Wie weit (m) ein Deck Abstand zählt (P3-02): Ein Alien direkt unter dem Spieler ist nicht nah.
+@export var deck_distance_penalty: float = 10.0
 ## Wie oft (s) der Director auswertet.
 @export var tick_interval: float = 0.25
 
@@ -93,7 +95,8 @@ func _is_active() -> bool:
 
 func _update_tension(dt: float) -> void:
 	var gain: float = 0.0
-	var d: float = _alien.flat_distance_to(_player.global_position)
+	var d: float = _alien.flat_distance_to(_player.global_position) \
+		+ Decks.deck_distance(_alien.global_position, _player.global_position) * deck_distance_penalty
 	if _alien.current_state_name() == &"hunt":
 		gain += hunt_rate
 	if d < proximity_distance and not _player.is_hidden():

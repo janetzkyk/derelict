@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyhxraegqfltx"
 path.s3tc="res://.godot/imported/PaintedMetal004_1K-JPG_Roughness.jpg-106c3bf4e2fa9afce1a1a9ea98f9573f.s3tc.ctex"
+path.etc2="res://.godot/imported/PaintedMetal004_1K-JPG_Roughness.jpg-106c3bf4e2fa9afce1a1a9ea98f9573f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/materials/PaintedMetal004/PaintedMetal004_1K-JPG_Roughness.jpg"
-dest_files=["res://.godot/imported/PaintedMetal004_1K-JPG_Roughness.jpg-106c3bf4e2fa9afce1a1a9ea98f9573f.s3tc.ctex"]
+dest_files=["res://.godot/imported/PaintedMetal004_1K-JPG_Roughness.jpg-106c3bf4e2fa9afce1a1a9ea98f9573f.s3tc.ctex", "res://.godot/imported/PaintedMetal004_1K-JPG_Roughness.jpg-106c3bf4e2fa9afce1a1a9ea98f9573f.etc2.ctex"]
 
 [params]
 
@@ -38,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://va2f2l1gau5i"
 path.s3tc="res://.godot/imported/T_Trim_03_BaseColor.png-6fed83c07df6ab2341f9f96752aa75c7.s3tc.ctex"
+path.etc2="res://.godot/imported/T_Trim_03_BaseColor.png-6fed83c07df6ab2341f9f96752aa75c7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/biotech/textures/T_Trim_03_BaseColor.png"
-dest_files=["res://.godot/imported/T_Trim_03_BaseColor.png-6fed83c07df6ab2341f9f96752aa75c7.s3tc.ctex"]
+dest_files=["res://.godot/imported/T_Trim_03_BaseColor.png-6fed83c07df6ab2341f9f96752aa75c7.s3tc.ctex", "res://.godot/imported/T_Trim_03_BaseColor.png-6fed83c07df6ab2341f9f96752aa75c7.etc2.ctex"]
 
 [params]
 

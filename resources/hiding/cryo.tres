@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HidingSpotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hiding_spot_data.gd" id="1_h"]
+
+[resource]
+script = ExtResource("1_h")
+kind = 3
+effective_against = Array[StringName]([&"hearing", &"sight", &"smell"])
+enter_noise = 0.15
+enter_noise_sneak = 0.08
+breath_noise = 0.01
+prompt_key = &"PROMPT_HIDE_CRYO"
+leave_prompt_key = &"PROMPT_LEAVE_HIDE_CRYO"
+body_size = Vector3(1.0, 2.2, 0.95)
+door_size = Vector3(0.96, 2.1, 0.04)
+glass_door = true
+slit_count = 0
+interior_light_color = Color(0.45, 0.75, 1, 1)

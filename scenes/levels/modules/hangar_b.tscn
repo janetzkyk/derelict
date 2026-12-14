@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/modules/room_module.gd" id="1_attmq"]
+[ext_resource type="Script" path="res://scenes/levels/modules/spawn_point.gd" id="2_cl28r"]
+[ext_resource type="PackedScene" path="res://scenes/props/set_piece.tscn" id="3_yr547"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/barrel.tres" id="4_bp00i"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/computer.tres" id="5_chi4n"]
+[ext_resource type="Resource" path="res://resources/props/set_pieces/shelves.tres" id="6_6u8je"]
+
+[node name="HangarB" type="Node3D" unique_id=1515484413]
+script = ExtResource("1_attmq")
+module_id = &"hangar_b"
+section = &"hangar"
+rows = PackedStringArray("############################", "#E...................#.....#", "#....................#.....#", "#....................D.....#", "#....................D.....#", "#....................#.....#", "D....................#######", "D....................#.....#", "#....................D.....#", "#....................D.....#", "#....................#.....#", "#c..................c#.....#", "#....................#.....#", "#....................#.....#", "#.........E..........#.....#", "############################")
+rooms = {
+"ROOM_HANGAR": Rect2i(1, 1, 20, 14),
+"ROOM_HANGAR_CONTROL": Rect2i(22, 7, 5, 8),
+"ROOM_HANGAR_STORAGE": Rect2i(22, 1, 5, 5)
+}
+
+[node name="door_west" type="Marker3D" parent="." unique_id=1662041363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 7)
+
+[node name="ItemSpawn0" type="Marker3D" parent="." unique_id=1993635942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 12.5)
+script = ExtResource("2_cl28r")
+
+[node name="ItemSpawn1" type="Marker3D" parent="." unique_id=495730289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 2.5)
+script = ExtResource("2_cl28r")
+
+[node name="ItemSpawn2" type="Marker3D" parent="." unique_id=59522145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 3.5)
+script = ExtResource("2_cl28r")
+
+[node name="ItemSpawn3" type="Marker3D" parent="." unique_id=915809781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 13)
+script = ExtResource("2_cl28r")
+
+[node name="DocSpawn0" type="Marker3D" parent="." unique_id=804798724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 13)
+script = ExtResource("2_cl28r")
+kind = 1
+
+[node name="DocSpawn1" type="Marker3D" parent="." unique_id=963797309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 4.5)
+script = ExtResource("2_cl28r")
+kind = 1
+
+[node name="DocSpawn2" type="Marker3D" parent="." unique_id=1792046815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 11)
+script = ExtResource("2_cl28r")
+kind = 1
+
+[node name="HideSpawn0" type="Marker3D" parent="." unique_id=1732860676]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.35, 0, 12.5)
+script = ExtResource("2_cl28r")
+kind = 2
+tag = &"crate"
+
+[node name="HideSpawn1" type="Marker3D" parent="." unique_id=767200198]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.65, 0, 3)
+script = ExtResource("2_cl28r")
+kind = 2
+tag = &"crate"
+
+[node name="HideSpawn2" type="Marker3D" parent="." unique_id=1230249811]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 26.35, 0, 2.5)
+script = ExtResource("2_cl28r")
+kind = 2
+tag = &"crate"
+
+[node name="HideSpawn3" type="Marker3D" parent="." unique_id=1140959972]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 26.35, 0, 12)
+script = ExtResource("2_cl28r")
+kind = 2
+tag = &"crate"
+
+[node name="ShuttleDock" type="Marker3D" parent="." unique_id=85607581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 7.5)
+
+[node name="DockClamp1" parent="." unique_id=2085199561 instance=ExtResource("3_yr547")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3)
+prop = ExtResource("4_bp00i")
+
+[node name="DockClamp2" parent="." unique_id=416845840 instance=ExtResource("3_yr547")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 12)
+prop = ExtResource("4_bp00i")
+
+[node name="HangarConsole" parent="." unique_id=1349399290 instance=ExtResource("3_yr547")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 26.7, 0, 9.5)
+prop = ExtResource("5_chi4n")
+screen_color = Color(1, 0.72, 0.3, 1)
+
+[node name="HangarShelves" parent="." unique_id=528456951 instance=ExtResource("3_yr547")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 1.25)
+prop = ExtResource("6_6u8je")

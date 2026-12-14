@@ -3,10 +3,7 @@
 [ext_resource type="Script" path="res://scenes/escape/pod_console.gd" id="1_console"]
 
 [ext_resource type="Script" path="res://scripts/art/status_lamp.gd" id="9_lamp"]
-[ext_resource type="Material" path="res://resources/art/materials/machine_panels.tres" id="20_machine"]
-[sub_resource type="BoxMesh" id="BoxMesh_body"]
-size = Vector3(1.6, 1.1, 0.6)
-
+[ext_resource type="ArrayMesh" path="res://assets/models/derelict/meshes/pod_console.res" id="20_model"]
 [sub_resource type="BoxShape3D" id="BoxShape_body"]
 size = Vector3(1.6, 1.1, 0.6)
 
@@ -26,9 +23,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("BoxShape_body")
 
 [node name="Mesh" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
-mesh = SubResource("BoxMesh_body")
-surface_material_override/0 = ExtResource("20_machine")
+mesh = ExtResource("20_model")
 
 [node name="Screen" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.1)
@@ -56,6 +51,6 @@ max_distance = 60.0
 bus = &"SFX"
 
 [node name="StatusLamp" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.12, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.98, 0.18)
 script = ExtResource("9_lamp")
 power_section = &"pod_deck"

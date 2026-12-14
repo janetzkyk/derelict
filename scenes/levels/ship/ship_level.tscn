@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/ship/generated_ship_level.gd" id="1_ship"]
+[ext_resource type="PackedScene" path="res://scenes/levels/ship/deck_level.tscn" id="2_deck"]
+[ext_resource type="Resource" path="res://resources/art/biotechnica_theme.tres" id="3_theme"]
+[ext_resource type="Resource" path="res://resources/audio/footsteps/slice_footsteps.tres" id="f_steps"]
+[ext_resource type="Resource" path="res://resources/ship/ship_blueprint.tres" id="4_bp"]
+[ext_resource type="Resource" path="res://resources/ship/distribution_rules.tres" id="5_dist"]
+[ext_resource type="Resource" path="res://resources/hazards/radiation.tres" id="6_rad"]
+[ext_resource type="Resource" path="res://resources/hazards/heat.tres" id="7_heat"]
+[ext_resource type="Script" path="res://scenes/escape/escape_manager.gd" id="8_escape"]
+[ext_resource type="Resource" path="res://resources/escapes/escape_pod_full.tres" id="9_route"]
+
+[node name="ShipLevel" type="Node3D"]
+script = ExtResource("1_ship")
+blueprint = ExtResource("4_bp")
+distribution = ExtResource("5_dist")
+radiation = ExtResource("6_rad")
+heat = ExtResource("7_heat")
+deck_template = ExtResource("2_deck")
+theme = ExtResource("3_theme")
+footstep_surfaces = ExtResource("f_steps")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+[node name="EscapeManager" type="Node" parent="."]
+script = ExtResource("8_escape")
+route = ExtResource("9_route")
+survive_section = &"pod_deck"
