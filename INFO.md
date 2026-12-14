@@ -18,7 +18,8 @@ Vorlage:
 ---
 
 ## 2026-12-14 – Stand committet und gepusht (Thread „Git-Push")
-- Alle offenen Änderungen (Phase 3a + Fixes) in einem Commit auf `claude/project-thread-83ulq1` gepusht. Die Vermerke „Nichts committet" weiter unten sind damit überholt.
+- Alle offenen Änderungen (Phase 3a + Fixes) committet und nach `main` gepusht. Die Vermerke „Nichts committet" weiter unten sind damit überholt.
+- Entscheidung Spieleautor: es gibt nur noch den Branch `main`; die `claude/*`-Branches (vollständig in `main` enthalten) sind lokal und auf GitHub gelöscht.
 - `build/`, Rohpakete und lizenzierte Kits bleiben per `.gitignore` draußen. Das GitHub-Repo ist öffentlich.
 - Tests: keine neu ausgeführt (reiner Git-Vorgang).
 
